@@ -100,11 +100,15 @@ export function geohashDecodificar(hash: string): CelulaGeohash {
 export function distanciaMetros(a: string, b: string): number {
   const ca = geohashDecodificar(a);
   const cb = geohashDecodificar(b);
+  return distanciaEntre(ca.latCentro, ca.lngCentro, cb.latCentro, cb.lngCentro);
+}
+
+/** A mesma conta, entre duas coordenadas. */
+export function distanciaEntre(latA: number, lngA: number, latB: number, lngB: number): number {
   const RAIO = 6_371_000;
   const rad = (g: number) => (g * Math.PI) / 180;
-  const latMedia = rad((ca.latCentro + cb.latCentro) / 2);
-  const dx = rad(cb.lngCentro - ca.lngCentro) * Math.cos(latMedia);
-  const dy = rad(cb.latCentro - ca.latCentro);
+  const dx = rad(lngB - lngA) * Math.cos(rad((latA + latB) / 2));
+  const dy = rad(latB - latA);
   return Math.sqrt(dx * dx + dy * dy) * RAIO;
 }
 

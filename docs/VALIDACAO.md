@@ -218,6 +218,25 @@ Na prática isso quer dizer que **a instalação do aparelho é feita onde tem s
 não na praia**. Vale deixar isso no procedimento de entrega do celular ao
 catador, junto com a instalação do ícone na tela inicial.
 
+### Onde a coleta foi feita
+
+A coleta vale em qualquer lugar do Brasil, e o local aparece para quem coleta
+(antes de guardar, depois, e em "Minhas coletas") e para a coordenação (no cartão
+e na lista **Onde as coletas foram feitas**, que traz todas, com ou sem alerta).
+
+- O registro guarda uma célula de uns 150 m, nunca o ponto exato. O mapa abre no
+  centro dela.
+- O nome é o da **sede de município mais próxima**, e por isso a tela diz "perto
+  de": junto a uma divisa, pode ser a do vizinho. A lista fica no próprio app
+  (`public/dados/municipios.json`, gerada por `scripts/gerar-municipios.mjs`):
+  funciona sem internet, e a localização não vai para serviço nenhum. Só quem toca
+  em **ver no mapa** abre o Google Maps naquele ponto.
+- Sem GPS ou sem permissão, a coleta é guardada com `geohash: null` e a tela diz
+  "Sem localização". Antes ela era gravada como se fosse em Velha Boipeba; por
+  isso as coletas de até 31/12/2026 com aquele lugar exato levam a ressalva de
+  local não confirmado.
+- O local é lido na hora da foto, e não ao guardar.
+
 ### A foto tem prazo, a evidência não
 
 A retenção roda na abertura do app

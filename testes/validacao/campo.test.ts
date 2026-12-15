@@ -10,12 +10,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BancoLocal } from '../../src/validacao/armazenamento/bd.js';
 import { IdentidadeDispositivo, verificarAssinatura } from '../../src/validacao/identidade/chave-dispositivo.js';
 import { pseudonimoDe } from '../../src/validacao/identidade/pseudonimo.js';
-import { GEOHASH_PADRAO_DA_ILHA, registrarColeta } from '../../src/validacao/campo/registro-de-campo.js';
+import { registrarColeta } from '../../src/validacao/campo/registro-de-campo.js';
 import type { RascunhoColeta } from '../../src/validacao/campo/registro-de-campo.js';
 import { aplicarTecla, pesoValido, textoParaPeso } from '../../src/validacao/campo/telas/TelaPeso.js';
 import { ROTULOS_MATERIAL, MATERIAIS } from '../../src/validacao/campo/material.js';
 import { CLASSES_MATERIAL } from '../../src/validacao/dominio/tipos.js';
 import { hashConfere } from '../../src/validacao/dominio/registro.js';
+import { validarRegistro } from '../../src/validacao/dominio/esquema-evidencia.js';
 import { montarLote } from '../../src/validacao/ancoragem/lote-diario.js';
 
 let banco: BancoLocal;
@@ -85,7 +86,10 @@ describe('registro de coleta em campo', () => {
     const { registro } = await registrarColeta(
       await rascunho({ posicao: null }), banco, identidade, opcoes('2026-09-14T12:00:00.000Z'));
 
-    expect(registro.conteudo.geohash).toBe(GEOHASH_PADRAO_DA_ILHA);
+    // Vazio, e não um lugar suposto: a coleta pode ser em qualquer canto do Brasil.
+    expect(registro.conteudo.geohash).toBeNull();
+    expect(validarRegistro(registro)).toEqual([]);
+    expect(hashConfere(registro)).toBe(true);
     expect((await banco.contarFila()).pendente).toBe(1);
   });
 

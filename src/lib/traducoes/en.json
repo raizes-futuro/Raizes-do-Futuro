@@ -2394,5 +2394,17 @@
  "Livre no cofre para novas propostas": "Free in the vault for new proposals",
  "De onde veio": "Where it came from",
  "Cofre 2-de-3, antes de qualquer decisão humana": "2-of-3 vault, before any human decision",
- "O que entrou no cofre e como o contrato dividiu. Passe o mouse ou toque num bloco para ver o detalhe.": "What came into the vault and how the contract split it. Hover or tap a block to see the details."
+ "O que entrou no cofre e como o contrato dividiu. Passe o mouse ou toque num bloco para ver o detalhe.": "What came into the vault and how the contract split it. Hover or tap a block to see the details.",
+ "geohash deve ser null ou ter 7 caracteres do alfabeto base32 de geohash": "geohash must be null or have 7 characters from the geohash base32 alphabet",
+ "local da coleta": "collection location",
+ "ver no mapa": "view on map",
+ "Perto de {0}, {1}": "Near {0}, {1}",
+ "Sem localização": "No location",
+ "Ilha de Boipeba, Cairu, BA": "Boipeba Island, Cairu, BA",
+ "Local não confirmado: o app antigo gravava este lugar quando o celular estava sem localização.": "Location not confirmed: the old app recorded this place when the phone had no location.",
+ "Onde as coletas foram feitas": "Where the collections were made",
+ "Todas as coletas, das mais recentes para as mais antigas. O local é aproximado, com uns 150 metros de precisão.": "All collections, newest to oldest. The location is approximate, accurate to about 150 meters.",
+ "quando": "when",
+ "Nenhuma coleta ainda.": "No collections yet.",
+ "Mostrando as {0} mais recentes.": "Showing the {0} most recent."
 }

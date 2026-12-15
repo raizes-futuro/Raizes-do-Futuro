@@ -30,6 +30,8 @@ import {
 } from './dados-de-demonstracao.js';
 import type { FiltroRevisao, ItemRevisao } from './decisoes.js';
 import { ROTULOS_MATERIAL } from '../campo/material.js';
+import { carregarMunicipios, descreverLocal } from '../local/descrever-local.js';
+import type { Municipio } from '../local/descrever-local.js';
 import { TelaCabecalho } from '../../painel/ui/TelaCabecalho.jsx';
 import type { RegistroEvidencia } from '../dominio/tipos.js';
 import { baixarEvidencias, baixarFoto, enviarRevisao, lerConfigNuvem } from '../nuvem/supabase.js';
@@ -52,6 +54,9 @@ type EstadoBase =
 const PODE_REVISAR = new Set(['validador', 'gestor']);
 
 const AUTOR_PADRAO = 'coordenacao';
+
+/** Linhas na lista de locais. A base pode ter milhares. */
+const MAXIMO_NA_LISTA = 200;
 
 /* Os detectores devolvem os detalhes com nomes de código (camelCase). Quem
    revisa lê frases: cada nome conhecido ganha o seu rótulo, e um nome novo,
@@ -118,6 +123,8 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
   const [sessao, setSessao] = useState<Sessao | null>(() => auth.atual());
   const [estadoBase, setEstadoBase] = useState<EstadoBase>({ tipo: 'carregando' });
   useEffect(() => auth.aoMudar(setSessao), []);
+  const [municipios, setMunicipios] = useState<Municipio[] | null>(null);
+  useEffect(() => { void carregarMunicipios().then(setMunicipios); }, []);
 
   /* Revisar na base exige papel de validador ou gestor. Quem coleta, se abrir
      esta tela, vê o que tem no aparelho, como antes. */
@@ -182,6 +189,12 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
   const fila = useMemo(() => montarFilaRevisao(registros, filtro), [registros, filtro]);
   const resumo = useMemo(() => resumoRevisao(registros), [registros]);
   const lotes = useMemo(() => montarLotes(registros), [registros]);
+  const maisRecentes = useMemo(
+    () => [...registros]
+      .sort((a, b) => Date.parse(b.conteudo.timestampDispositivo) - Date.parse(a.conteudo.timestampDispositivo))
+      .slice(0, MAXIMO_NA_LISTA),
+    [registros],
+  );
 
   const aplicarDecisao = useCallback(async (
     registro: RegistroEvidencia,
@@ -400,6 +413,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
           <CartaoRevisao
             key={item.registro.conteudo.id}
             item={item}
+            municipios={municipios}
             assinaturaConfere={assinaturas.get(item.registro.conteudo.id) ?? null}
             aoDecidir={aplicarDecisao}
             verFoto={verFotos && nuvem && !guardados.find(g => g.id === item.registro.conteudo.id)?.demonstracao
@@ -408,6 +422,37 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
           />
         ))}
       </main>
+
+      {/* A fila de cima só tem coleta com alerta. Aqui entram todas, porque a
+          pergunta "onde isso foi coletado?" vale para qualquer uma. */}
+      <section className="revisao-lotes revisao-locais">
+        <h2>Onde as coletas foram feitas</h2>
+        <p className="campo-dica">
+          Todas as coletas, das mais recentes para as mais antigas. O local é aproximado, com uns
+          150 metros de precisão.
+        </p>
+        <div className="rolagem">
+          <table>
+            <thead>
+              <tr><th>quando</th><th>material</th><th>peso</th><th>local da coleta</th></tr>
+            </thead>
+            <tbody>
+              {maisRecentes.map(({ conteudo }) => (
+                <tr key={conteudo.id}>
+                  <td>{horaCurta(conteudo.timestampDispositivo)}</td>
+                  <td>{ROTULOS_MATERIAL[conteudo.classificacao.classeFinal]}</td>
+                  <td>{conteudo.pesoKg} kg</td>
+                  <td><LocalColeta conteudo={conteudo} municipios={municipios} /></td>
+                </tr>
+              ))}
+              {maisRecentes.length === 0 && <tr><td colSpan={4}>Nenhuma coleta ainda.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        {registros.length > maisRecentes.length && (
+          <p className="campo-dica">Mostrando as {maisRecentes.length} mais recentes.</p>
+        )}
+      </section>
 
       <section className="revisao-lotes">
         <h2>Lotes diários</h2>
@@ -448,15 +493,37 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
   );
 }
 
+/** Nome do lugar, link de mapa e a ressalva, quando há. */
+function LocalColeta({ conteudo, municipios }: {
+  conteudo: RegistroEvidencia['conteudo']; municipios: Municipio[] | null;
+}) {
+  const local = descreverLocal(conteudo.geohash, municipios, conteudo.timestampDispositivo);
+  return (
+    <>
+      <span>{local.texto}</span>
+      {local.urlMapa && (
+        <>
+          {' · '}
+          <a href={local.urlMapa} target="_blank" rel="noreferrer" title={local.coordenadas ?? undefined}>
+            ver no mapa
+          </a>
+        </>
+      )}
+      {local.aviso && <><br /><i>{local.aviso}</i></>}
+    </>
+  );
+}
+
 interface PropsCartao {
   item: ItemRevisao;
+  municipios: Municipio[] | null;
   assinaturaConfere: boolean | null;
   aoDecidir: (r: RegistroEvidencia, d: 'aprovado' | 'rejeitado', j: string) => void | Promise<void>;
   /** Presente só com o envio de fotos ligado e papel de quem confere. */
   verFoto?: () => Promise<Blob | null>;
 }
 
-function CartaoRevisao({ item, assinaturaConfere, aoDecidir, verFoto }: PropsCartao) {
+function CartaoRevisao({ item, municipios, assinaturaConfere, aoDecidir, verFoto }: PropsCartao) {
   const [justificativa, setJustificativa] = useState('');
   const { conteudo, sinalizacoes, revisao } = item.registro;
   const grave = sinalizacoes.some(s => s.gravidade === 'alta');
@@ -475,7 +542,10 @@ function CartaoRevisao({ item, assinaturaConfere, aoDecidir, verFoto }: PropsCar
 
       <dl className="dados">
         <div><dt>ponto</dt><dd>{conteudo.pontoColetaId}</dd></div>
-        <div><dt>área (geohash 7)</dt><dd><code>{conteudo.geohash}</code></dd></div>
+        <div>
+          <dt>local da coleta</dt>
+          <dd><LocalColeta conteudo={conteudo} municipios={municipios} /></dd>
+        </div>
         <div><dt>coletor</dt><dd><code>{conteudo.coletorPseudonimo.slice(0, 12)}…</code></dd></div>
         <div>
           <dt>classificação</dt>

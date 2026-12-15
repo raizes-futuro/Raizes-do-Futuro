@@ -96,8 +96,11 @@ export interface ConteudoRegistro {
   ocupacaoQuadro: number | null;
   /** pHash perceptual da foto, 64 bits em 16 dígitos hexadecimais. */
   pHash: string;
-  /** Geohash de 7 caracteres (aproximadamente 150 m). Confirma a ilha, não a casa. */
-  geohash: string;
+  /**
+   * Geohash de 7 caracteres (aproximadamente 150 m). Confirma o lugar, não a casa.
+   * `null` quando o aparelho não deu a localização: nunca um lugar suposto.
+   */
+  geohash: string | null;
   /** Relógio do aparelho, ISO 8601. Pode estar errado, e é por isso que existe o do servidor. */
   timestampDispositivo: string;
   /** Ponto de coleta (lugar, não pessoa). */

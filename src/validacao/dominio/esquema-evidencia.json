@@ -61,7 +61,7 @@
           "description": "Fração do quadro ocupada pelo material. Não é volume nem peso: serve só para detectar incoerência grosseira."
         },
         "pHash": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "Hash perceptual DCT de 64 bits da foto. A foto não sai do aparelho." },
-        "geohash": { "type": "string", "pattern": "^[0-9b-hjkmnp-z]{7}$", "description": "Precisão 7, aproximadamente 150 m. Confirma o território sem expor a casa de ninguém." },
+        "geohash": { "type": ["string", "null"], "pattern": "^[0-9b-hjkmnp-z]{7}$", "description": "Precisão 7, aproximadamente 150 m. Confirma o lugar sem expor a casa de ninguém. null quando o aparelho não deu a localização." },
         "timestampDispositivo": { "type": "string", "format": "date-time" },
         "pontoColetaId": { "type": "string", "minLength": 1, "description": "Lugar, não pessoa." },
         "coletorPseudonimo": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "HMAC-SHA256 do id do coletor com sal do projeto. Irreversível sem o sal." }

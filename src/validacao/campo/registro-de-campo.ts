@@ -69,18 +69,6 @@ export interface OpcoesRegistro {
   novoId?: () => string;
 }
 
-/**
- * Geohash usado quando o aparelho não entrega posição.
- *
- * Permissão negada ou GPS frio dentro do galpão não bloqueiam o registro: a
- * coleta existe e a pessoa trabalhou. Fica o geohash do território, que é a
- * informação verdadeira disponível.
- *
- * O contrário (recusar registro sem GPS) transformaria limitação de aparelho em
- * perda de renda de família.
- */
-export const GEOHASH_PADRAO_DA_ILHA = '7js6dd7'; // Velha Boipeba
-
 export async function registrarColeta(
   rascunho: RascunhoColeta,
   banco: BancoLocal,
@@ -90,9 +78,12 @@ export async function registrarColeta(
   const agora = opcoes.agora ?? (() => new Date());
   const novoId = opcoes.novoId ?? (() => crypto.randomUUID());
 
+  /* Permissão negada ou GPS frio dentro do galpão não bloqueiam o registro: a
+     coleta existe e a pessoa trabalhou. Mas o local fica vazio, e não suposto:
+     a coleta pode ser em qualquer lugar do Brasil. */
   const geohash = rascunho.posicao
     ? geohashCodificar(rascunho.posicao.lat, rascunho.posicao.lng)
-    : GEOHASH_PADRAO_DA_ILHA;
+    : null;
 
   const timestamp = agora().toISOString();
   const conteudo = {

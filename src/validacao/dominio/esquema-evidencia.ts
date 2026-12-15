@@ -70,8 +70,9 @@ export function validarConteudo(valor: unknown): string[] {
   if (typeof c['pHash'] !== 'string' || !RE_PHASH.test(c['pHash'])) {
     erros.push('pHash deve ter 16 dígitos hexadecimais (64 bits)');
   }
-  if (typeof c['geohash'] !== 'string' || !RE_GEOHASH.test(c['geohash'])) {
-    erros.push('geohash deve ter 7 caracteres do alfabeto base32 de geohash');
+  const geohash = c['geohash'];
+  if (geohash !== null && (typeof geohash !== 'string' || !RE_GEOHASH.test(geohash))) {
+    erros.push('geohash deve ser null ou ter 7 caracteres do alfabeto base32 de geohash');
   }
   if (typeof c['timestampDispositivo'] !== 'string' || !RE_ISO.test(c['timestampDispositivo'])) {
     erros.push('timestampDispositivo deve ser data ISO 8601 com fuso');

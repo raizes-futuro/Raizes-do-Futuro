@@ -13,6 +13,8 @@ import type { SituacaoFila } from '../../dominio/tipos.js';
 import { ROTULOS_MATERIAL } from '../material.js';
 import { IconeAtencao, IconeCamera } from '../icones.js';
 import type { RegistroGuardado } from '../../armazenamento/bd.js';
+import { descreverLocal } from '../../local/descrever-local.js';
+import type { Municipio } from '../../local/descrever-local.js';
 
 interface PropsInicio {
   contagem: Record<SituacaoFila, number>;
@@ -125,6 +127,7 @@ export function TelaInicio({
 
 interface PropsFila {
   registros: RegistroGuardado[];
+  municipios: Municipio[] | null;
   situacoes: Map<string, SituacaoFila>;
   aoVoltar: () => void;
   aoExportar: () => void;
@@ -137,7 +140,7 @@ const TEXTO_SITUACAO: Record<SituacaoFila, string> = {
   falhou: 'a conferir',
 };
 
-export function TelaFila({ registros, situacoes, aoVoltar, aoExportar }: PropsFila) {
+export function TelaFila({ registros, municipios, situacoes, aoVoltar, aoExportar }: PropsFila) {
   return (
     <>
       <div className="campo-corpo">
@@ -162,6 +165,9 @@ export function TelaFila({ registros, situacoes, aoVoltar, aoExportar }: PropsFi
                 )}
               </span>
               <b>{registro.conteudo.pesoKg} kg</b>
+              <span className="campo-dica">
+                {descreverLocal(registro.conteudo.geohash, municipios, timestamp).texto}
+              </span>
               <span className="campo-dica">{TEXTO_SITUACAO[situacoes.get(id) ?? 'pendente']}</span>
             </div>
           ))}
