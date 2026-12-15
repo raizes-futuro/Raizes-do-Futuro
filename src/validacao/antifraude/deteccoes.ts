@@ -96,6 +96,9 @@ const NOME_NO_TEXTO: Record<ClasseMaterial, string> = {
 const minutosEntre = (a: string, b: string): number =>
   Math.abs(new Date(a).getTime() - new Date(b).getTime()) / 60000;
 
+const distanciaOuNull = (a: string | null, b: string | null): number | null =>
+  a && b ? distanciaMetros(a, b) : null;
+
 const arredondar = (n: number, casas = 1): number =>
   Number(n.toFixed(casas));
 
@@ -168,25 +171,28 @@ export function detectarPilhaRecontada(
     const minutos = minutosEntre(candidato.timestampDispositivo, outro.timestampDispositivo);
     if (minutos > cfg.janelaPilhaMin) continue;
 
-    const metros = distanciaMetros(candidato.geohash, outro.geohash);
-    if (metros > cfg.raioPilhaMetros) continue;
+    const mesmoColetor = outro.coletorPseudonimo === candidato.coletorPseudonimo;
+    const metros = distanciaOuNull(candidato.geohash, outro.geohash);
+    /* Sem localização não dá para medir a distância. Do mesmo coletor, segue a
+       comparação (senão bastaria desligar o GPS para escapar dela); de outro,
+       pode ser gente em outro estado, e não se acusa sem dado. */
+    if (metros === null ? !mesmoColetor : metros > cfg.raioPilhaMetros) continue;
 
     const maior = Math.max(candidato.pesoKg, outro.pesoKg);
     const diferenca = Math.abs(candidato.pesoKg - outro.pesoKg) / maior;
     if (diferenca > cfg.toleranciaPesoRelativa) continue;
 
-    const mesmoColetor = outro.coletorPseudonimo === candidato.coletorPseudonimo;
     return {
       codigo: 'pilha_recontada',
       gravidade: mesmoColetor ? 'alta' : 'atencao',
       motivo:
         `Há outro registro de ${outro.pesoKg} kg do mesmo material, feito há ${arredondar(minutos)} `
-        + `minutos a cerca de ${Math.round(metros)} metros daqui`
+        + (metros === null ? 'minutos' : `minutos a cerca de ${Math.round(metros)} metros daqui`)
         + (mesmoColetor ? ', pelo mesmo coletor.' : ', por outro coletor.')
         + ' Pode ser a mesma pilha contada duas vezes.',
       detalhes: {
         minutosDeDiferenca: arredondar(minutos),
-        metrosDeDistancia: Math.round(metros),
+        ...(metros === null ? {} : { metrosDeDistancia: Math.round(metros) }),
         pesoDoOutroKg: outro.pesoKg,
         diferencaDePeso: `${arredondar(diferenca * 100)}%`,
         mesmoColetor: mesmoColetor ? 'sim' : 'não',
@@ -225,16 +231,19 @@ export function detectarSequenciaImprovavel(
   if (!anterior) return null;
 
   const minutos = minutosEntre(candidato.timestampDispositivo, anterior.conteudo.timestampDispositivo);
-  const metros = distanciaMetros(candidato.geohash, anterior.conteudo.geohash);
+  const metros = distanciaOuNull(candidato.geohash, anterior.conteudo.geohash);
   const kgPorMinuto = minutos > 0 ? candidato.pesoKg / minutos : Infinity;
-  const kmh = minutos > 0 ? (metros / 1000) / (minutos / 60) : Infinity;
+  // Sem localização numa das pontas, não há deslocamento para julgar.
+  const kmh = metros === null ? null : minutos > 0 ? (metros / 1000) / (minutos / 60) : Infinity;
 
   const detalhes = {
     minutosDesdeAColetaAnterior: arredondar(minutos),
     pesoKg: candidato.pesoKg,
     kgPorMinuto: Number.isFinite(kgPorMinuto) ? arredondar(kgPorMinuto, 2) : 'instantâneo',
-    metrosPercorridos: Math.round(metros),
-    kmPorHora: Number.isFinite(kmh) ? arredondar(kmh) : 'instantâneo',
+    ...(metros === null || kmh === null ? {} : {
+      metrosPercorridos: Math.round(metros),
+      kmPorHora: Number.isFinite(kmh) ? arredondar(kmh) : 'instantâneo',
+    }),
     registroAnterior: anterior.conteudo.id,
   };
   const relacionados = [anterior.conteudo.id];
@@ -259,7 +268,7 @@ export function detectarSequenciaImprovavel(
       detalhes, registrosRelacionados: relacionados,
     };
   }
-  if (kmh > cfg.velocidadeMaximaKmh) {
+  if (metros !== null && kmh !== null && kmh > cfg.velocidadeMaximaKmh) {
     return {
       codigo: 'sequencia_improvavel',
       gravidade: 'atencao',
@@ -339,7 +348,7 @@ export function detectarForaDoTerritorio(
   prefixos: string[] | null = PREFIXOS_TERRITORIO,
 ): Sinalizacao | null {
   if (!prefixos?.length) return null; // sem área definida, qualquer lugar vale
-  if (dentroDoTerritorio(candidato.geohash, prefixos)) return null;
+  if (!candidato.geohash || dentroDoTerritorio(candidato.geohash, prefixos)) return null;
   return {
     codigo: 'fora_do_territorio',
     gravidade: 'atencao',

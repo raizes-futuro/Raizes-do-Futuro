@@ -17,17 +17,26 @@ import type { ClasseMaterial, Sinalizacao } from '../../dominio/tipos.js';
 import { ROTULOS_MATERIAL } from '../material.js';
 import { IconeAtencao, IconeConfere } from '../icones.js';
 
+/** Onde a coleta está sendo feita, do jeito que a tela sabe neste momento. */
+export type EstadoLocal =
+  | { fase: 'buscando' }
+  | { fase: 'achou'; texto: string }
+  | { fase: 'sem' };
+
 interface PropsConfirmacao {
   material: ClasseMaterial;
   pesoTexto: string;
-  pontoColetaId: string;
+  /** Ponto fixo configurado para o aparelho, ou null quando não há. */
+  pontoColetaId: string | null;
+  local: EstadoLocal;
+  aoBuscarLocal: () => void;
   salvando: boolean;
   aoSalvar: () => void;
   aoVoltar: () => void;
 }
 
 export function TelaConfirmacao({
-  material, pesoTexto, pontoColetaId, salvando, aoSalvar, aoVoltar,
+  material, pesoTexto, pontoColetaId, local, aoBuscarLocal, salvando, aoSalvar, aoVoltar,
 }: PropsConfirmacao) {
   return (
     <>
@@ -38,8 +47,22 @@ export function TelaConfirmacao({
         <div className="resumo">
           <div className="resumo-linha"><span>Material</span><b>{ROTULOS_MATERIAL[material]}</b></div>
           <div className="resumo-linha"><span>Peso</span><b>{pesoTexto} kg</b></div>
-          <div className="resumo-linha"><span>Ponto</span><b>{pontoColetaId}</b></div>
+          {pontoColetaId && (
+            <div className="resumo-linha"><span>Ponto</span><b>{pontoColetaId}</b></div>
+          )}
+          <div className="resumo-linha">
+            <span>Local</span>
+            <b>{local.fase === 'achou' ? local.texto : local.fase === 'buscando' ? 'Procurando…' : 'Sem localização'}</b>
+          </div>
         </div>
+
+        {local.fase === 'sem' && (
+          <div className="aviso">
+            <b className="aviso-titulo"><IconeAtencao tamanho={24} /> O celular não informou o local.</b>
+            <span>Ligue a localização do celular e permita o uso neste aplicativo. Se não der, pode guardar assim mesmo.</span>
+            <button className="botao botao-secundario" onClick={aoBuscarLocal}>Tentar de novo</button>
+          </div>
+        )}
 
         <p className="campo-dica">
           A foto fica guardada só neste celular.
@@ -57,6 +80,8 @@ export function TelaConfirmacao({
 
 interface PropsSucesso {
   pesoTexto: string;
+  /** Onde ficou registrada: "Perto de Salvador, BA" ou "Sem localização". */
+  local: string;
   material: ClasseMaterial;
   sinalizacoes: Sinalizacao[];
   aoNovaColeta: () => void;
@@ -64,7 +89,7 @@ interface PropsSucesso {
 }
 
 export function TelaSucesso({
-  pesoTexto, material, sinalizacoes, aoNovaColeta, aoVerFila,
+  pesoTexto, local, material, sinalizacoes, aoNovaColeta, aoVerFila,
 }: PropsSucesso) {
   return (
     <>
@@ -75,6 +100,7 @@ export function TelaSucesso({
           <p className="campo-dica">
             {pesoTexto} kg de {ROTULOS_MATERIAL[material]}. Vai subir sozinha quando pegar internet.
           </p>
+          <p className="campo-dica"><b>Local:</b> {local}</p>
         </div>
 
         {sinalizacoes.length > 0 && (

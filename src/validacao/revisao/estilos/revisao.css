@@ -280,6 +280,7 @@
   color: var(--suave); text-transform: none; letter-spacing: normal;
 }
 .revisao .revisao-lotes th::first-letter { text-transform: uppercase; }
+.revisao .revisao-locais a, .revisao .dados a { color: var(--acento); text-decoration: underline; }
 .revisao .ancorado { color: var(--acento); font-weight: var(--rf-peso-medio); }
 
 @media (max-width: 720px) {

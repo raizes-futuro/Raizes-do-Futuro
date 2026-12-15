@@ -2394,5 +2394,17 @@
  "Livre no cofre para novas propostas": "Libre en la bóveda para nuevas propuestas",
  "De onde veio": "De dónde vino",
  "Cofre 2-de-3, antes de qualquer decisão humana": "Bóveda 2 de 3, antes de cualquier decisión humana",
- "O que entrou no cofre e como o contrato dividiu. Passe o mouse ou toque num bloco para ver o detalhe.": "Lo que entró en la bóveda y cómo lo dividió el contrato. Pasa el mouse o toca un bloque para ver el detalle."
+ "O que entrou no cofre e como o contrato dividiu. Passe o mouse ou toque num bloco para ver o detalhe.": "Lo que entró en la bóveda y cómo lo dividió el contrato. Pasa el mouse o toca un bloque para ver el detalle.",
+ "geohash deve ser null ou ter 7 caracteres do alfabeto base32 de geohash": "el geohash debe ser null o tener 7 caracteres del alfabeto base32 de geohash",
+ "local da coleta": "lugar de la recolección",
+ "ver no mapa": "ver en el mapa",
+ "Perto de {0}, {1}": "Cerca de {0}, {1}",
+ "Sem localização": "Sin ubicación",
+ "Ilha de Boipeba, Cairu, BA": "Isla de Boipeba, Cairu, BA",
+ "Local não confirmado: o app antigo gravava este lugar quando o celular estava sem localização.": "Ubicación no confirmada: la app anterior registraba este lugar cuando el celular no tenía ubicación.",
+ "Onde as coletas foram feitas": "Dónde se hicieron las recolecciones",
+ "Todas as coletas, das mais recentes para as mais antigas. O local é aproximado, com uns 150 metros de precisão.": "Todas las recolecciones, de las más recientes a las más antiguas. La ubicación es aproximada, con unos 150 metros de precisión.",
+ "quando": "cuándo",
+ "Nenhuma coleta ainda.": "Aún no hay recolecciones.",
+ "Mostrando as {0} mais recentes.": "Mostrando las {0} más recientes."
 }

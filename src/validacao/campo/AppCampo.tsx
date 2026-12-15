@@ -33,6 +33,10 @@ import TelaFoto from './telas/TelaFoto.js';
 import TelaMaterial from './telas/TelaMaterial.js';
 import TelaPeso, { pesoValido, textoParaPeso } from './telas/TelaPeso.js';
 import { TelaConfirmacao, TelaSucesso } from './telas/TelaFim.js';
+import type { EstadoLocal } from './telas/TelaFim.js';
+import { carregarMunicipios, descreverLocal } from '../local/descrever-local.js';
+import type { Municipio } from '../local/descrever-local.js';
+import { geohashCodificar } from '../antifraude/geohash.js';
 import { TelaFila, TelaInicio } from './telas/TelaInicio.js';
 import TelaExportar from './telas/TelaExportar.js';
 import TelaEntrar from './telas/TelaEntrar.js';
@@ -71,7 +75,13 @@ const PASSOS_VISIVEIS: Partial<Record<Passo, string>> = {
  * problema que o piloto não tem.
  */
 const COLETOR_PADRAO = import.meta.env['VITE_COLETOR_ID'] ?? 'BOI-001';
-const PONTO_PADRAO = import.meta.env['VITE_PONTO_COLETA'] ?? 'ponto-cueira';
+/** Ponto fixo, só se o aparelho for de um. A coleta pode ser em qualquer lugar. */
+const PONTO_FIXO: string | null = import.meta.env['VITE_PONTO_COLETA'] || null;
+const PONTO_PADRAO = PONTO_FIXO ?? 'sem-ponto-fixo';
+
+/** Espera máxima pelo local quando a pessoa já tocou em guardar. */
+const ESPERA_AO_GUARDAR_MS = 5000;
+type Posicao = { lat: number; lng: number };
 
 export default function AppCampo() {
   const [passo, setPasso] = useState<Passo>('inicio');
@@ -87,6 +97,10 @@ export default function AppCampo() {
   const [material, setMaterial] = useState<ClasseMaterial | null>(null);
   const [pesoTexto, setPesoTexto] = useState('');
   const [salvando, setSalvando] = useState(false);
+  const [municipios, setMunicipios] = useState<Municipio[] | null>(null);
+  const [posicao, setPosicao] = useState<Posicao | null | 'buscando'>('buscando');
+  const buscaLocal = useRef<Promise<Posicao | null> | null>(null);
+  const [geohashGuardado, setGeohashGuardado] = useState<string | null>(null);
   const [sinalizacoes, setSinalizacoes] = useState<Sinalizacao[]>([]);
 
   const [contagem, setContagem] = useState<Record<SituacaoFila, number>>({
@@ -119,6 +133,8 @@ export default function AppCampo() {
   const podeEnviar = Boolean(nuvem && sessao?.refresh_token && sessao.papel);
 
   useEffect(() => auth.aoMudar(setSessao), []);
+
+  useEffect(() => { void carregarMunicipios().then(setMunicipios); }, [online]);
 
   /* ------------------------------------------------------------ abertura --- */
 
@@ -238,7 +254,17 @@ export default function AppCampo() {
 
   /* --------------------------------------------------------------- foto --- */
 
+  /* O local é lido na hora da FOTO, e não ao guardar: é onde o material está. E
+     dá ao GPS o tempo de a pessoa escolher o material e digitar o peso. */
+  const buscarLocal = useCallback(() => {
+    const busca = lerPosicao(20_000);
+    buscaLocal.current = busca;
+    setPosicao('buscando');
+    void busca.then(achada => { if (buscaLocal.current === busca) setPosicao(achada); });
+  }, []);
+
   const aoEscolherFoto = useCallback(async (arquivo: File) => {
+    buscarLocal();
     setFoto(arquivo);
     setPrevia(anterior => {
       if (anterior) URL.revokeObjectURL(anterior);
@@ -263,7 +289,7 @@ export default function AppCampo() {
       bitmap.close();
       setAnalisando(false);
     }
-  }, [classificador]);
+  }, [classificador, buscarLocal]);
 
   /* ------------------------------------------------------------- guardar --- */
 
@@ -271,7 +297,10 @@ export default function AppCampo() {
     if (!banco || !identidade || !foto || !evidenciaFoto || !material) return;
     setSalvando(true);
     try {
-      const posicao = await lerPosicao();
+      const posicaoFinal = await Promise.race([
+        buscaLocal.current ?? Promise.resolve(null),
+        new Promise<null>(r => setTimeout(() => r(null), ESPERA_AO_GUARDAR_MS)),
+      ]);
       const resultado = await registrarColeta({
         foto,
         pHash: evidenciaFoto.pHash,
@@ -285,13 +314,14 @@ export default function AppCampo() {
         pesoKg: textoParaPeso(pesoTexto),
         pontoColetaId: PONTO_PADRAO,
         coletorPseudonimo: pseudonimo,
-        posicao,
+        posicao: posicaoFinal,
       }, banco, identidade, {
         // Um limiar só: o que deixa a tela em dúvida é o que manda para conferência.
         configDeteccao: { ...CONFIG_PADRAO, confiancaMinima: classificador.limiar },
       });
 
       setSinalizacoes(resultado.sinalizacoes);
+      setGeohashGuardado(resultado.registro.conteudo.geohash);
       setPasso('pronto');
       await atualizarResumo(banco);
       if (navigator.onLine) void sincronizar();
@@ -309,6 +339,9 @@ export default function AppCampo() {
     setMaterial(null);
     setPesoTexto('');
     setSinalizacoes([]);
+    buscaLocal.current = null;
+    setPosicao('buscando');
+    setGeohashGuardado(null);
   }, []);
 
   /* ------------------------------------------------------------ exportar --- */
@@ -356,6 +389,12 @@ export default function AppCampo() {
 
   /* --------------------------------------------------------------- telas --- */
 
+  const estadoLocal = (): EstadoLocal => {
+    if (posicao === 'buscando') return { fase: 'buscando' };
+    if (!posicao) return { fase: 'sem' };
+    return { fase: 'achou', texto: descreverLocal(geohashCodificar(posicao.lat, posicao.lng), municipios).texto };
+  };
+
   const conteudo = () => {
     switch (passo) {
       case 'foto':
@@ -399,7 +438,9 @@ export default function AppCampo() {
           <TelaConfirmacao
             material={material ?? 'outros'}
             pesoTexto={pesoTexto}
-            pontoColetaId={PONTO_PADRAO}
+            pontoColetaId={PONTO_FIXO}
+            local={estadoLocal()}
+            aoBuscarLocal={buscarLocal}
             salvando={salvando}
             aoSalvar={() => { void salvar(); }}
             aoVoltar={() => setPasso('peso')}
@@ -409,6 +450,7 @@ export default function AppCampo() {
       case 'pronto':
         return (
           <TelaSucesso
+            local={descreverLocal(geohashGuardado, municipios).texto}
             pesoTexto={pesoTexto}
             material={material ?? 'outros'}
             sinalizacoes={sinalizacoes}
@@ -421,6 +463,7 @@ export default function AppCampo() {
         return (
           <TelaFila
             registros={registros}
+            municipios={municipios}
             situacoes={situacoes}
             aoVoltar={() => setPasso('inicio')}
             aoExportar={abrirExportar}
