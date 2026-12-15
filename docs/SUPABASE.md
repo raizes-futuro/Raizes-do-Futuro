@@ -207,8 +207,11 @@ As 17 regras foram conferidas num Postgres com o esquema `storage` simulado: col
 
 1. **Termo de quem coleta** aprovado e liberado. Sem isso, pare aqui: o app não
    sobe foto nenhuma. O texto está em
-   [`termo-coletor.ts`](../src/validacao/termo/termo-coletor.ts). Preencha os campos
-   entre colchetes e troque `TERMO_LIBERADO` para `true`. Para ler a tela antes,
+   [`termo-coletor.ts`](../src/validacao/termo/termo-coletor.ts). Troque a
+   organização de teste pela real (nome e CNPJ), crie na Vercel a variável
+   `VITE_TERMO_CONTATO` com nome e telefone de quem recebe os pedidos e troque
+   `TERMO_APROVADO` para `true`. Com campo vazio ou organização de teste, o app
+   não libera o termo, mesmo aprovado. Para ler a tela antes,
    abra `campo.html?ver-termo` (não grava nada).
 2. **Aplique a `08` e a `10`** no SQL Editor, nessa ordem, depois da `07`. A `10`
    guarda o aceite de cada pessoa e faz o banco recusar foto de quem não aceitou.

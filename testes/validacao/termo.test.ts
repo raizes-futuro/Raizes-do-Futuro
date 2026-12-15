@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as auth from '../../src/lib/auth.js';
 import {
-  aceitar, aceiteVale, lerAceite, retirar, sincronizarAceite, TERMO_LIBERADO, TEXTO_TERMO_COLETOR,
+  aceitar, aceiteVale, lerAceite, retirar, sincronizarAceite, TERMO_LIBERADO, TEXTO_TERMO_COLETOR, textoPronto,
 } from '../../src/validacao/termo/termo-coletor.js';
 
 const CFG = { url: 'https://base.teste', anonKey: 'k' };
@@ -43,6 +43,13 @@ function base() {
 describe('termo de quem coleta', () => {
   it('não é liberado enquanto houver campo por preencher', () => {
     if (TERMO_LIBERADO) expect(TEXTO_TERMO_COLETOR).not.toMatch(/\[|\]/);
+    expect(textoPronto('Para fazer um pedido: [nome e telefone].')).toBe(false);
+  });
+
+  it('não é liberado com a organização de teste, mesmo aprovado', () => {
+    expect(textoPronto('Responsável: Organização de teste, CNPJ 00.000.000/0000-00.')).toBe(false);
+    expect(textoPronto('Responsável: Associação X, CNPJ 00.000.000/0000-00.')).toBe(false);
+    expect(textoPronto('Responsável: Associação X, CNPJ 12.345.678/0001-95. Pedidos: Ana, (71) 90000-0000.')).toBe(true);
   });
 
   it('guarda o hash do texto exato, a versão e quem aceitou', async () => {

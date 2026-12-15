@@ -7,25 +7,29 @@
    O aceite é da PESSOA, e não do aparelho. Se outra conta entrar no mesmo
    celular, o termo aparece de novo.
 
-   TERMO_LIBERADO = false enquanto a revisão jurídica não termina e houver campo
-   entre colchetes. Assim:
+   TERMO_APROVADO = false enquanto a revisão jurídica não termina. E, mesmo com
+   true, o termo não libera se houver campo entre colchetes ou organização de
+   teste no texto. Enquanto não libera:
      · o app não pede aceite a ninguém
      · nenhuma foto sobe, nem com VITE_ENVIAR_FOTOS=sim
      · campo.html?ver-termo mostra a tela, sem gravar nada
-   Para liberar: preencher os colchetes, trocar para true e aplicar a migração 10.
+   Para liberar: trocar a organização de teste pela real, definir
+   VITE_TERMO_CONTATO na hospedagem, trocar para true e aplicar a migração 10.
+   O contato vem de variável porque o repositório é público e o telefone é de
+   uma pessoa. Trocou o contato? O hash muda junto: suba a versão também.
    Mudou o texto depois de liberado? Suba a versão: todo mundo aceita de novo.
 --------------------------------------------------------------------------- */
 import type { ConfigSupabase } from '../../lib/auth.js';
 import { enviarAceite, enviarRetirada } from '../nuvem/supabase.js';
 
-export const TERMO_LIBERADO: boolean = false;
+export const TERMO_APROVADO: boolean = false;
 export const VERSAO_TERMO_COLETOR = 'termo-coletor-v1';
 
 export const ABERTURA_TERMO =
   'Autorizo o Raízes do Futuro a guardar as fotos e o local aproximado das coletas que eu registrar neste aplicativo.';
 
 export const ITENS_TERMO = [
-  'Uma cópia da foto vai do celular para um armazenamento fechado na internet, sem link público, em um servidor que fica em [país].',
+  'Uma cópia da foto vai do celular para um armazenamento fechado na internet, sem link público, em um servidor que fica no Brasil.',
   'Só a coordenação do projeto vê essas fotos e o local das coletas.',
   'As fotos servem para duas coisas: conferir a coleta e ensinar o aplicativo a reconhecer os materiais.',
   'O registro leva o peso, o material, a data e o local aproximado, com uns 150 metros de precisão. Não leva meu nome nem o ponto exato.',
@@ -37,12 +41,24 @@ export const ITENS_TERMO = [
   'Posso retirar a autorização ou pedir para ver ou apagar minhas fotos a qualquer momento, sem custo. Se eu retirar, paro de registrar coletas, e o que já recebi continua sendo meu.',
 ];
 
-export const CONTATO_TERMO = 'Responsável pelos dados: [organização e CNPJ]. Para fazer um pedido: [nome e telefone].';
+/** Ainda não há organização nem CNPJ: número zerado, que não é de ninguém. */
+export const ORGANIZACAO_TERMO = 'Organização de teste, CNPJ 00.000.000/0000-00';
+
+const contato = import.meta.env['VITE_TERMO_CONTATO']?.trim() || '[nome e telefone]';
+
+export const CONTATO_TERMO = `Responsável pelos dados: ${ORGANIZACAO_TERMO}. Para fazer um pedido: ${contato}.`;
 
 /** O texto exato que vira hash. */
 export const TEXTO_TERMO_COLETOR = [
   ABERTURA_TERMO, '', 'Sei que:', ...ITENS_TERMO.map(i => `· ${i}`), '', CONTATO_TERMO,
 ].join('\n');
+
+/** Texto com campo em aberto ou dado de teste não pode ser aceito por ninguém. */
+export function textoPronto(texto: string): boolean {
+  return !/[[\]]|de teste|00\.000\.000\/0000-00/i.test(texto);
+}
+
+export const TERMO_LIBERADO: boolean = TERMO_APROVADO && textoPronto(TEXTO_TERMO_COLETOR);
 
 export interface AceiteTermo {
   id: string;
