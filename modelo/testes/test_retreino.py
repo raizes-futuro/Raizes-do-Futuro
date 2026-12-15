@@ -37,12 +37,16 @@ class Resposta:
 class BaseFalsa:
     """Imita o PostgREST (lista em páginas) e o Storage (404 para foto que não há)."""
 
+    aceites: list = []
+
     def __init__(self, linhas, fotos, balde_existe=True):
         self.linhas, self.fotos, self.balde_existe, self.pedidos = linhas, fotos, balde_existe, []
 
     def get(self, url, params=None, headers=None, timeout=None):
         self.pedidos.append(url)
         assert headers["Authorization"] == f"Bearer {SERVICO}"
+        if "/rest/v1/aceites_coletor" in url:
+            return Resposta(200, json_=self.aceites)
         if "/rest/v1/evidencias_coleta" in url:
             ini, lim = params["offset"], params["limit"]
             return Resposta(200, json_=self.linhas[ini:ini + lim])
@@ -119,6 +123,21 @@ def test_so_troca_o_modelo_se_for_melhor(antes, depois, pub_antes, pub_depois, a
     aceito, motivo = decidir(antes, depois, pub_antes, pub_depois, 0.03)
     assert aceito is aceita
     assert motivo
+
+
+def test_foto_de_quem_retirou_a_autorizacao_nao_treina(tmp_path):
+    base = BaseFalsa([
+        {**coleta("a"), "enviado_por": "saiu"},
+        {**coleta("b"), "enviado_por": "voltou"},
+    ], {"a", "b"})
+    base.aceites = [
+        {"user_id": "saiu", "retirado_em": "2027-01-10T00:00:00Z"},
+        {"user_id": "voltou", "retirado_em": "2027-01-10T00:00:00Z"},
+        {"user_id": "voltou", "retirado_em": None},
+    ]
+    resumo = da_base.baixar(tmp_path, CLASSES, URL, SERVICO, base)
+    assert [p.stem for p in resumo["arquivos"]] == ["b"]
+    assert resumo["fora"] == {"a pessoa retirou a autorização": 1}
 
 
 # ------------------------------------------------- fotos não ficam no disco ---

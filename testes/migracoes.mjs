@@ -115,6 +115,13 @@ const MIGRACOES = [
     semEla: 'a base recusa as assinaturas do cofre, que aparecem como recusadas no painel',
     mente: false,
   },
+  {
+    n: '10', arquivo: 'migracoes/10-aceite-de-quem-coleta.sql',
+    sonda: 'aceites_coletor?select=id&limit=1',
+    cria: 'aceite do termo por quem coleta, exigido para a foto subir',
+    semEla: 'com o termo liberado, o aceite fica só no celular e nenhuma foto sobe; o retreino se recusa a rodar',
+    mente: false,
+  },
 ];
 
 const existe = async sonda => {
