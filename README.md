@@ -42,6 +42,13 @@ tabela de tokens, o checklist de PR e o plano de migração das telas antigas
 estão em **[docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)**. Leia antes de mexer em
 qualquer tela.
 
+**A identidade nova está chegando por etapas.** Código novo usa Tailwind 3.4 e
+os componentes de [`src/components/ui`](src/components/ui); a stack, as pastas,
+as regras para código novo, as checagens de segurança e o caminho de um PR até
+o ar estão em **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)**. Para ver os
+componentes: `npm run dev` e abra `/vitrine.html`. Falha de segurança se avisa
+em particular: [SECURITY.md](SECURITY.md).
+
 ## Arquitetura simulada
 
 | Camada | Escolha | Por quê |
@@ -314,8 +321,12 @@ src/
     traducoes/       en.json e es.json
     preferencias.js  letra grande, voz do Tuca etc. (guardadas no aparelho)
     voz.js           Web Speech — números por extenso, sem emoji
+  components/          identidade nova: Tailwind + TypeScript (ver docs/ARQUITETURA.md)
+    ui/                  Botao, Logo, Perguntas, Carrossel… + estilos.css + testes
+    brand/               símbolo 3D da logo (three.js)
+  vitrine/             página de conferência dos componentes (só no npm run dev)
   marca/
-    variaveis.css        cores, letra, espaço, raio e sombra: a fonte única (ver docs/DESIGN-SYSTEM.md)
+    variaveis.css        cores, letra, espaço, raio e sombra das telas antigas (ver docs/DESIGN-SYSTEM.md)
     fontes.js            Geist e Geist Mono, servidas pelo próprio domínio
     canvas.js            a fonte da marca para desenhos em <canvas>
     index.js             importa os dois acima; toda entrada do app importa este

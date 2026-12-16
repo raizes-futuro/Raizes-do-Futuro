@@ -1,9 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import globals from 'globals';
 import react from 'eslint-plugin-react';
 import hooks from 'eslint-plugin-react-hooks';
 import a11y from 'eslint-plugin-jsx-a11y';
 import ts from 'typescript-eslint';
+import tailwind from 'eslint-plugin-tailwindcss';
 
 /* ---------------------------------------------------------------------------
    Regras de lint do projeto.
@@ -77,7 +79,13 @@ export default [
 
   /* ---- O painel: é o que está sendo desenhado, então aqui o a11y é erro ---- */
   {
-    files: ['src/painel/**/*.{jsx,tsx}', 'src/views/**/*.jsx', 'src/validacao/**/*.tsx'],
+    files: [
+      'src/painel/**/*.{jsx,tsx}',
+      'src/views/**/*.jsx',
+      'src/validacao/**/*.tsx',
+      'src/components/**/*.tsx',
+      'src/vitrine/**/*.tsx',
+    ],
     ...reacomoda,
     rules: {
       ...regrasReact,
@@ -98,6 +106,40 @@ export default [
     },
   },
 
+  /* ---- Arquivos de declaração (.d.ts): só tipos, sem corpo; parâmetro sem
+     uso é o normal aqui, e o TypeScript já confere o resto. ---- */
+  {
+    files: ['**/*.d.ts'],
+    rules: { 'no-unused-vars': 'off', '@typescript-eslint/no-unused-vars': 'off' },
+  },
+
+  /* ---- Tailwind: só nos componentes da identidade nova ----
+     As classes têm de existir no tailwind.config.js (nada de `bg-red-500`, que
+     a paleta da marca nem tem) e não podem ter valor solto entre colchetes
+     (`w-[437px]`): medida nova vira token no config, com nome, para que a
+     próxima tela use a mesma. A ordem das classes é a oficial do Tailwind,
+     corrigida sozinha por `npm run lint:corrigir`. */
+  {
+    files: ['src/components/**/*.{ts,tsx}', 'src/vitrine/**/*.tsx'],
+    plugins: { tailwindcss: tailwind },
+    settings: {
+      // Caminho absoluto: com caminho relativo o plugin não acha o tailwindcss.
+      tailwindcss: {
+        config: fileURLToPath(new URL('./tailwind.config.js', import.meta.url)),
+        callees: ['juntar'],
+      },
+    },
+    rules: {
+      'tailwindcss/classnames-order': 'error',
+      'tailwindcss/enforces-negative-arbitrary-values': 'error',
+      'tailwindcss/enforces-shorthand': 'error',
+      'tailwindcss/no-arbitrary-value': 'error',
+      'tailwindcss/no-contradicting-classname': 'error',
+      'tailwindcss/no-custom-classname': 'error',
+      'tailwindcss/no-unnecessary-arbitrary-value': 'error',
+    },
+  },
+
   /* ---- Scripts e testes rodam em Node ---- */
   {
     files: [
@@ -106,6 +148,8 @@ export default [
       'testes/**/*.{mjs,js}',
       'eslint.config.js',
       'vite.config.js',
+      'tailwind.config.js',
+      'postcss.config.js',
     ],
     languageOptions: { globals: { ...globals.node } },
   },

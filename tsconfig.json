@@ -1,6 +1,7 @@
 {
   "//": [
-    "TypeScript cobre SÓ o módulo de Validação de Coleta (src/validacao) e seus testes.",
+    "TypeScript cobre o módulo de Validação de Coleta (src/validacao) e seus testes,",
+    "os componentes da identidade nova (src/components) e a vitrine (src/vitrine).",
     "O resto do app é JSX puro e continua sendo: `allowJs` ficaria checando 3 mil",
     "linhas que ninguém pediu para checar agora, e o build do Vite não usa este",
     "arquivo para nada — ele serve ao editor e ao `npm run checar-tipos`."
@@ -22,5 +23,12 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src/validacao/**/*.ts", "src/validacao/**/*.tsx", "testes/validacao/**/*.ts"]
+  "include": [
+    "src/validacao/**/*.ts",
+    "src/validacao/**/*.tsx",
+    "src/components/**/*.ts",
+    "src/components/**/*.tsx",
+    "src/vitrine/**/*.tsx",
+    "testes/validacao/**/*.ts"
+  ]
 }
