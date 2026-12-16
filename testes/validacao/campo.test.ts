@@ -17,7 +17,7 @@ import { aplicarTecla, pesoValido, textoParaPeso } from '../../src/validacao/cam
 import { ROTULOS_MATERIAL, MATERIAIS } from '../../src/validacao/campo/material.js';
 import { CLASSES_MATERIAL } from '../../src/validacao/dominio/tipos.js';
 import type { ClasseMaterial } from '../../src/validacao/dominio/tipos.js';
-import { conferirManifesto } from '../../src/validacao/ia/classificador.js';
+import { conferirManifesto, conferirSaidas } from '../../src/validacao/ia/classificador.js';
 import type { ManifestoModelo } from '../../src/validacao/ia/classificador.js';
 import { hashConfere } from '../../src/validacao/dominio/registro.js';
 import { validarRegistro } from '../../src/validacao/dominio/esquema-evidencia.js';
@@ -212,6 +212,11 @@ describe('classes do modelo publicado', () => {
   it('aceita o modelo anterior à classe plástico e o atual', () => {
     expect(() => conferirManifesto(com(['PET', 'aluminio', 'vidro', 'papelao', 'outros']))).not.toThrow();
     expect(() => conferirManifesto(com([...CLASSES_MATERIAL]))).not.toThrow();
+  });
+
+  it('recusa modelo de uma versão com a lista de outra', () => {
+    expect(() => conferirSaidas(5, com([...CLASSES_MATERIAL]))).toThrow(/versões diferentes/);
+    expect(() => conferirSaidas(6, com([...CLASSES_MATERIAL]))).not.toThrow();
   });
 
   it('recusa ordem trocada, classe faltando e classe desconhecida', () => {

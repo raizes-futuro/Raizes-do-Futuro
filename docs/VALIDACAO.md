@@ -156,28 +156,32 @@ Passos 1 a 7 não tocam a rede. É o desenho, não um modo degradado.
 
 ## Números medidos
 
-Modelo treinado nos datasets públicos (4.493 fotos, 3.130 de treino, 695 de
-teste), em CPU, em 38 minutos:
+Modelo treinado nos datasets públicos (4.537 fotos, 708 de
+teste), em CPU, em 40 minutos:
 
 | classe | precisão | revocação | F1 | n |
 | --- | --- | --- | --- | --- |
-| PET | 0,825 | 0,792 | 0,808 | 101 |
-| alumínio | 0,861 | 0,798 | 0,829 | 109 |
-| vidro | 0,827 | 0,807 | 0,817 | 83 |
-| papelão | 0,893 | 0,850 | 0,871 | 206 |
-| outros | 0,741 | 0,832 | 0,784 | 196 |
+| PET | 0,684 | 0,736 | 0,709 | 53 |
+| plástico (não PET) | 0,650 | 0,744 | 0,694 | 180 |
+| alumínio | 0,783 | 0,826 | 0,804 | 109 |
+| vidro | 0,833 | 0,783 | 0,807 | 83 |
+| papelão | 0,901 | 0,780 | 0,836 | 209 |
+| outros | 0,507 | 0,486 | 0,497 | 74 |
 
-Acurácia 0,823 e F1 macro 0,822. O relatório completo, com matriz de confusão e
+Acurácia 0,744 e F1 macro 0,724. O modelo anterior, de 5 classes, tinha 0,823,
+mas numa prova diferente: pote e galão contavam como PET, e sacola como "outros".
+Nas mesmas 708 fotos, com os rótulos de hoje, ele acerta 0,599, e só 75% do que diz
+com certeza (o atual, 95%). O ponto fraco agora é "outros", a classe com menos fotos. O relatório completo, com matriz de confusão e
 curva de calibração, está em `modelo/relatorios/`.
 
-**Calibração**: ECE de 0,019 sem ajuste, o que já é bom (o `label_smoothing` do
-treino ajuda). O limiar escolhido foi **0,87**: com ele, 54% das fotos são
-classificadas sozinhas com 95,3% de precisão, e 46% vão para conferência humana.
+**Calibração**: ECE de 0,033 depois do ajuste de temperatura. O limiar escolhido
+foi **0,85**: com ele, 43% das fotos da validação são classificadas sozinhas com
+95,2% de precisão, e 57% vão para conferência humana.
 É bastante fila, e é o número honesto de um modelo treinado só em dados públicos.
 A tabela de limiares em `metricas.json` mostra o custo de cada escolha, para a
 coordenação decidir o ponto entre fila e precisão.
 
-É um número só, com duas consequências: abaixo de 0,87 a tela diz "Não tenho
+É um número só, com duas consequências: abaixo de 0,85 a tela diz "Não tenho
 certeza" e a coleta vai para conferência (detector `confianca_baixa`). O app de
 campo lê o valor do manifesto do modelo; `CONFIG_PADRAO.confiancaMinima` é o
 fallback, e `deteccoes.test.ts` falha se os dois divergirem. Correção humana do

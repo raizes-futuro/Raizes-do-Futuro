@@ -107,7 +107,11 @@ export class Classificador {
   private async carregar(): Promise<void> {
     this._estado = 'carregando';
     try {
-      const respostaManifesto = await fetch(`${this.base}/classificador.json`);
+      /* O service worker guarda o manifesto e o modelo em separado, e com sinal
+         ruim um pode atualizar sem o outro. A lista nova com o modelo velho troca
+         os nomes em silêncio. Por isso o endereço muda com as classes do app e com
+         a versão do modelo: cópia de outra versão nunca é reaproveitada. */
+      const respostaManifesto = await fetch(`${this.base}/classificador.json?classes=${CLASSES_MATERIAL.length}`);
       if (!respostaManifesto.ok) throw new Error(`manifesto não encontrado (${respostaManifesto.status})`);
       const manifesto = (await respostaManifesto.json()) as ManifestoModelo;
       conferirManifesto(manifesto);
@@ -119,7 +123,8 @@ export class Classificador {
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.simd = true;
 
-      this.sessao = await ort.InferenceSession.create(`${this.base}/${manifesto.arquivo}`, {
+      const urlModelo = `${this.base}/${manifesto.arquivo}?v=${encodeURIComponent(manifesto.versao)}`;
+      this.sessao = await ort.InferenceSession.create(urlModelo, {
         executionProviders: ['wasm'],
         graphOptimizationLevel: 'all',
       });
@@ -146,7 +151,8 @@ export class Classificador {
     const lado = this.manifesto.tamanho_entrada;
     const vazio = new Float32Array(3 * lado * lado);
     const tensor = new ort.Tensor('float32', vazio, [1, 3, lado, lado]);
-    await this.sessao.run({ [this.sessao.inputNames[0]!]: tensor });
+    const saida = await this.sessao.run({ [this.sessao.inputNames[0]!]: tensor });
+    conferirSaidas(saida[this.sessao.outputNames[0]!]!.data.length, this.manifesto);
   }
 
   private get parametros(): ParametrosPreprocesso {
@@ -232,6 +238,13 @@ export function conferirManifesto(manifesto: ManifestoModelo): void {
   }
   if (!manifesto.tamanho_entrada || !manifesto.normalizacao?.media?.length) {
     throw new Error('manifesto do modelo incompleto: falta tamanho de entrada ou normalização');
+  }
+}
+
+/** O modelo tem uma saída por classe do manifesto? Pega o par lista nova + modelo velho. */
+export function conferirSaidas(saidas: number, manifesto: ManifestoModelo): void {
+  if (saidas !== manifesto.classes.length) {
+    throw new Error(`o modelo tem ${saidas} saídas e o manifesto, ${manifesto.classes.length} classes: são de versões diferentes`);
   }
 }
 
