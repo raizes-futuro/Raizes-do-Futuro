@@ -1,0 +1,187 @@
+# Arquitetura
+
+Como o código está organizado, qual é a stack, as regras para código novo e o caminho de uma mudança até o site no ar.
+
+Este documento acompanha a **remodelação com a identidade nova**, que acontece por etapas, um PR por etapa. Enquanto ela não termina, convivem duas gerações de código: a **nova** (Tailwind + TypeScript, em `src/components`) e a **antiga** (CSS próprio + JSX, no resto de `src/`). Código novo segue só a geração nova.
+
+## Stack
+
+| Camada | Escolha | Observação |
+| --- | --- | --- |
+| Interface | React 18 | |
+| Build e servidor de desenvolvimento | Vite 5 | três páginas de entrada: `index.html` (site e painel), `campo.html` (app de campo), `revisao.html` (revisão) |
+| Estilo (novo) | **Tailwind CSS 3.4** | só em `src/components` e na vitrine, por enquanto |
+| Estilo (antigo) | CSS próprio com variáveis `--rf-*` | `src/marca/variaveis.css`; sai tela a tela |
+| Linguagem (novo) | TypeScript estrito | componentes novos e o módulo de validação |
+| Dados | Supabase | ver [SUPABASE.md](SUPABASE.md) |
+| Registro | Solana (devnet) | ver o README |
+| IA no aparelho | onnxruntime-web | ver [VALIDACAO.md](VALIDACAO.md) |
+| Hospedagem | Vercel | |
+
+### Por que Tailwind 3.4 e não 4
+
+O Tailwind 4 só funciona do Chrome 111 e do Safari 16.4 em diante. O app de campo roda em celular antigo, que não chega lá. A versão 3.4 funciona nesses aparelhos e tem os mesmos recursos de que o projeto precisa. Subir para a 4 é uma decisão da equipe, e o Dependabot não propõe essa troca sozinho.
+
+### Por que continuar no Vite (e não Next.js agora)
+
+O site, o painel e os dois apps já rodam no Vite, com o service worker e o app offline funcionando. Trocar de framework no meio da remodelação misturaria duas mudanças grandes no mesmo PR. Se o site público precisar de Next.js mais tarde, só ele muda, e os componentes de `src/components` vão junto sem alteração.
+
+## Pastas
+
+```
+src/
+  components/          GERAÇÃO NOVA: Tailwind + TypeScript
+    ui/                componentes compartilhados da identidade nova
+      estilos.css      tokens que mudam com o tema + diretivas do Tailwind
+      index.ts         ponto único de importação
+      *.test.tsx       testes, ao lado de cada componente
+    brand/             símbolo 3D da logo (three.js)
+  vitrine/             página de conferência dos componentes (só em desenvolvimento)
+  marca/               tokens e fontes da geração antiga (ver DESIGN-SYSTEM.md)
+  landing/ painel/ views/ validacao/ …   telas atuais, migram por etapa
+public/brand/          logos (SVG e PNG), fotos e vídeo da identidade nova
+tailwind.config.js     a paleta, os tamanhos e as medidas da marca
+postcss.config.js      liga o Tailwind ao Vite
+vitrine.html           entrada da vitrine (fora do build)
+```
+
+`src/componentes` (com "e") é a pasta antiga de componentes do painel. Ela vai ser unificada com `src/components` na etapa de limpeza.
+
+## Regras do Tailwind
+
+A configuração está em [`tailwind.config.js`](../tailwind.config.js) e foi montada para que **só a identidade da marca seja possível**:
+
+1. **Só tokens.** A paleta, os raios e as fontes substituem os padrões do Tailwind. `bg-red-500`, `rounded-2xl` ou `font-serif` não existem aqui. O lint acusa qualquer classe que não esteja no config.
+2. **Nada de valor entre colchetes.** `w-[437px]` ou `text-[#123456]` são erro de lint. Precisa de uma medida nova? Ela entra no `tailwind.config.js`, com nome e comentário, e a próxima tela usa a mesma.
+3. **Componente decide a aparência.** O `className` que um componente aceita serve para posicionar (margem, largura, ordem). Para mudar cor ou tamanho, existe a prop `variante`.
+4. **Ordem das classes** é a oficial do Tailwind. `npm run lint:corrigir` arruma sozinho.
+5. **Sem reset global.** O preflight (o reset do Tailwind) está desligado para não mudar as telas antigas. Por isso cada componente declara o que precisa: `m-0` num título, `border-0` num botão, `border-solid` junto de `border`.
+6. **O Tailwind só gera CSS para `src/components`, `src/vitrine` e `vitrine.html`.** Uma classe antiga com o mesmo nome de uma utilidade (`hidden`, `container`) não muda nada nas telas atuais.
+
+### Cores e tema
+
+| Classe | O que é |
+| --- | --- |
+| `bg`, `soft`, `ink`, `mut`, `line`, `campo`, `campo-borda`, `erro` | mudam com o tema (variáveis `--rf-*` em `estilos.css`) |
+| `mata`, `broto`, `broto-claro`, `sobre-mata`, `rodape` | cores fixas da marca |
+| `tinta` | o ink do tema claro, fixo (botão claro, tela do celular) |
+| `verde-texto` | verde para texto sobre branco (o `broto` nunca é texto sobre branco) |
+| `operacao` | o cinza dos 15% de operação nos gráficos |
+
+O tema escuro vale quando o documento tem `data-theme="dark"`, ou quando não tem `data-theme` e o sistema da pessoa está no escuro. É a mesma regra do seletor de tema do painel. Dentro do `Celular`, a tela é sempre clara.
+
+Terracota não existe no config: ela aparece só dentro dos arquivos da logo.
+
+### Medidas com nome
+
+| Classe | Valor |
+| --- | --- |
+| `max-w-container`, `px-gutter` | 1240px e `max(5vw, 16px)` |
+| `pt-secao` | `clamp(72px, 10vw, 140px)`, o respiro entre seções |
+| `text-display`, `text-titulo-pagina`, `text-titulo-secao`, `text-titulo-cartao`, `text-item-lista`, `text-lead`, `text-corpo`, `text-pequeno`, `text-botao`, `text-rotulo` | a escala de texto da skill, já com peso, entrelinha e espaçamento |
+| `rounded-xs` … `rounded-frame`, `rounded-full` | 6, 8, 12, 18, 22, 30px e pílula |
+| `ease-saida`, `duration-rapido` / `medio` / `lento` | `cubic-bezier(.2,.7,.2,1)`, .25s / .4s / 1s |
+| `tablet:`, `desktop:` | a partir de 801px e de 901px, onde o protótipo troca de layout |
+
+A lista completa, com comentários, está no próprio `tailwind.config.js`.
+
+## Componentes
+
+Todos em [`src/components/ui`](../src/components/ui), importados de um ponto só:
+
+```tsx
+import { Botao, Logo, Perguntas } from '../components/ui';
+```
+
+E o ponto de entrada da página importa os estilos uma vez:
+
+```ts
+import '../components/ui/estilos.css';
+```
+
+| Componente | Para quê |
+| --- | --- |
+| `Botao` | o botão em pílula com a seta que gira no hover. Variantes `escuro`, `claro`, `contorno`, `contorno-claro`. Com `href` vira link. |
+| `Logo` | a logo pelos arquivos da marca. Formas `horizontal`, `vertical`, `simbolo`; fundo `claro`, `escuro` ou `auto` (segue o tema). Respeita o tamanho mínimo. |
+| `TituloSecao` | título de seção com subtítulo opcional. |
+| `Cartao` | `simples` (névoa) ou `destaque` (mata). |
+| `Perguntas` | perguntas frequentes com `<details>` nativo. |
+| `Interruptor` | liga/desliga acessível (é um checkbox de verdade). |
+| `Celular` | moldura de celular para mostrar telas do app, com o aviso "valores de exemplo". |
+| `Carrossel` + `CartaoCarrossel` | carrossel coverflow com setas e contador. |
+| `CartoesEmpilhados` + `CartaoEmpilhado` | cartões que grudam e se empilham ao rolar (equipe, marcos). |
+| `RaizesLogo3D` (em `brand/`) | o símbolo da logo em 3D. Fica parado com `prefers-reduced-motion`. |
+
+Todos respeitam `prefers-reduced-motion`: as transições somem, o carrossel fica reto e a pilha vira lista.
+
+### Vitrine
+
+```
+npm run dev
+```
+
+Abra `http://localhost:5173/vitrine.html`. Todos os componentes estão lá, com uma troca de tema (sistema, claro, escuro). Use para conferir uma mudança de 320px a 1920px antes do PR. A vitrine não entra no build e não vai para o site.
+
+## Rotas
+
+Hoje o site usa endereços com `#` (`/#/contato`, `/#/rastreio/CÓDIGO`), tratados em `src/App.jsx`. A próxima etapa troca para endereços normais (`/contato`, `/rastreio/CÓDIGO`), com redirecionamento automático dos links antigos, inclusive os QR codes já impressos nas etiquetas. Quando isso entrar, as regras vão estar em `docs/ROTAS.md`.
+
+## Testes
+
+| Comando | O que roda |
+| --- | --- |
+| `npm run test:validacao` | Vitest: o módulo de validação (em Node) e os componentes novos (em jsdom) |
+| `npm test -- fluxo` | as regras de negócio do reducer |
+| `npm run checar-tipos` | TypeScript estrito em `src/validacao`, `src/components` e `src/vitrine` |
+| `npm run lint` | ESLint, com acessibilidade e Tailwind como erro no código novo |
+| `npm run build` | o build de produção |
+
+Teste de componente fica ao lado do componente (`Botao.test.tsx`) e começa com `// @vitest-environment jsdom`. Teste o que a pessoa usa (papel, nome acessível, o que acontece ao clicar), não o detalhe do CSS.
+
+## Qualidade e segurança
+
+### O que roda em todo PR
+
+| Checagem | Obrigatória para entrar na `main` | O que barra |
+| --- | --- | --- |
+| Lint, tipos, testes e build | sim | código quebrado ou fora das regras |
+| `npm audit` | sim | dependência do site com falha alta ou crítica |
+| CodeQL | sim | padrão de código inseguro (alerta alto ou crítico) |
+| Revisão de dependências | não, por enquanto | PR que adiciona dependência com falha alta ou crítica |
+
+Além disso, o GitHub está com Dependabot (alertas e PRs semanais de atualização, em [`.github/dependabot.yml`](../.github/dependabot.yml)) e com secret scanning com push protection, que recusa um `git push` contendo senha ou chave de API.
+
+Como avisar de uma falha de segurança: [SECURITY.md](../SECURITY.md).
+
+### Regras para código novo
+
+- **Nada de segredo no código.** Chaves e senhas ficam nas variáveis de ambiente da Vercel e do Supabase. `public/supabase.json` local não vai para o git.
+- **Nada de HTML vindo de fora sem tratamento.** Sem `dangerouslySetInnerHTML` com dado de usuário ou da base.
+- **Link que abre em nova aba** leva `rel="noopener noreferrer"` (o `CartaoCarrossel` já faz isso).
+- **Dado de família e de criança** não aparece em log, em print de PR nem em exemplo de teste.
+- **Acessibilidade é requisito**: botão só de ícone tem `aria-label`, imagem tem `alt` (vazio se for decorativa), controle chega pelo teclado, contraste de 4,5:1 nos dois temas. O lint cobra boa parte disso.
+- **Dependência nova** precisa de motivo no PR. Prefira o que já está no projeto.
+
+## Do código ao ar
+
+1. Crie uma branch a partir da `main` atualizada: `git switch main && git pull && git switch -c tipo/assunto`. Nunca trabalhe direto na `main`.
+2. Faça commits pequenos, com título no padrão `tipo(escopo): descrição` em português: `feat(site): …`, `fix(painel): …`, `docs: …`, `chore(deps): …`.
+3. Antes de subir, rode `npm run lint`, `npm run checar-tipos`, `npm run test:validacao` e `npm run build`.
+4. Suba a branch e abra o PR para a `main`. Na descrição, diga o que muda, por quê, e como conferir (para tela: prints de 320px e 1280px, claro e escuro).
+5. Espere as checagens ficarem verdes. A `main` é protegida: não aceita push direto, não pode ser apagada nem ter o histórico reescrito, e só recebe merge com as checagens obrigatórias passando.
+6. Faça o merge. O site no ar sai da `main`, pela Vercel (a ligação do projeto da Vercel com este repositório ainda está pendente).
+
+## Etapas da remodelação
+
+| # | Etapa | Estado |
+| --- | --- | --- |
+| 1 | Base do Tailwind, componentes compartilhados, vitrine, checagens de segurança | esta etapa |
+| 2 | Endereços normais (sem `#`), redirecionamento dos links antigos e dos QR codes, `docs/ROTAS.md`; o mapa ganha endereço próprio | a fazer |
+| 3 | Página inicial nova | a fazer |
+| 4 | Marcos | a fazer |
+| 5 | Página do app | a fazer |
+| 6 | Contato | a fazer (formulário a decidir) |
+| 7 | Limpeza do código antigo do site | a fazer |
+| 8 | Painel, tela a tela | a fazer |
+| 9 | Revisão | a fazer |
+| 10 | App de campo, testado em celular antigo | a fazer |

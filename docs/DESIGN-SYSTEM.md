@@ -7,6 +7,24 @@ Tudo aqui vale para o site, o painel, o app da família, o app de campo e a
 revisão. Se uma regra deste documento e o código discordarem, o código está
 errado.
 
+> **Identidade nova (16/12/2026).** As cores e o estilo do protótipo do site
+> substituem a paleta descrita abaixo. A troca acontece por etapas (ver
+> [ARQUITETURA.md](ARQUITETURA.md#etapas-da-remodelação)):
+>
+> - **Código novo** usa só a identidade nova: Tailwind com os tokens de
+>   [`tailwind.config.js`](../tailwind.config.js), as variáveis de tema de
+>   [`src/components/ui/estilos.css`](../src/components/ui/estilos.css) e os
+>   componentes de [`src/components/ui`](../src/components/ui). As regras estão
+>   em [ARQUITETURA.md](ARQUITETURA.md#regras-do-tailwind).
+> - **Telas antigas** seguem este documento até a etapa delas. Ele passa a
+>   valer como **legado** e sai quando a última tela migrar.
+> - **Logos** novas em `public/brand/logos` (SVG e PNG). Use o componente
+>   `Logo`, que escolhe a versão pelo fundo.
+>
+> O que muda de regra: a cor principal passa a ser o mata `#1f4d33`, com o
+> broto `#7fb069` em detalhes (nunca como texto sobre branco); a terracota
+> fica **só** dentro da logo; e a Fraunces sai, então tudo é Geist.
+
 ## Onde mora
 
 | O quê | Onde | Para quê |
