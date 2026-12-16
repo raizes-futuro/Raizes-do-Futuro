@@ -6,14 +6,14 @@ import { vilaAerea, logoRaizes } from '../landing/images';
 import telaCapa from '../landing/images/webp/app-capa-540.webp';
 import telaInicio from '../landing/images/webp/app-inicio-540.webp';
 import {
-  URL_APP, URL_CONTATO, URL_EXPLORAR, URL_PAINEL, URL_PRIVACIDADE, URL_SITE,
+  URL_APP, URL_CONTATO, URL_EXPLORAR, URL_PAGINA_APP, URL_PAINEL, URL_PRIVACIDADE, URL_SITE,
 } from '../config.js';
 import { agentes, faq, final, instalar, privacidade, recursos, topo } from './conteudo.js';
 import '../estilos/site.css';
 import './app-familia.css';
 
 /* ---------------------------------------------------------------------------
-   "App da família" (#/app): apresenta o Raízes Família às famílias, à equipe e
+   "App da família" (/app): apresenta o Raízes Família às famílias, à equipe e
    a parceiros, e leva ao link de instalação. Segue `modelo-raizes-app.html`.
 
    O app em si é outro projeto (URL_APP). Esta página só aponta para ele: todo
@@ -211,7 +211,7 @@ export function AppFamilia() {
         <div className="links">
           <a href={URL_EXPLORAR}>Explorar</a>
           <a href={URL_SITE}>Saiba mais</a>
-          <a href="#/app" className="on" aria-current="page">
+          <a href={URL_PAGINA_APP} className="on" aria-current="page">
             App da família
           </a>
           <a href={URL_PAINEL}>Painel</a>
@@ -240,7 +240,7 @@ export function AppFamilia() {
                 {/* âncora dentro da página: rola até a seção sem mexer na rota */}
                 <a
                   className="btn btn-g"
-                  href="#/app"
+                  href={URL_PAGINA_APP}
                   onClick={(e) => {
                     e.preventDefault();
                     document.getElementById('como-instalar')?.scrollIntoView();
@@ -449,7 +449,7 @@ export function AppFamilia() {
               <ul>
                 <li><a href={URL_EXPLORAR}>Explorar o território</a></li>
                 <li><a href={URL_SITE}>Saiba mais</a></li>
-                <li><a href="#/app" aria-current="page">App da família</a></li>
+                <li><a href={URL_PAGINA_APP} aria-current="page">App da família</a></li>
               </ul>
             </div>
             <div>

@@ -1,5 +1,16 @@
 {
   "redirects": [
     { "source": "/trend-detective", "destination": "/trend-detective/", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/mapa", "destination": "/index.html" },
+    { "source": "/contato", "destination": "/index.html" },
+    { "source": "/app", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/painel", "destination": "/index.html" },
+    { "source": "/familia", "destination": "/index.html" },
+    { "source": "/rastreio/:codigo", "destination": "/index.html" },
+    { "source": "/investors", "destination": "/index.html" },
+    { "source": "/investidores", "destination": "/index.html" }
   ]
 }

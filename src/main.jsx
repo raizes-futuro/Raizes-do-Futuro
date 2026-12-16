@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import { iniciarIdioma } from './lib/idioma.js';
+import { corrigirEnderecoAntigo } from './navegacao/rotas';
 import './marca/index.js'; // fontes e tokens da marca (ver docs/DESIGN-SYSTEM.md)
 
 /* Nem o estado da operação nem o CSS do painel entram aqui.
@@ -11,6 +12,10 @@ import './marca/index.js'; // fontes e tokens da marca (ver docs/DESIGN-SYSTEM.m
    inteiro — folha de estilo e reducer incluídos — para desenhar uma página que
    não usa nada disso. O `body { margin: 0 }` que vinha junto ficou em
    `index.html`, inline, porque vale para todas as rotas. */
+
+/* Link antigo (`/#/contato`, QR impresso com `/#/rastreio/CÓDIGO`) vira o
+   endereço novo antes de qualquer coisa ler o endereço. Ver docs/ROTAS.md. */
+corrigirEnderecoAntigo();
 
 /* Português, inglês ou espanhol: a escolha salva (ou ?lang=) vale desde a primeira pintura. */
 iniciarIdioma();
@@ -24,6 +29,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 // PWA: instala o service worker (app instalável e offline-first)
 if ('serviceWorker' in navigator && !location.hostname.includes('localhost')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // Caminho absoluto: em /rastreio/CÓDIGO, './sw.js' viraria /rastreio/sw.js.
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }

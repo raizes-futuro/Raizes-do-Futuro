@@ -799,7 +799,7 @@ export default function PaginaFamilia({ standalone = false }) {
     <div className={'fam-tela' + (letraG ? ' letra-g' : '')}>
       <div className="fam-topo">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <img className="fam-logo" src="./imagens/emblema.png" alt="" aria-hidden="true" />
+          <img className="fam-logo" src="/imagens/emblema.png" alt="" aria-hidden="true" />
           <div>
             <div className="fam-marca">Raízes do Futuro</div>
             <div className="fam-sub">conta da família{logado && f ? ` · ${f.resp.split(' ')[0]}` : ''}</div>
@@ -832,7 +832,7 @@ export default function PaginaFamilia({ standalone = false }) {
         {/* entrada */}
         {!logado && (
           <div className="fam-entrada">
-            <img className="fam-logo-entrada" src="./imagens/logo.png" alt="Raízes do Futuro" />
+            <img className="fam-logo-entrada" src="/imagens/logo.png" alt="Raízes do Futuro" />
             <Mascote fala={
               !escolhida ? 'Oi! Escolha sua família para começar.'
                 : bloqueada ? 'Este celular está travado. Procure o agente do Raízes, ele destrava sem ver seu PIN.'
@@ -1014,13 +1014,13 @@ export default function PaginaFamilia({ standalone = false }) {
   if (standalone) return <div className="fam-tela standalone">{conteudo}</div>;
 
   /* Dentro do painel a tela vira maquete: cabeçalho de etapa em volta e a
-     moldura de celular no meio. Sozinha, em `#/familia`, ela é o app de
+     moldura de celular no meio. Sozinha, em `/familia`, ela é o app de
      verdade e não leva nada disso à frente. */
   return (
     <div className="pn-screen">
       <TelaCabecalho area="Famílias · App da Família" titulo="App da Família, como a família vê no celular">
         Zero jargão técnico: aqui é "conta da família", "dinheiro" e "cofre digital".
-        Esta tela também abre sozinha, em modo celular, no endereço <b>{location.origin + location.pathname}#/familia</b>.
+        Esta tela também abre sozinha, em modo celular, no endereço <b>{location.origin}/familia</b>.
       </TelaCabecalho>
       <div className="moldura-celular">{conteudo}</div>
     </div>

@@ -500,7 +500,7 @@ export default function Carteira() {
 
               <p className="pn-hint" style={{ marginTop: 12 }}>
                 Para ver a tela que a família usa no celular, abra a aba <b>App da Família</b> ou acesse
-                <b> {location.origin}/#/familia</b>.
+                <b> {location.origin}/familia</b>.
               </p>
             </Card>
           </Secao>

@@ -15,14 +15,18 @@ npm run dev
 
 Abra http://localhost:5173
 
-Duas telas independentes:
+Os endereços (todos os endereços e os links antigos com `#/`: [docs/ROTAS.md](docs/ROTAS.md)):
 
 | Endereço | Para quem |
 |---|---|
-| http://localhost:5173 | **landing page** do projeto — porta de entrada pública |
-| http://localhost:5173/#/painel | painel da operação e dos parceiros (8 abas) |
-| http://localhost:5173/#/login | entrada da operação (autentica de verdade, via lib/auth.js) |
-| http://localhost:5173/#/familia | **app da família**, mobile-first — a tela que a família usa no celular |
+| http://localhost:5173 | **site** do projeto — porta de entrada pública |
+| http://localhost:5173/mapa | **mapa** "Explorar o território", com o ciclo animado |
+| http://localhost:5173/contato | falar com a equipe (aceita `?tipo=investimento`) |
+| http://localhost:5173/app | página que apresenta o app da família |
+| http://localhost:5173/painel | painel da operação e dos parceiros (8 abas) |
+| http://localhost:5173/login | entrada da operação (autentica de verdade, via lib/auth.js) |
+| http://localhost:5173/familia | **app da família**, mobile-first — a tela que a família usa no celular |
+| http://localhost:5173/rastreio/CÓDIGO | página pública da peça, aberta pelo QR code da etiqueta |
 | http://localhost:5173/campo.html | **app de campo do catador** — registro de coleta com evidência verificável, funciona sem internet |
 | http://localhost:5173/revisao.html | **painel de revisão** da coordenação — os registros que pediram conferência humana (a mesma tela está na aba **Conferência** do painel) |
 
@@ -87,9 +91,9 @@ Tipos de transação no explorador: `RECEITA`, `VALIDAÇÃO`, `PROPOSTA`, `ASSIN
 | **🔗 Cofre Multisig** | Saldo e endereço do cofre, **painel de propostas** com os 3 signatários e botão "Assinar como […]", animação de execução ao atingir 2/3, e **explorador de transações** (tipo, descrição, signature truncada, slot) com modal de detalhes |
 | **📝 Cadastro** | Inclui família no piloto (nome, crianças, código pseudônimo) com o **consentimento no mesmo formulário**, e abre os **compromissos de cada mês** em lote |
 | **👨‍👩‍👧 Família (operação)** | Visão do agente: conectar carteira Decaf, metadados (`rede: Solana · provider: Decaf`), extrato e saque Pix |
-| **📱 App da Família** | A tela do celular, dentro de uma moldura — igual à rota `#/familia` |
+| **📱 App da Família** | A tela do celular, dentro de uma moldura — igual ao endereço `/familia` |
 
-## App da família (`#/familia`)
+## App da família (`/familia`)
 
 Mobile-first e com **zero jargão cripto** — nunca aparece "wallet", "token", "blockchain", "multisig" ou "hash". A linguagem é "conta da família", "dinheiro", "bônus" e "cofre digital".
 
@@ -205,7 +209,7 @@ As travas contra virar tutela estão no **desenho**, não no discurso, e cada um
 
 ## Português, inglês e espanhol 🌐
 
-Seletor **PT · EN · ES** em todas as páginas: no menu do site, no cabeçalho do mapa e do painel, na página de rastreio e no canto da tela no contato, na entrada e no app da família. **Português é sempre o padrão**; a escolha fica salva no navegador e também pode vir no endereço (`?lang=en` ou `?lang=es`). O antigo endereço da página para investidores (`#/investors`) agora abre o site em inglês.
+Seletor **PT · EN · ES** em todas as páginas: no menu do site, no cabeçalho do mapa e do painel, na página de rastreio e no canto da tela no contato, na entrada e no app da família. **Português é sempre o padrão**; a escolha fica salva no navegador e também pode vir no endereço (`?lang=en` ou `?lang=es`). O antigo endereço da página para investidores (`/investors`) agora abre o site em inglês.
 
 **O site inteiro é traduzido**: site, mapa, contato, entrada, app da família, todas as telas do painel e a página de rastreio. O código continua escrito em português; a tradução acontece na própria página:
 
@@ -300,7 +304,9 @@ Para restaurar os dados da demo: botão **Resetar demo** no rodapé (traz també
 ```
 src/
   main.jsx           ponto de entrada Vite
-  App.jsx            abas + rotas por hash (#/familia, #/rastreio/CÓDIGO)
+  App.jsx            qual página abre em cada endereço (/familia, /rastreio/CÓDIGO…)
+  navegacao/
+    rotas.ts         os endereços, os links antigos com #/ e a navegação sem recarregar (ver docs/ROTAS.md)
   estado/
     store.jsx        estado + reducer + cadeia de transações (base58/slot) + multisig
   componentes/

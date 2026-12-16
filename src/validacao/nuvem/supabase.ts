@@ -54,7 +54,7 @@ let configEmCache: Promise<ConfigNuvem | null> | null = null;
 export function lerConfigNuvem(buscar: typeof fetch = fetch): Promise<ConfigNuvem | null> {
   configEmCache ??= (async () => {
     try {
-      const r = await buscar('./supabase.json', { cache: 'no-store' });
+      const r = await buscar('/supabase.json', { cache: 'no-store' });
       if (!r.ok) return null;
       const j = await r.json() as Partial<ConfigNuvem>;
       if (!j.url || !j.anonKey) return null;

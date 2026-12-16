@@ -19,7 +19,7 @@ const PRODUTOS = [
 
 /* jornada do produto: da coleta ao Fundo Infância, com dados reais do estado.
    Quando a peça já foi vendida, o QR é REAL e aponta para a página pública do
-   turista (#/rastreio/CÓDIGO); antes disso não há código para escanear, e a
+   turista (/rastreio/CÓDIGO); antes disso não há código para escanear, e a
    tela diz isso em vez de mostrar um quadriculado decorativo. */
 function Rastreio({ produto, state, onFechar }) {
   const venda = [...state.vendas].reverse()
@@ -231,7 +231,7 @@ export default function Mercado() {
                 <span className="pn-thumb" aria-hidden="true">
                   <Icon name={p.icone} className="lg" />
                   <img
-                    src={'./produtos/' + p.img}
+                    src={'/produtos/' + p.img}
                     alt=""
                     loading="lazy"
                     onError={e => { e.currentTarget.style.display = 'none'; }}

@@ -16,19 +16,19 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = join(RAIZ, 'capturas');
 const ALVO = process.env.ALVO ?? 'http://localhost:5173';
 
-/* O hash deixou de poder ser vazio: a raiz virou a landing, e as quatro telas do
-   painel passaram a ser capturadas em cima da página de apresentação — a primeira
+/* Cada tela tem o seu endereço (/painel, /mapa…). A raiz é a landing: com o
+   caminho vazio, as telas do painel eram capturadas em cima da página de apresentação — a primeira
    captura chegava a estourar o tempo do captureScreenshot, porque a landing é
    muito alta e carrega ~2,9 MB de imagens. */
 const TELAS = [
-  ['painel-visao-geral', '#/painel', 'Visão geral'],
-  ['painel-trilha', '#/painel', 'Trilha de prova'],
-  ['painel-cofre', '#/painel', 'Cofre 2-de-3'],
-  ['painel-mercado', '#/painel', 'Mercado'],
-  ['painel-validacao', '#/painel', 'Validação'],
-  ['explorar', '#/explorar', null],
-  ['contato', '#/contato', null],
-  ['app-familia', '#/familia', null],
+  ['painel-visao-geral', 'painel', 'Visão geral'],
+  ['painel-trilha', 'painel', 'Trilha de prova'],
+  ['painel-cofre', 'painel', 'Cofre 2-de-3'],
+  ['painel-mercado', 'painel', 'Mercado'],
+  ['painel-validacao', 'painel', 'Validação'],
+  ['mapa', 'mapa', null],
+  ['contato', 'contato', null],
+  ['app-familia', 'familia', null],
 ];
 
 mkdirSync(SAIDA, { recursive: true });
@@ -40,8 +40,8 @@ try {
     await nav.cdp('Emulation.setDeviceMetricsOverride', {
       width: larg, height: alt, deviceScaleFactor: 2, mobile: larg < 700,
     });
-    for (const [nome, hash, aba] of TELAS) {
-      await nav.cdp('Page.navigate', { url: ALVO + '/' + hash });
+    for (const [nome, caminho, aba] of TELAS) {
+      await nav.cdp('Page.navigate', { url: ALVO + '/' + caminho });
       await espera(1100);
       await nav.ev(`localStorage.setItem('raizes-tour-v1','visto'); return 1;`);
       await nav.cdp('Page.reload', {});
@@ -69,7 +69,7 @@ try {
      painel sem cobertura — a troca de rota mudaria em silêncio o que este teste
      verifica. A landing é a mais nova e a menos testada das duas. */
   await nav.cdp('Emulation.setDeviceMetricsOverride', { width: 412, height: 900, deviceScaleFactor: 1, mobile: true });
-  for (const [rota, nome] of [['', 'landing (raiz)'], ['/#/painel', 'painel']]) {
+  for (const [rota, nome] of [['', 'landing (raiz)'], ['/painel', 'painel']]) {
     await nav.cdp('Page.navigate', { url: ALVO + rota });
     await espera(1800);
     const vaza = await nav.ev('return document.documentElement.scrollWidth - window.innerWidth');

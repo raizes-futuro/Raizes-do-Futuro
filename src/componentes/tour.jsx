@@ -55,7 +55,7 @@ export const PASSOS_TOUR = [
   },
   {
     tab: 'familia', titulo: 'App da Família',
-    texto: 'A mesma conta, do lado de quem recebe. Nenhuma palavra técnica aparece aqui: é "conta da família", "dinheiro" e "cofre digital". Saldo em reais, o que falta para o bônus de cada filho e retirada em dois toques. Esta tela também abre sozinha, em modo celular, no endereço #/familia.',
+    texto: 'A mesma conta, do lado de quem recebe. Nenhuma palavra técnica aparece aqui: é "conta da família", "dinheiro" e "cofre digital". Saldo em reais, o que falta para o bônus de cada filho e retirada em dois toques. Esta tela também abre sozinha, em modo celular, no endereço /familia.',
   },
   {
     tab: 'dashboard', titulo: 'Pronto para explorar', semAlvo: true,

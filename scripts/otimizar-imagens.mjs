@@ -22,7 +22,7 @@ const FOTOS = [
   { arquivo: 'hero-boipeba.jpeg', larguras: [739] },
   { arquivo: 'hero-aerial.jpg', larguras: [800, 1200, 1600] },
   { arquivo: 'logo_raizes.png', larguras: [96, 192] },
-  /* capturas do app Raízes Família, para os celulares da página #/app */
+  /* capturas do app Raízes Família, para os celulares da página /app */
   { arquivo: 'app-capa.png', larguras: [540] },
   { arquivo: 'app-inicio.png', larguras: [540] },
 ];

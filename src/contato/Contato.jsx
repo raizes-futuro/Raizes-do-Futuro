@@ -8,7 +8,7 @@ import '../estilos/site.css';
 import './contato.css';
 
 /* ---------------------------------------------------------------------------
-   "Falar com a equipe" (#/contato), seguindo `prototipos/raizes-contato.html`.
+   "Falar com a equipe" (/contato), seguindo `prototipos/raizes-contato.html`.
 
    Três passos: o assunto, as perguntas daquele assunto e o contato, com um
    resumo editável e o consentimento da LGPD. O `?tipo=` da rota chega com o
@@ -48,7 +48,7 @@ const telefone = (n) => n.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Lê o `?tipo=` de dentro do hash (`#/contato?tipo=investimento`). */
+/** Lê o `?tipo=` do endereço (`/contato?tipo=investimento`). */
 function tipoDaRota(rota) {
   const q = (rota || '').split('?')[1] || '';
   const tipo = new URLSearchParams(q).get('tipo');
