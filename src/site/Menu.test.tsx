@@ -23,10 +23,10 @@ afterEach(async () => {
 
 describe('Menu', () => {
   it('tem os links do site, com as âncoras na página inicial', () => {
-    render(<Menu inicio="/novo" />);
+    render(<Menu />);
     const menu = screen.getByRole('navigation', { name: 'Principal' });
     expect(menu).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Como funciona' }).getAttribute('href')).toBe('/novo#ciclo');
+    expect(screen.getByRole('link', { name: 'Como funciona' }).getAttribute('href')).toBe('/#ciclo');
     expect(screen.getByRole('link', { name: 'App' }).getAttribute('href')).toBe('/app');
     expect(screen.getByRole('link', { name: 'Contato' }).getAttribute('href')).toBe('/contato');
     expect(screen.getByRole('link', { name: /Ver demo/ }).getAttribute('href')).toBe('/app#demo');

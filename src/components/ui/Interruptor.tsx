@@ -15,7 +15,7 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children' | '
  */
 export function Interruptor({ rotulo, descricao, className, ...input }: Props) {
   return (
-    <label className={juntar('flex min-h-toque cursor-pointer items-center gap-3 py-1.5 font-sans', className)}>
+    <label className={juntar('flex min-h-toque cursor-pointer items-center gap-3 py-1.25 font-sans', className)}>
       <span className="relative h-6 w-10 flex-none">
         <input {...input} type="checkbox" className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0" />
         <span
@@ -34,9 +34,11 @@ export function Interruptor({ rotulo, descricao, className, ...input }: Props) {
           )}
         />
       </span>
-      <span>
-        <b className="block text-pequeno font-semibold text-ink">{rotulo}</b>
-        {descricao && <small className="block text-mini text-mut">{descricao}</small>}
+      {/* A descrição fica na linha do texto de 16px, como no protótipo: cada
+          interruptor tem a mesma altura do protótipo (e do simulador do cofre). */}
+      <span className="text-corpo">
+        <b className="block text-pequeno font-semibold leading-corpo text-ink">{rotulo}</b>
+        {descricao && <small className="text-mini text-mut">{descricao}</small>}
       </span>
     </label>
   );

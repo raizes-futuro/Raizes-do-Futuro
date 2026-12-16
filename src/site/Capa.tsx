@@ -233,7 +233,7 @@ export function Capa({ id = 'inicio' }: { id?: string }) {
   }, [reduzido]);
 
   return (
-    <section ref={secao} id={id} aria-label="Como o ciclo vai funcionar" className={juntar('capa', reduzido && 'capa--estatica')}>
+    <section ref={secao} id={id} aria-label="Como o ciclo vai funcionar" className={juntar('capa-inicio', reduzido && 'capa--estatica')}>
       <div ref={palco} className="capa__palco">
         <img
           className="capa__poster"

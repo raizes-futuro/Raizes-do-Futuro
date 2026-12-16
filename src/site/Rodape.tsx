@@ -22,9 +22,9 @@ const colunas = (inicio: string): { titulo: string; links: Link[] }[] => [
     titulo: 'Projeto',
     links: [
       { href: `${inicio}#ciclo`, rotulo: 'Como funciona' },
-      { href: `${inicio}#compromissos`, rotulo: 'Pilares' },
+      { href: `${inicio}#pilares`, rotulo: 'Pilares' },
       { href: `${inicio}#cofre`, rotulo: 'Cofre' },
-      { href: `${inicio}#compromissos`, rotulo: 'Fundo Infância' },
+      { href: `${inicio}#pilares`, rotulo: 'Fundo Infância' },
       { href: ENDERECOS.app, rotulo: 'App da família' },
       { href: ENDERECOS.mapa, rotulo: 'Mapa' },
     ],

@@ -1,38 +1,38 @@
 import React, { lazy, Suspense, useEffect, useRef } from 'react';
-import { Landing } from './landing';
 import { SeletorIdioma } from './componentes/SeletorIdioma.jsx';
 import { definirIdioma, idiomaAtual } from './lib/idioma.js';
 import { URL_PAINEL } from './config.js';
 import { interceptarLinks, navegar, paginaDe, useEndereco } from './navegacao/rotas';
+/* A página inicial (identidade nova, etapa 3 da remodelação). Entra direto,
+   sem esperar outro pedaço: é a página mais visitada. O vídeo da capa e o
+   three.js do símbolo em 3D continuam chegando só quando ela precisa. */
+import PaginaInicial from './site/PaginaInicial';
 
 
 /* ---------------------------------------------------------------------------
    O roteador do aplicativo, e nada além disso.
 
-   Só a landing e a porta do painel entram direto. Todo o resto — o painel da
+   Só a página inicial entra direto. Todo o resto — o painel da
    operação, o app da família e a página pública de rastreio — vive em
    `painel/PainelApp.jsx` e é buscado sob demanda: essas tres rotas carregam o
    estado da operação inteiro (reducer, sincronização, nuvem, as nove telas), e
    antes disso tudo vinha junto na primeira visita a QUALQUER rota, inclusive na
    página de apresentação, que não usa nada disso.
 
-   A landing é a rota mais visitada e a que precisa aparecer rápido no celular;
+   A página inicial é a rota mais visitada e a que precisa aparecer rápido no celular;
    quem entra no painel espera um aplicativo e tolera o instante de carga.
 --------------------------------------------------------------------------- */
 const PainelApp = lazy(() => import('./painel/PainelApp.jsx'));
 
 /* As duas páginas públicas novas também chegam sob demanda: a de contato é
    pequena, mas a do mapa traz o Leaflet, e nenhuma das duas precisa pesar na
-   primeira visita à landing. */
+   primeira visita à página inicial. */
 const Contato = lazy(() => import('./contato/Contato.jsx'));
 /* A porta do painel também: a folha dela ia junto no CSS de entrada e
-   atrasava a primeira pintura da landing, que não usa nada disso. */
+   atrasava a primeira pintura da página inicial, que não usa nada disso. */
 const Login = lazy(() => import('./login/Login').then((m) => ({ default: m.Login })));
 const Explorar = lazy(() => import('./explorar/Explorar.jsx'));
 const AppFamilia = lazy(() => import('./app-familia/AppFamilia.jsx'));
-/* A página inicial nova (etapa 3 da remodelação), em /novo enquanto é montada.
-   Sob demanda: quem abre o site atual não baixa nada dela. */
-const PaginaInicial = lazy(() => import('./site/PaginaInicial'));
 
 /**
  * Ponte enquanto o pedaço do painel chega.
@@ -83,7 +83,7 @@ export default function App() {
   useEffect(() => interceptarLinks(), []);
 
   /* Trocar de página começa do topo (ou na seção pedida, em `/#faq`). Só
-     quando a PÁGINA muda: as âncoras da landing (#impacto, #faq) rolam sozinhas. */
+     quando a PÁGINA muda: as âncoras da página inicial (#ciclo, #faq) rolam sozinhas. */
   const paginaAnterior = useRef(pagina);
   useEffect(() => {
     if (paginaAnterior.current !== pagina) requestAnimationFrame(rolarAoChegar);
@@ -134,15 +134,7 @@ export default function App() {
      submissão à Colosseum) cai no site, já em inglês. */
   if (pagina === 'investidores') {
     if (idiomaAtual() === 'pt') definirIdioma('en');
-    return <Landing />;
-  }
-
-  if (pagina === 'site-novo') {
-    return (
-      <Suspense fallback={<FundoDoSite />}>
-        <PaginaInicial />
-      </Suspense>
-    );
+    return <PaginaInicial />;
   }
 
   if (pagina === 'app') {
@@ -162,5 +154,5 @@ export default function App() {
     );
   }
 
-  return <Landing />;
+  return <PaginaInicial />;
 }

@@ -36,10 +36,12 @@ src/
       index.ts         ponto único de importação
       *.test.tsx       testes, ao lado de cada componente
     brand/             símbolo 3D da logo (three.js)
-  site/                o site novo: PaginaInicial, Menu, Capa, Rodape (por enquanto em /novo)
+  site/                o site novo: PaginaInicial (em /), Menu, Capa, Rodape
+    secoes/            as seções do meio da página inicial, uma por arquivo
   vitrine/             página de conferência dos componentes (só em desenvolvimento)
   marca/               tokens e fontes da geração antiga (ver DESIGN-SYSTEM.md)
   landing/ painel/ views/ validacao/ …   telas atuais, migram por etapa
+                       (landing/ é o site antigo: desde a 3b ninguém mais o abre; sai na etapa 7)
 public/brand/          logos (SVG e PNG), fotos e vídeo da identidade nova
 tailwind.config.js     a paleta, os tamanhos e as medidas da marca
 postcss.config.js      liga o Tailwind ao Vite
@@ -57,12 +59,12 @@ A configuração está em [`tailwind.config.js`](../tailwind.config.js) e foi mo
 3. **Componente decide a aparência.** O `className` que um componente aceita serve para posicionar (margem, largura, ordem). Para mudar cor ou tamanho, existe a prop `variante`.
 4. **Ordem das classes** é a oficial do Tailwind. `npm run lint:corrigir` arruma sozinho.
 5. **Sem reset global.** O preflight (o reset do Tailwind) está desligado para não mudar as telas antigas. Por isso cada componente declara o que precisa: `m-0` num título, `border-0` num botão, `border-solid` junto de `border`.
-6. **O Tailwind só gera CSS para `src/components`, `src/site`, `src/vitrine` e `vitrine.html`.** Uma classe antiga com o mesmo nome de uma utilidade (`hidden`, `container`) não muda nada nas telas atuais.
+6. **O Tailwind só gera CSS para `src/components`, `src/site`, `src/vitrine` e `vitrine.html`.** Só existem as utilidades que o código novo usa. Desde a etapa 3b a página inicial entra direto no primeiro carregamento, então esse CSS vale em todas as páginas: uma classe antiga com o mesmo nome de uma utilidade usada no código novo (`grid`, `hidden`) recebe o estilo dela. Na 3b isso foi conferido (os nomes que coincidem fazem a mesma coisa nos dois lados, e o mapa, o contato, o app, o painel, o login e o rastreio ficaram iguais, em print, ao site no ar). Antes de usar no código novo uma utilidade com nome genérico, procure o nome no código antigo.
 7. **A raiz de toda página nova leva `data-identidade-nova`.** Dentro dela, largura e altura já incluem borda e espaço interno (`box-sizing: border-box`), como no protótipo. Sem isso, um botão de 46px vira 58px. A regra está em `estilos.css` e não alcança as telas antigas.
 
 ### Exceção: CSS próprio da capa
 
-A capa em vídeo da página inicial (`src/site/Capa.tsx`) tem o estilo em `src/site/capa.css`. Ela é uma animação única guiada pela rolagem, com marcadores que andam quadro a quadro sobre o vídeo, e os valores dela (gradientes, cantos da mira, linha de leitura) não se repetem em nenhum outro lugar. Virar token cada um só encheria o `tailwind.config.js`. As classes dela começam com `capa`. Fora isso, CSS próprio continua proibido no código novo.
+A capa em vídeo da página inicial (`src/site/Capa.tsx`) tem o estilo em `src/site/capa.css`. Ela é uma animação única guiada pela rolagem, com marcadores que andam quadro a quadro sobre o vídeo, e os valores dela (gradientes, cantos da mira, linha de leitura) não se repetem em nenhum outro lugar. Virar token cada um só encheria o `tailwind.config.js`. As classes dela começam com `capa` e a raiz é `.capa-inicio`, nunca `.capa` sozinho: o mapa já usa `.capa`, e esta folha vale no site inteiro. Fora isso, CSS próprio continua proibido no código novo.
 
 ### Cores e tema
 
@@ -183,8 +185,8 @@ Como avisar de uma falha de segurança: [SECURITY.md](../SECURITY.md).
 | --- | --- | --- |
 | 1 | Base do Tailwind, componentes compartilhados, vitrine, checagens de segurança | feita |
 | 2 | Endereços normais (sem `#`), redirecionamento dos links antigos e dos QR codes, `docs/ROTAS.md`; o mapa ganha endereço próprio | feita |
-| 3a | Página inicial nova, parte 1: menu, capa em vídeo, rodapé (com o link do mapa) e troca de tema, em `/novo` | esta etapa |
-| 3b | Página inicial nova, parte 2: as seções do meio; a página vai para `/` e `/novo` sai | a fazer |
+| 3a | Página inicial nova, parte 1: menu, capa em vídeo, rodapé (com o link do mapa) e troca de tema, em `/novo` | feita |
+| 3b | Página inicial nova, parte 2: as seções do meio (problema, compromissos, ciclo, simulador do cofre, app, metas, próximo passo com o link do mapa, equipe e perguntas); a página vai para `/`, e `/novo` passa a levar para `/` | esta etapa |
 | 4 | Marcos | a fazer |
 | 5 | Página do app | a fazer |
 | 6 | Contato | a fazer (formulário a decidir) |
