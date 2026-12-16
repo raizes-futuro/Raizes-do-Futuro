@@ -5,7 +5,7 @@ import { useMovimentoReduzido } from './useMovimentoReduzido';
 type Props = {
   /** Os cartões (use `CartaoEmpilhado`). */
   children: ReactNode;
-  /** `equipe` deixa 14vh entre os cartões; `marcos`, 18vh. */
+  /** Espaço entre os cartões: 18vh nos dois, como o protótipo mostra na tela (ver pilha-equipe no tailwind.config). */
   variante?: 'equipe' | 'marcos';
   className?: string;
 };
@@ -91,7 +91,12 @@ export function CartoesEmpilhados({ children, variante = 'equipe', className }: 
   );
 }
 
-type Imagem = { src: string; alt: string };
+type Imagem = {
+  src: string;
+  alt: string;
+  /** Que parte da foto fica à vista quando ela é cortada ("50% 28%": o rosto). */
+  posicao?: string;
+};
 
 type CartaoProps = {
   titulo: ReactNode;
@@ -113,15 +118,15 @@ export function CartaoEmpilhado({ titulo, topo, children, acao, imagem, escuro =
     <article
       className={juntar(
         'grid grid-cols-1 overflow-hidden rounded-xl font-sans',
-        'tablet:min-h-cartao-pilha tablet:grid-cols-2 tablet:h-cartao-pilha',
+        'tablet:h-cartao-pilha tablet:min-h-cartao-pilha tablet:grid-cols-2',
         escuro ? 'bg-mata text-white' : 'bg-soft text-ink',
         className,
       )}
     >
-      <div className="flex flex-col justify-between gap-6 p-cartao">
+      <div className="flex flex-col justify-between gap-6 p-cartao-pilha">
         <div>
           {topo && <div className={juntar('text-pequeno', escuro ? 'text-broto-claro' : 'text-mut')}>{topo}</div>}
-          <h3 className="mb-0 mt-4.5 text-balance text-titulo-destaque">{titulo}</h3>
+          <h3 className={juntar('mb-0 text-balance text-titulo-destaque', topo ? 'mt-4.5' : 'mt-0')}>{titulo}</h3>
           {children && (
             <div className={juntar('mt-4.5 max-w-bio text-corpo', escuro ? 'text-sobre-mata' : 'text-mut')}>
               {children}
@@ -138,6 +143,7 @@ export function CartaoEmpilhado({ titulo, topo, children, acao, imagem, escuro =
             loading="lazy"
             decoding="async"
             className="absolute inset-0 block size-full object-cover"
+            style={imagem.posicao ? { objectPosition: imagem.posicao } : undefined}
           />
         </div>
       )}

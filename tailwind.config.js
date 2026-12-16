@@ -92,6 +92,16 @@ export default {
       'celular-tela': '#f6f7f3',
       vidro: 'rgba(20, 40, 28, .28)', // o menu sobre o vídeo da capa
       'texto-legal': '#8fa797', // a linha legal do rodapé
+      // O simulador do cofre (seção #cofre): moldura escura com tela clara
+      moldura: '#1b201d',
+      'moldura-borda': '#5c635e',
+      'cofre-tela': '#f5f6f1',
+      fio: 'rgba(20, 35, 26, .08)', // contorno fino dos painéis claros
+      reservado: '#efe9dc', // o bônus que fica guardado
+      'sol-claro': '#fbeccb', // a caixa "N bônus de R$ 30"
+      trilho: '#eef1ea', // fundo das barras de divisão
+      'botao-celular': '#e8ede4', // o botão claro na tela do celular
+      linkedin: '#0a66c2', // só no ícone do LinkedIn da equipe
     },
 
     fontFamily: { sans: fonteSans, mono: fonteMono },
@@ -106,6 +116,8 @@ export default {
       rodape: '32px',
       carrossel: '24px',
       frame: '30px', // moldura do simulador
+      caixa: '14px', // caixas de resultado dentro do simulador
+      painel: '16px', // tela e painéis do simulador
       tela: '33px',
       celular: '42px',
       full: '9999px', // pílula
@@ -129,12 +141,25 @@ export default {
         'gutter-pilha': 'max(4vw, 16px)',
         secao: 'clamp(72px, 10vw, 140px)',
         cartao: 'clamp(24px, 3vw, 44px)',
-        'pilha-equipe': '14vh',
+        'cartao-pilha': 'clamp(24px, 4vw, 44px)', // texto dos cartões empilhados (equipe e marcos)
+        // O CSS do protótipo pede 14vh na equipe, mas uma regra de depois (.stk) vence e o que aparece é 18vh.
+        'pilha-equipe': '18vh',
         'pilha-marcos': '18vh',
         'pilha-fim': '10vh',
         celular: 'min(300px, 78vw)',
         'cartao-carrossel': 'min(440px, 78vw)',
         'centro-carrossel': 'calc(50% - min(440px, 78vw) / 2)',
+        1.75: '7px',
+        10.5: '42px',
+        75: '300px', // altura do desenho de marcação nos cartões do ciclo
+        30: '120px', // o título dos compromissos gruda 120px abaixo do topo
+        bloco: 'clamp(28px, 4vw, 48px)', // entre blocos de uma seção
+        colunas: 'clamp(32px, 6vw, 96px)', // entre as duas colunas dos compromissos
+        'colunas-app': 'clamp(32px, 6vw, 90px)',
+        'linha-item': 'clamp(22px, 3vw, 34px)', // altura das linhas dos compromissos
+        metas: 'clamp(64px, 8vw, 110px)',
+        moldura: '45rem',
+        'secao-cofre': '78rem',
       },
       maxWidth: {
         container: '1240px',
@@ -143,8 +168,20 @@ export default {
         perguntas: '780px',
         texto: '620px',
         bio: '380px',
+        largo: '900px',
+        frase: '860px',
+        lista: '520px',
+        moldura: '1024px',
+        'texto-cofre': '600px',
       },
-      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px' },
+      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px' },
+      gridTemplateColumns: {
+        compromissos: 'minmax(0, .85fr) minmax(0, 1.15fr)',
+        app: 'minmax(0, 1.1fr) minmax(0, .9fr)',
+        'icone-item': '44px minmax(0, 1fr)',
+        'icone-app': '28px minmax(0, 1fr)',
+        'rotulo-valor': 'minmax(0, 1fr) auto',
+      },
 
       fontSize: {
         display: ['clamp(48px, 8vw, 112px)', { lineHeight: '.95', letterSpacing: '-.055em', fontWeight: '500' }],
@@ -170,21 +207,42 @@ export default {
         legal: ['13px', { lineHeight: '1.5' }],
         idioma: ['13px', { lineHeight: '1', letterSpacing: '.02em', fontWeight: '600' }],
         'titulo-rodape': ['clamp(30px, 4vw, 48px)', { lineHeight: '1.04', letterSpacing: '-.045em', fontWeight: '500' }],
+        // Seções da página inicial
+        'titulo-cabecalho': ['clamp(36px, 5vw, 64px)', { lineHeight: '1.04', letterSpacing: '-.045em', fontWeight: '500' }],
+        'titulo-cofre': ['clamp(34px, 5vw, 64px)', { lineHeight: '1.04', letterSpacing: '-.045em', fontWeight: '500' }],
+        'titulo-compromisso': ['clamp(26px, 3vw, 40px)', { lineHeight: '1.05', letterSpacing: '-.045em', fontWeight: '500' }],
+        'titulo-problema': ['22px', { lineHeight: '1.04', letterSpacing: '-.03em', fontWeight: '500' }],
+        'titulo-painel': ['20px', { lineHeight: '1.04', letterSpacing: '-.03em', fontWeight: '600' }],
+        frase: ['clamp(22px, 2.6vw, 32px)', { lineHeight: '1.2', letterSpacing: '-.035em' }],
+        meta: ['clamp(44px, 5.4vw, 76px)', { lineHeight: '1', letterSpacing: '-.05em', fontWeight: '400' }],
+        'valor-cofre': ['36px', { lineHeight: '1', letterSpacing: '-.04em', fontWeight: '500' }],
+        'valor-receita': ['34px', { lineHeight: '1.55', letterSpacing: '-.04em', fontWeight: '500' }],
+        'valor-bonus': ['22px', { lineHeight: '1.55', fontWeight: '600' }],
+        'lead-app': ['17px', { lineHeight: '1.55' }],
+        saudacao: ['19px', { lineHeight: '1.15', letterSpacing: '-.03em', fontWeight: '500' }],
+        saldo: ['30px', { lineHeight: '1.55', letterSpacing: '-.04em', fontWeight: '500' }],
+        'celular-mini': ['11.5px', { lineHeight: '1.55' }],
+        'celular-nota': ['11px', { lineHeight: '1.55' }],
+        'botao-celular': ['12.5px', { lineHeight: '1.2', fontWeight: '600' }],
       },
 
       outlineWidth: { 3: '3px' },
       outlineOffset: { 3: '3px' },
       opacity: { 35: '.35', 45: '.45' },
-      lineHeight: { rodape: '2.1' },
+      lineHeight: { rodape: '2.1', corpo: '1.55' }, // corpo: a altura do texto corrido, para letra menor que herda dele no protótipo
       backdropBlur: { menu: '14px' },
 
       transitionTimingFunction: { saida: 'cubic-bezier(.2, .7, .2, 1)' },
-      transitionDuration: { rapido: '250ms', medio: '400ms', lento: '1000ms' },
-      transitionProperty: { linhas: 'grid-template-rows' },
+      transitionDuration: { rapido: '250ms', medio: '400ms', lento: '1000ms', 600: '600ms' },
+      transitionProperty: { linhas: 'grid-template-rows', largura: 'width' },
       gridTemplateRows: { fechado: '0fr', aberto: '1fr' },
 
       boxShadow: {
         celular: '0 40px 80px rgba(10, 30, 18, .28), inset 0 0 0 1.5px rgba(255, 255, 255, .08)',
+        // Sem nome de cor igual (`moldura`, `fio`): `shadow-<nome>` também pinta a sombra com a cor de mesmo nome.
+        elevada:
+          '0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003',
+        contorno: 'inset 0 0 0 1px rgba(20, 35, 26, .08)',
       },
       aspectRatio: { celular: '9 / 18.5', foto: '16 / 10' },
     },
@@ -218,6 +276,36 @@ export default {
         '.menu-solido': { background: ['var(--rf-bg)', 'color-mix(in srgb, var(--rf-bg) 86%, transparent)'] },
         /* O botão de tema no menu: o fundo da página a 70%, nos dois estados do menu. */
         '.fundo-translucido': { background: ['var(--rf-bg)', 'color-mix(in srgb, var(--rf-bg) 70%, transparent)'] },
+        /* O simulador do cofre deita e levanta com a rolagem. */
+        '.perspectiva-cofre': { perspective: '1000px' },
+        /* A mancha verde atrás do celular, na seção do app. */
+        '.halo-app': {
+          position: 'absolute',
+          inset: '12% 6% 8%',
+          'border-radius': '40px',
+          background: ['rgba(127, 176, 105, .22)', 'color-mix(in srgb, #7fb069 22%, transparent)'],
+          filter: 'blur(2px)',
+        },
+        /* Fundo leve no hover (botão do LinkedIn da equipe). */
+        '.fundo-realce:hover': {
+          background: ['rgba(127, 127, 127, .08)', 'color-mix(in srgb, var(--rf-ink) 6%, transparent)'],
+        },
+        /* Link sem sublinhado que ganha um traço crescendo no hover. */
+        '.traco-hover': {
+          'text-decoration': 'none',
+          background: 'linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat',
+          transition: 'background-size .35s ease',
+          'padding-bottom': '1px',
+        },
+        '.traco-hover:hover, .traco-hover:focus-visible': { 'background-size': '100% 1px' },
+        /* Entrada ao rolar: o bloco sobe e se endireita. A página marca a raiz
+           com data-revelando (só se a pessoa não pediu menos movimento) e cada
+           bloco ganha data-revelado quando aparece na tela. */
+        '.revelar': { transition: 'transform 1s cubic-bezier(.2, .7, .2, 1), opacity 1s' },
+        '[data-revelando] .revelar:not([data-revelado])': {
+          transform: 'perspective(900px) translateY(40px) rotateX(14deg)',
+          opacity: '.35',
+        },
         /* svh com reserva em vh para navegador que não conhece svh. */
         '.h-cartao-pilha': { height: ['min(58vh, 520px)', 'min(58svh, 520px)'] },
       });

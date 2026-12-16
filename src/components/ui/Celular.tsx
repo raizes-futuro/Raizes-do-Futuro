@@ -6,6 +6,8 @@ type Props = {
   children: ReactNode;
   /** Nome do app no topo da tela. */
   titulo?: ReactNode;
+  /** Algo pequeno no canto direito do topo (o "A+" de letra maior). */
+  canto?: ReactNode;
   /** O aviso no pé da tela. Valores de demonstração são sempre marcados. */
   nota?: ReactNode;
   /** Descreve a imagem para o leitor de tela ("Tela do app com o saldo da família"). */
@@ -21,7 +23,14 @@ type Props = {
  * claros lá dentro mesmo com a página no escuro. Variantes `dark:` ainda
  * valem lá dentro: não use `dark:` no conteúdo da tela.
  */
-export function Celular({ children, titulo = 'Raízes Família', nota = 'valores de exemplo', rotulo, className }: Props) {
+export function Celular({
+  children,
+  titulo = 'Raízes Família',
+  canto,
+  nota = 'valores de exemplo',
+  rotulo,
+  className,
+}: Props) {
   return (
     // Sem role="img": a tela pode ter controles de verdade (interruptores,
     // botões), e role="img" os esconderia do leitor de tela.
@@ -47,6 +56,7 @@ export function Celular({ children, titulo = 'Raízes Família', nota = 'valores
             />
             {titulo}
           </b>
+          {canto}
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3">{children}</div>
         {nota && <p className="m-0 text-center text-nota text-operacao">{nota}</p>}

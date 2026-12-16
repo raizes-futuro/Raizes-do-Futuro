@@ -12,7 +12,9 @@
    escritas em Capa.tsx.
 --------------------------------------------------------------------------- */
 
-.capa {
+/* A raiz é .capa-inicio, e não .capa: o mapa (/mapa) já tem uma seção .capa,
+   e esta folha agora vale no site inteiro (a página inicial entra direto). */
+.capa-inicio {
   --capa-margem: max(5vw, 16px);
   --capa-fundo: #0e2110;
   --capa-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
@@ -600,9 +602,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .capa *,
-  .capa *::before,
-  .capa *::after {
+  .capa-inicio *,
+  .capa-inicio *::before,
+  .capa-inicio *::after {
     animation: none !important;
     transition: none !important;
   }

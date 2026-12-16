@@ -10,6 +10,12 @@ type Props = {
   rotulo: string;
   rotuloAnterior?: string;
   rotuloProximo?: string;
+  /**
+   * Onde o primeiro cartão começa: `centro` (no meio da tela, como na mídia
+   * dos Marcos) ou `margem` (alinhado ao texto da página, como no ciclo da
+   * página inicial).
+   */
+  inicio?: 'centro' | 'margem';
   className?: string;
 };
 
@@ -32,6 +38,7 @@ export function Carrossel({
   rotulo,
   rotuloAnterior = 'Anterior',
   rotuloProximo = 'Próximo',
+  inicio = 'centro',
   className,
 }: Props) {
   const slides = Children.toArray(children);
@@ -70,6 +77,12 @@ export function Carrossel({
           melhor = i;
         }
       });
+      // Nas pontas, o cartão mais perto do meio pode não ser o primeiro ou o
+      // último (com `inicio="margem"`, o segundo já está mais perto do meio).
+      // No começo da rolagem conta o primeiro; no fim, o último.
+      const fim = el.scrollWidth - el.clientWidth;
+      if (el.scrollLeft <= 2) melhor = 0;
+      else if (el.scrollLeft >= fim - 2) melhor = total - 1;
       setAtual(melhor);
     };
 
@@ -111,7 +124,8 @@ export function Carrossel({
         tabIndex={0}
         className={juntar(
           'relative flex snap-x snap-mandatory gap-5.5 overflow-x-auto sem-barra perspectiva-carrossel',
-          'px-centro-carrossel pb-10 pt-7.5',
+          inicio === 'centro' ? 'px-centro-carrossel' : 'px-gutter',
+          'pb-10 pt-7.5',
           'focus-visible:outline focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-broto',
         )}
       >
