@@ -115,6 +115,13 @@ const MIGRACOES = [
     semEla: 'a base recusa as assinaturas do cofre, que aparecem como recusadas no painel',
     mente: false,
   },
+  {
+    n: '11', arquivo: 'migracoes/11-material-plastico.sql',
+    sonda: null, // é troca de CHECK: a consulta no fim do próprio arquivo confere
+    cria: 'o material "plastico" (plástico que não é PET) nas coletas do celular',
+    semEla: 'a base recusa toda coleta de plástico, que fica como recusada no celular',
+    mente: false,
+  },
 ];
 
 const existe = async sonda => {

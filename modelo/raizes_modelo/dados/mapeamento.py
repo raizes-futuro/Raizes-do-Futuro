@@ -10,22 +10,22 @@ tem destino declarado.
 
 Decisões que valem registrar:
 
-  · TrashNet `plastic` vira PET. O conjunto é dominado por garrafa e copo de
-    bebida, que é o que a operação chama de PET. Plástico mole (sacola, filme)
-    quase não aparece lá, e vem do TACO como `outros`.
+  · TrashNet `plastic` mistura garrafa PET com galão, pote e saco. Cada foto foi
+    classificada à mão em `trashnet_plastico.py`, e é ele que decide.
+  · PET é garrafa. Todo outro plástico (sacola, filme, pote, tampa, copo) vai
+    para `plastico`.
   · Papel vira `papelao`. O projeto vende fibra celulósica em fardo único, papel
     de escritório junto com caixa. Separar criaria uma classe que a operação não
     usa, e um erro de classificação sem consequência nenhuma.
-  · Tampa, canudo, bituca e isopor vão para `outros`, mesmo sendo plástico. Não
-    têm valor de venda no fluxo atual, e misturá-los com PET ensinaria o modelo
-    a marcar como PET material que não gera receita.
+  · Bituca, isopor e embalagem metalizada (salgadinho) vão para `outros`, mesmo
+    tendo plástico: não entram no fardo de plástico.
 """
 from __future__ import annotations
 
 # ------------------------------------------------------------------ TrashNet --
 # Pastas do dataset-resized.zip.
 TRASHNET: dict[str, str] = {
-    "plastic": "PET",
+    "plastic": "PET",     # só o padrão: trashnet_plastico.py decide foto a foto
     "metal": "aluminio",
     "glass": "vidro",
     "cardboard": "papelao",
@@ -41,7 +41,7 @@ TACO: dict[str, str] = {
     # PET: garrafa de bebida transparente e afins
     "Clear plastic bottle": "PET",
     "Other plastic bottle": "PET",
-    "Plastic bottle cap": "outros",
+    "Plastic bottle cap": "plastico",
     # alumínio: lata e folha
     "Drink can": "aluminio",
     "Food Can": "aluminio",
@@ -71,30 +71,32 @@ TACO: dict[str, str] = {
     "Wrapping paper": "papelao",
     "Tissues": "papelao",
     "Paper straw": "outros",
-    # resto: sem valor de venda no fluxo atual
-    "Plastic bag & wrapper": "outros",
-    "Single-use carrier bag": "outros",
-    "Polypropylene bag": "outros",
+    # plástico que não é PET: mole, filme, pote, tampa, copo
+    "Plastic bag & wrapper": "plastico",
+    "Single-use carrier bag": "plastico",
+    "Polypropylene bag": "plastico",
+    # Embalagem de salgadinho é plástico metalizado: não vai no fardo de plástico.
     "Crisp packet": "outros",
-    "Spread tub": "outros",
-    "Tupperware": "outros",
-    "Disposable food container": "outros",
+    "Spread tub": "plastico",
+    "Tupperware": "plastico",
+    "Disposable food container": "plastico",
+    # Isopor não vai junto com o plástico misto, então continua em `outros`.
     "Foam food container": "outros",
-    "Other plastic container": "outros",
-    "Plastic glooves": "outros",
-    "Plastic utensils": "outros",
-    "Plastic film": "outros",
-    "Six pack rings": "outros",
-    "Garbage bag": "outros",
-    "Other plastic wrapper": "outros",
-    "Other plastic": "outros",
-    "Plastic lid": "outros",
-    "Plastic straw": "outros",
+    "Other plastic container": "plastico",
+    "Plastic glooves": "plastico",
+    "Plastic utensils": "plastico",
+    "Plastic film": "plastico",
+    "Six pack rings": "plastico",
+    "Garbage bag": "plastico",
+    "Other plastic wrapper": "plastico",
+    "Other plastic": "plastico",
+    "Plastic lid": "plastico",
+    "Plastic straw": "plastico",
     "Styrofoam piece": "outros",
     "Foam cup": "outros",
-    "Other plastic cup": "outros",
-    "Disposable plastic cup": "outros",
-    "Squeezable tube": "outros",
+    "Other plastic cup": "plastico",
+    "Disposable plastic cup": "plastico",
+    "Squeezable tube": "plastico",
     "Rope & strings": "outros",
     "Shoe": "outros",
     "Battery": "outros",

@@ -107,6 +107,14 @@ A migração troca a regra (CHECK) de `papeis.signatario` e `assinaturas.signata
 
 Para conferir: `npm test -- autorizacao` tenta assinar em nome de cada signatário pelo id novo.
 
+## Material "plástico" nas coletas (migração 11)
+
+Migração: [`supabase/migracoes/11-material-plastico.sql`](../supabase/migracoes/11-material-plastico.sql).
+
+O app de campo tem seis materiais: PET, plástico (o que não é PET), alumínio, vidro, papelão e outros. A migração acrescenta `plastico` à lista que a tabela `evidencias_coleta` aceita. Nenhuma coleta já gravada muda.
+
+**Rode antes de publicar o app novo**, no SQL Editor, depois da 07. Sem ela, a base recusa toda coleta de plástico. Não depende da 08, 09 nem 10. A consulta no fim do arquivo deve voltar uma linha com `plastico` na lista.
+
 ## O canal da família, sem conta
 
 Migração: [`supabase/migracoes/04-contestacoes.sql`](../supabase/migracoes/04-contestacoes.sql).
@@ -158,7 +166,7 @@ As 18 regras foram conferidas num Postgres de verdade, com papéis simulados: gr
 
 ### Como ligar
 
-1. **Aplique as migrações** no SQL Editor, na ordem: `schema.sql`, depois `migracoes/01` a `07`. Num projeto que já tinha as seis primeiras, basta a `07`.
+1. **Aplique as migrações** no SQL Editor, na ordem: `schema.sql`, depois `migracoes/01` a `07`. Num projeto que já tinha as seis primeiras, basta a `07`. Depois, a `11` (material plástico).
 2. **Crie os usuários** em *Authentication → Users → Add user* (marque **Auto Confirm User**): um por catador, e os da coordenação.
 3. **Dê o papel** a cada um, com o UUID da mesma tela:
 

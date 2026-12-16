@@ -53,16 +53,29 @@ def decidir(
                   f"nas fotos públicas, de {publico_antes:.3f} para {publico_depois:.3f}")
 
 
+def _mesmas_classes(checkpoint: Path, classes: list[str]) -> bool:
+    """O checkpoint existe e foi treinado com as classes de hoje?
+
+    Quando entra uma classe nova (foi assim com `plastico`), o modelo antigo tem
+    menos saídas e não serve de ponto de partida: o base é treinado de novo.
+    """
+    if not checkpoint.exists():
+        return False
+    import torch
+
+    return list(torch.load(checkpoint, map_location="cpu", weights_only=False)["classes"]) == list(classes)
+
+
 def _ponto_de_partida(cfg) -> str:
     """Nome da execução de onde o retreino parte, criando-a se for preciso."""
     producao = cfg.caminho(cfg["retreino"]["checkpoint_producao"])
-    if producao.exists():
+    if _mesmas_classes(producao, cfg.classes):
         pasta = cfg.caminho("execucoes", "em-producao")
         pasta.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(producao, pasta / "melhor.pt")
         return "em-producao"
 
-    if not cfg.caminho("execucoes", "padrao", "melhor.pt").exists():
+    if not _mesmas_classes(cfg.caminho("execucoes", "padrao", "melhor.pt"), cfg.classes):
         from .treino import treinar
 
         print("\nO modelo base ainda não existe neste computador. Treinando do zero com os dados "
@@ -73,8 +86,11 @@ def _ponto_de_partida(cfg) -> str:
 
 def _garantir_dados_publicos(cfg) -> None:
     conjunto = cfg.dir_dados / "conjunto"
-    if conjunto.exists() and any(conjunto.glob("*/*.jpg")):
+    if all(any((conjunto / c).glob("*.jpg")) for c in cfg.classes):
         return
+    # Faltou uma classe inteira: a pasta é de antes de ela existir, e as fotos dela
+    # estão guardadas sob outro nome. Refaz tudo em vez de treinar com rótulo velho.
+    shutil.rmtree(conjunto, ignore_errors=True)
     from .dados.preparar import preparar
 
     print("\nBaixando os dados públicos (TrashNet e TACO), só na primeira vez…")

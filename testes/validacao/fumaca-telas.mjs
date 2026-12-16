@@ -132,7 +132,8 @@ try {
   if (temModelo) {
     ok(await ev(`
       const m = await (await fetch('/modelo/classificador.json')).json();
-      return m.classes.join(',') === 'PET,aluminio,vidro,papelao,outros';
+      return ['PET,plastico,aluminio,vidro,papelao,outros', 'PET,aluminio,vidro,papelao,outros']
+        .includes(m.classes.join(','));
     `), 'manifesto do modelo servido com as classes na ordem certa');
   } else {
     console.log('  ⏭  modelo não exportado, checagem do manifesto pulada');

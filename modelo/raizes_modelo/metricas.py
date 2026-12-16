@@ -52,7 +52,7 @@ def relatorio_por_classe(
 def f1_macro(verdadeiros: Sequence[int], preditos: Sequence[int], n_classes: int) -> float:
     """Média simples do F1 das classes.
 
-    Simples, e não ponderada pelo tamanho: as cinco classes valem o mesmo para a
+    Simples, e não ponderada pelo tamanho: as seis classes valem o mesmo para a
     operação, mesmo que `outros` tenha o dobro de exemplos de `vidro`.
     """
     nomes = [str(i) for i in range(n_classes)]

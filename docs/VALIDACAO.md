@@ -271,7 +271,7 @@ O que sobe por dia é isto, e só isto:
   "merkleRoot": "0x…",
   "quantidadeRegistros": 12,
   "pesoTotalKg": 148.5,
-  "pesoPorMaterial": { "PET": 60, "aluminio": 12, "vidro": 40, "papelao": 30, "outros": 6.5 },
+  "pesoPorMaterial": { "PET": 60, "plastico": 0, "aluminio": 12, "vidro": 40, "papelao": 30, "outros": 6.5 },
   "quantidadeSinalizados": 2
 }
 ```

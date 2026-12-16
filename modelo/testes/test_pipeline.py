@@ -54,6 +54,26 @@ def test_lata_de_bebida_vira_aluminio_e_nao_outros():
     assert do_taco("Corrugated carton") == "papelao"
 
 
+def test_plastico_que_nao_e_pet_tem_classe_propria():
+    assert do_taco("Single-use carrier bag") == "plastico"
+    assert do_taco("Other plastic container") == "plastico"
+    assert do_taco("Clear plastic bottle") == "PET"
+    # isopor e salgadinho não entram no fardo de plástico
+    assert do_taco("Styrofoam piece") == "outros"
+    assert do_taco("Crisp packet") == "outros"
+
+
+def test_listas_da_separacao_do_trashnet_nao_se_contradizem():
+    from raizes_modelo.dados import trashnet_plastico as t
+
+    assert not (t.PET & t.OUTROS or t.PET & t.DESCARTADAS or t.OUTROS & t.DESCARTADAS)
+    assert all(1 <= n <= 482 for n in t.PET | t.OUTROS | t.DESCARTADAS)
+    assert t.classe_da_foto(5) == "PET"          # garrafa de água
+    assert t.classe_da_foto(17) == "plastico"    # pote de fruta
+    assert t.classe_da_foto(460) == "outros"     # embalagem metalizada
+    assert t.classe_da_foto(19) is None          # tampa vista de cima
+
+
 def test_categoria_desconhecida_cai_em_outros_sem_quebrar():
     assert do_taco("Categoria Inventada 2030") == "outros"
 

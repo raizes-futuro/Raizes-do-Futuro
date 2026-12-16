@@ -14,8 +14,9 @@
    sobre registros antigos, e a prova de inclusão de ontem quebraria hoje.
 --------------------------------------------------------------------------- */
 
-/** Classes que o projeto opera hoje. A ordem é a ordem de saída do modelo. */
-export const CLASSES_MATERIAL = ['PET', 'aluminio', 'vidro', 'papelao', 'outros'] as const;
+/** Classes que o projeto opera hoje, na ordem em que aparecem na tela.
+ *  `plastico` é todo plástico que não é garrafa PET: sacola, filme, pote, tampa. */
+export const CLASSES_MATERIAL = ['PET', 'plastico', 'aluminio', 'vidro', 'papelao', 'outros'] as const;
 export type ClasseMaterial = (typeof CLASSES_MATERIAL)[number];
 
 /** Versão do esquema. Sobe quando o formato do CONTEÚDO muda, porque isso muda o hash. */

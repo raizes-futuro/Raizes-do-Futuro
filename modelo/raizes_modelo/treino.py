@@ -10,7 +10,7 @@ depois, saber o que produziu o modelo que está no celular do catador.
 A métrica que decide o melhor checkpoint é F1 macro, não acurácia. Com 1338
 fotos de `outros` e 583 de vidro, um modelo que ignorasse vidro ainda teria
 acurácia respeitável, e seria inútil justamente na classe que a operação vende.
-F1 macro trata as cinco classes como igualmente importantes, que é como a
+F1 macro trata as seis classes como igualmente importantes, que é como a
 operação as trata.
 """
 from __future__ import annotations

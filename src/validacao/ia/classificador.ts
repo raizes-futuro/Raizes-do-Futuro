@@ -201,6 +201,19 @@ export class Classificador {
 }
 
 /**
+ * As listas de classes, na ordem exata, de modelos que este app sabe ler.
+ *
+ * A primeira é a atual. As outras são de modelos publicados antes de uma classe
+ * nova entrar: eles continuam valendo, só não sugerem o que nunca aprenderam (a
+ * pessoa escolhe na mão). É uma lista fechada, e não "qualquer subconjunto",
+ * porque a troca de ordem continua sendo o erro que esta conferência pega.
+ */
+export const CLASSES_DE_MODELO: readonly (readonly ClasseMaterial[])[] = [
+  CLASSES_MATERIAL,
+  ['PET', 'aluminio', 'vidro', 'papelao', 'outros'], // até dez/2026, antes de `plastico`
+];
+
+/**
  * Confere o manifesto contra as classes que o app conhece.
  *
  * Existe por causa de um erro específico e silencioso: reexportar o modelo com
@@ -211,7 +224,7 @@ export class Classificador {
 export function conferirManifesto(manifesto: ManifestoModelo): void {
   const esperadas = CLASSES_MATERIAL.join(',');
   const recebidas = (manifesto.classes ?? []).join(',');
-  if (esperadas !== recebidas) {
+  if (!CLASSES_DE_MODELO.some(lista => lista.join(',') === recebidas)) {
     throw new Error(
       `as classes do modelo (${recebidas}) não batem com as do app (${esperadas}). `
       + 'Reexporte o modelo ou atualize o app: classificar com a ordem errada é pior que não classificar.',

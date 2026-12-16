@@ -1,6 +1,6 @@
 """A rede.
 
-MobileNetV3-Small, com os pesos de ImageNet e a cabeça trocada pelas 5 classes
+MobileNetV3-Small, com os pesos de ImageNet e a cabeça trocada pelas 6 classes
 do projeto.
 
 Por que ela, e não EfficientNet-Lite0: as duas cabem no orçamento, e a Lite0
