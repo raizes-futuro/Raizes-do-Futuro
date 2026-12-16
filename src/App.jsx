@@ -7,6 +7,9 @@ import { interceptarLinks, navegar, paginaDe, useEndereco } from './navegacao/ro
    sem esperar outro pedaço: é a página mais visitada. O vídeo da capa e o
    three.js do símbolo em 3D continuam chegando só quando ela precisa. */
 import PaginaInicial from './site/PaginaInicial';
+/* Marcos entra direto, sem lazy(): usa os mesmos componentes e o mesmo CSS da
+   página inicial (já carregados), e o fundo de espera escuro piscaria no tema claro. */
+import PaginaMarcos from './site/PaginaMarcos';
 
 
 /* ---------------------------------------------------------------------------
@@ -107,6 +110,12 @@ export default function App() {
         <SeletorIdioma variante="flutuante" />
       </Suspense>
     );
+  }
+
+  /* Marcos: o que o projeto já conquistou (identidade nova, etapa 4). O seletor
+     de idioma fica no menu da própria página. */
+  if (pagina === 'marcos') {
+    return <PaginaMarcos />;
   }
 
   if (pagina === 'contato') {

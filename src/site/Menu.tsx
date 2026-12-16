@@ -23,10 +23,10 @@ type Props = {
   idCapa?: string;
 };
 
-/* "Marcos" entra quando a página existir (etapa 4). */
 const links = (inicio: string) => [
   { href: `${inicio}#ciclo`, rotulo: 'Como funciona' },
   { href: ENDERECOS.app, rotulo: 'App' },
+  { href: ENDERECOS.marcos, rotulo: 'Marcos' },
   { href: ENDERECOS.contato, rotulo: 'Contato' },
 ];
 

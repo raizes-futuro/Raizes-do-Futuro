@@ -8,6 +8,7 @@ Como os endereços funcionam, o que acontece com os links antigos e como criar u
 | --- | --- |
 | `/` | o site do projeto (a página inicial com a identidade nova) |
 | `/novo` | leva para `/`. Foi o endereço provisório da página inicial nova enquanto ela era montada (etapa 3); o redirecionamento fica no `vercel.json` para quem guardou o link |
+| `/marcos` | o que o projeto já conquistou e as matérias na mídia |
 | `/mapa` | o mapa "Explorar o território", com o ciclo animado |
 | `/contato` | falar com a equipe. Aceita `?tipo=investimento` (e os outros assuntos do formulário) para já chegar com o assunto escolhido |
 | `/app` | a página que apresenta o app da família |

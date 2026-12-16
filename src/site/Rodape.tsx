@@ -16,7 +16,6 @@ const EMAIL = 'faleconosco.raizesdofuturo@gmail.com';
 
 type Link = { href: string; rotulo: string };
 
-/* "Marcos" entra quando a página existir (etapa 4). */
 const colunas = (inicio: string): { titulo: string; links: Link[] }[] => [
   {
     titulo: 'Projeto',
@@ -26,6 +25,7 @@ const colunas = (inicio: string): { titulo: string; links: Link[] }[] => [
       { href: `${inicio}#cofre`, rotulo: 'Cofre' },
       { href: `${inicio}#pilares`, rotulo: 'Fundo Infância' },
       { href: ENDERECOS.app, rotulo: 'App da família' },
+      { href: ENDERECOS.marcos, rotulo: 'Marcos' },
       { href: ENDERECOS.mapa, rotulo: 'Mapa' },
     ],
   },

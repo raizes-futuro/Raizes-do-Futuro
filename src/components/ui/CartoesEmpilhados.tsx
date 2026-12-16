@@ -96,6 +96,10 @@ type Imagem = {
   alt: string;
   /** Que parte da foto fica à vista quando ela é cortada ("50% 28%": o rosto). */
   posicao?: string;
+  /** `conter` mostra a imagem inteira (uma logo), sobre `fundo`. Padrão: `cobrir`. */
+  ajuste?: 'cobrir' | 'conter';
+  /** Classe de fundo atrás de uma imagem `conter` (ex.: `bg-brazil-conference`). */
+  fundo?: string;
 };
 
 type CartaoProps = {
@@ -109,40 +113,82 @@ type CartaoProps = {
   imagem?: Imagem;
   /** Fundo mata e texto branco. Alterne claro e escuro numa pilha. */
   escuro?: boolean;
+  /**
+   * `equipe`: texto e foto em metades iguais, a foto em cima no celular.
+   * `marco`: cartão mais alto, título e texto no pé (com a palavra-chave, se houver, no topo);
+   * a foto ocupa mais da metade e, no celular, fica embaixo do texto.
+   */
+  variante?: 'equipe' | 'marco';
   className?: string;
 };
 
-/** Um cartão da pilha: texto à esquerda, foto à direita (no celular, foto em cima). */
-export function CartaoEmpilhado({ titulo, topo, children, acao, imagem, escuro = false, className }: CartaoProps) {
+/** Um cartão da pilha: texto à esquerda, foto à direita. */
+export function CartaoEmpilhado({
+  titulo,
+  topo,
+  children,
+  acao,
+  imagem,
+  escuro = false,
+  variante = 'equipe',
+  className,
+}: CartaoProps) {
+  const marco = variante === 'marco';
+  const corTopo = escuro ? 'text-broto-claro' : 'text-mut';
+  const corTexto = escuro ? 'text-sobre-mata' : 'text-mut';
+  const conter = imagem?.ajuste === 'conter';
+
   return (
     <article
       className={juntar(
         'grid grid-cols-1 overflow-hidden rounded-xl font-sans',
-        'tablet:h-cartao-pilha tablet:min-h-cartao-pilha tablet:grid-cols-2',
+        marco
+          ? 'tablet:min-h-cartao-marco tablet:grid-cols-marco tablet:h-cartao-marco'
+          : 'tablet:h-cartao-pilha tablet:min-h-cartao-pilha tablet:grid-cols-2',
         escuro ? 'bg-mata text-white' : 'bg-soft text-ink',
         className,
       )}
     >
-      <div className="flex flex-col justify-between gap-6 p-cartao-pilha">
-        <div>
-          {topo && <div className={juntar('text-pequeno', escuro ? 'text-broto-claro' : 'text-mut')}>{topo}</div>}
-          <h3 className={juntar('mb-0 text-balance text-titulo-destaque', topo ? 'mt-4.5' : 'mt-0')}>{titulo}</h3>
-          {children && (
-            <div className={juntar('mt-4.5 max-w-bio text-corpo', escuro ? 'text-sobre-mata' : 'text-mut')}>
-              {children}
+      {marco ? (
+        <div className={juntar('flex flex-col gap-7.5 p-cartao-pilha', topo ? 'justify-between' : 'justify-end')}>
+          {/* A palavra-chave do marco vem em letra técnica, como no protótipo. */}
+          {topo && (
+            <div className={juntar('flex', corTopo)}>
+              <span className="font-mono text-mini leading-corpo">{topo}</span>
             </div>
           )}
+          <div>
+            <h3 className="m-0 text-balance text-titulo-marco">{titulo}</h3>
+            {children && <div className={juntar('mt-4 max-w-bio text-corpo', corTexto)}>{children}</div>}
+            {acao}
+          </div>
         </div>
-        {acao}
-      </div>
+      ) : (
+        <div className="flex flex-col justify-between gap-6 p-cartao-pilha">
+          <div>
+            {topo && <div className={juntar('text-pequeno', corTopo)}>{topo}</div>}
+            <h3 className={juntar('mb-0 text-balance text-titulo-destaque', topo ? 'mt-4.5' : 'mt-0')}>{titulo}</h3>
+            {children && <div className={juntar('mt-4.5 max-w-bio text-corpo', corTexto)}>{children}</div>}
+          </div>
+          {acao}
+        </div>
+      )}
       {imagem && (
-        <div className="relative order-first aspect-foto tablet:order-none tablet:aspect-auto">
+        <div
+          className={juntar(
+            'relative overflow-hidden',
+            marco
+              ? 'aspect-foto-marco min-h-foto-marco tablet:aspect-auto'
+              : 'order-first aspect-foto tablet:order-none tablet:aspect-auto',
+            conter && imagem.fundo,
+          )}
+        >
           <img
             src={imagem.src}
             alt={imagem.alt}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 block size-full object-cover"
+            className={juntar('absolute inset-0 block size-full', conter ? 'object-contain' : 'object-cover')}
             style={imagem.posicao ? { objectPosition: imagem.posicao } : undefined}
           />
         </div>

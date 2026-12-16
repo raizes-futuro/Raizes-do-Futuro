@@ -102,6 +102,9 @@ export default {
       trilho: '#eef1ea', // fundo das barras de divisão
       'botao-celular': '#e8ede4', // o botão claro na tela do celular
       linkedin: '#0a66c2', // só no ícone do LinkedIn da equipe
+      // Página dos marcos
+      'foto-vazia': '#dfe6da', // fundo das fotos das matérias enquanto carregam
+      'brazil-conference': '#03663c', // o fundo verde em volta da logo da Brazil Conference
     },
 
     fontFamily: { sans: fonteSans, mono: fonteMono },
@@ -160,6 +163,9 @@ export default {
         metas: 'clamp(64px, 8vw, 110px)',
         moldura: '45rem',
         'secao-cofre': '78rem',
+        abertura: '140px', // o espaço acima do título da página dos marcos (o menu fica por cima)
+        'midia-topo': 'clamp(40px, 8vw, 110px)', // "Raízes na mídia", na página dos marcos
+        'midia-base': 'clamp(40px, 6vw, 80px)',
       },
       maxWidth: {
         container: '1240px',
@@ -173,14 +179,16 @@ export default {
         lista: '520px',
         moldura: '1024px',
         'texto-cofre': '600px',
+        'texto-abertura': '560px', // o texto de abertura da página dos marcos
       },
-      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px' },
+      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px', 'cartao-marco': '440px', 'foto-marco': '220px' },
       gridTemplateColumns: {
         compromissos: 'minmax(0, .85fr) minmax(0, 1.15fr)',
         app: 'minmax(0, 1.1fr) minmax(0, .9fr)',
         'icone-item': '44px minmax(0, 1fr)',
         'icone-app': '28px minmax(0, 1fr)',
         'rotulo-valor': 'minmax(0, 1fr) auto',
+        marco: 'minmax(0, 1fr) minmax(0, 1.3fr)', // cartão de marco: texto e foto maior
       },
 
       fontSize: {
@@ -224,6 +232,12 @@ export default {
         'celular-mini': ['11.5px', { lineHeight: '1.55' }],
         'celular-nota': ['11px', { lineHeight: '1.55' }],
         'botao-celular': ['12.5px', { lineHeight: '1.2', fontWeight: '600' }],
+        // Página dos marcos
+        'titulo-marcos': ['clamp(40px, 6vw, 84px)', { lineHeight: '1', letterSpacing: '-.05em', fontWeight: '500' }],
+        'titulo-marco': ['clamp(38px, 5vw, 68px)', { lineHeight: '.98', letterSpacing: '-.05em', fontWeight: '500' }],
+        'titulo-midia': ['clamp(34px, 4.6vw, 60px)', { lineHeight: '1', letterSpacing: '-.05em', fontWeight: '500' }],
+        'titulo-materia': ['clamp(19px, 1.7vw, 22px)', { lineHeight: '1.25', letterSpacing: '-.025em', fontWeight: '500' }],
+        'titulo-fecho': ['clamp(30px, 4vw, 48px)', { lineHeight: '1.04', letterSpacing: '-.045em', fontWeight: '500' }],
       },
 
       outlineWidth: { 3: '3px' },
@@ -244,7 +258,17 @@ export default {
           '0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003',
         contorno: 'inset 0 0 0 1px rgba(20, 35, 26, .08)',
       },
-      aspectRatio: { celular: '9 / 18.5', foto: '16 / 10' },
+      aspectRatio: { celular: '9 / 18.5', foto: '16 / 10', 'foto-marco': '4 / 3', materia: '11 / 6' },
+      /* O fio do "Role" na abertura dos marcos: desce e some, sem parar. */
+      keyframes: {
+        gota: {
+          '0%': { transform: 'scaleY(0)', transformOrigin: '50% 0' },
+          '45%': { transform: 'scaleY(1)', transformOrigin: '50% 0' },
+          '55%': { transform: 'scaleY(1)', transformOrigin: '50% 100%' },
+          '100%': { transform: 'scaleY(0)', transformOrigin: '50% 100%' },
+        },
+      },
+      animation: { gota: 'gota 2.2s cubic-bezier(.65, 0, .35, 1) infinite' },
     },
   },
 
@@ -308,6 +332,10 @@ export default {
         },
         /* svh com reserva em vh para navegador que não conhece svh. */
         '.h-cartao-pilha': { height: ['min(58vh, 520px)', 'min(58svh, 520px)'] },
+        '.h-cartao-marco': { height: ['70vh', '70svh'] },
+        '.min-h-abertura': { 'min-height': ['56vh', '56svh'] },
+        /* O trilho do fio do "Role": a cor do texto a 15%. */
+        '.fundo-fio': { background: ['rgba(127, 127, 127, .15)', 'color-mix(in srgb, var(--rf-ink) 15%, transparent)'] },
       });
     }),
   ],

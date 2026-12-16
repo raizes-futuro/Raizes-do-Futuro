@@ -28,6 +28,7 @@ describe('Menu', () => {
     expect(menu).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Como funciona' }).getAttribute('href')).toBe('/#ciclo');
     expect(screen.getByRole('link', { name: 'App' }).getAttribute('href')).toBe('/app');
+    expect(screen.getByRole('link', { name: 'Marcos' }).getAttribute('href')).toBe('/marcos');
     expect(screen.getByRole('link', { name: 'Contato' }).getAttribute('href')).toBe('/contato');
     expect(screen.getByRole('link', { name: /Ver demo/ }).getAttribute('href')).toBe('/app#demo');
   });
