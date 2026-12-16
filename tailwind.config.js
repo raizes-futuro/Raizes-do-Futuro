@@ -5,7 +5,7 @@ import plugin from 'tailwindcss/plugin';
 
    Três escolhas protegem o que já existe enquanto a troca acontece por etapas:
 
-   1. `content` olha SÓ o código novo (src/components e a vitrine). Uma classe
+   1. `content` olha SÓ o código novo (src/components, src/site e a vitrine). Uma classe
       antiga que por acaso tenha o mesmo nome de uma utilidade (`hidden`,
       `container`...) não gera CSS nenhum.
    2. `preflight: false`. O reset do Tailwind mudaria margens, fontes e bordas
@@ -30,7 +30,12 @@ const fonteMono = ['"Geist Mono Variable"', '"Geist Mono"', 'ui-monospace', 'mon
 export default {
   content: {
     relative: true,
-    files: ['./src/components/**/*.{js,jsx,ts,tsx}', './src/vitrine/**/*.{js,jsx,ts,tsx}', './vitrine.html'],
+    files: [
+      './src/components/**/*.{js,jsx,ts,tsx}',
+      './src/site/**/*.{js,jsx,ts,tsx}',
+      './src/vitrine/**/*.{js,jsx,ts,tsx}',
+      './vitrine.html',
+    ],
   },
   corePlugins: { preflight: false },
 
@@ -45,11 +50,14 @@ export default {
 
   theme: {
     screens: {
+      xs: '401px', // abaixo disso, o menu esconde o nome ao lado do símbolo
       sm: '640px',
       md: '768px',
       tablet: '801px', // onde o protótipo troca uma coluna por duas (≤ 800px)
+      menu: '861px', // os links do menu aparecem (≤ 860px, só logo, idioma, tema e botão)
       desktop: '901px', // onde grades de três colunas voltam (≤ 900px)
       lg: '1024px',
+      'menu-largo': '1081px', // os links do menu ficam no centro exato da pílula
       xl: '1280px',
       '2xl': '1536px',
     },
@@ -82,6 +90,8 @@ export default {
       interruptor: '#cfd6cf', // trilho do interruptor desligado
       'celular-corpo': '#0f1a14',
       'celular-tela': '#f6f7f3',
+      vidro: 'rgba(20, 40, 28, .28)', // o menu sobre o vídeo da capa
+      'texto-legal': '#8fa797', // a linha legal do rodapé
     },
 
     fontFamily: { sans: fonteSans, mono: fonteMono },
@@ -93,6 +103,7 @@ export default {
       md: '12px', // cartões simples
       lg: '18px', // cartão de formulário
       xl: '22px', // cartões grandes
+      rodape: '32px',
       carrossel: '24px',
       frame: '30px', // moldura do simulador
       tela: '33px',
@@ -108,6 +119,11 @@ export default {
         5.5: '22px',
         7.5: '30px',
         8.5: '34px',
+        1.25: '5px',
+        6.5: '26px',
+        9.5: '38px',
+        15: '60px',
+        rodape: 'clamp(36px, 6vw, 72px)',
         13: '52px',
         gutter: 'max(5vw, 16px)',
         'gutter-pilha': 'max(4vw, 16px)',
@@ -149,11 +165,18 @@ export default {
         botao: ['15px', { lineHeight: '1.2', fontWeight: '600' }],
         rotulo: ['11px', { lineHeight: '1.3', letterSpacing: '.06em', fontWeight: '500' }],
         nota: ['10.5px', { lineHeight: '1.4' }],
+        marca: ['17px', { lineHeight: '1.2', letterSpacing: '-.04em', fontWeight: '600' }],
+        'marca-celular': ['14px', { lineHeight: '1.2', letterSpacing: '-.04em', fontWeight: '600' }],
+        legal: ['13px', { lineHeight: '1.5' }],
+        idioma: ['13px', { lineHeight: '1', letterSpacing: '.02em', fontWeight: '600' }],
+        'titulo-rodape': ['clamp(30px, 4vw, 48px)', { lineHeight: '1.04', letterSpacing: '-.045em', fontWeight: '500' }],
       },
 
       outlineWidth: { 3: '3px' },
       outlineOffset: { 3: '3px' },
-      opacity: { 35: '.35' },
+      opacity: { 35: '.35', 45: '.45' },
+      lineHeight: { rodape: '2.1' },
+      backdropBlur: { menu: '14px' },
 
       transitionTimingFunction: { saida: 'cubic-bezier(.2, .7, .2, 1)' },
       transitionDuration: { rapido: '250ms', medio: '400ms', lento: '1000ms' },
@@ -190,6 +213,11 @@ export default {
 
         /* Cartões empilhados: cada um gruda 18px abaixo do anterior. */
         '.topo-pilha': { top: 'calc(96px + var(--i, 0) * 18px)' },
+        /* O menu depois da capa: o fundo da página a 86%, com o conteúdo
+           aparecendo embaixo. Navegador sem color-mix fica com o fundo cheio. */
+        '.menu-solido': { background: ['var(--rf-bg)', 'color-mix(in srgb, var(--rf-bg) 86%, transparent)'] },
+        /* O botão de tema no menu: o fundo da página a 70%, nos dois estados do menu. */
+        '.fundo-translucido': { background: ['var(--rf-bg)', 'color-mix(in srgb, var(--rf-bg) 70%, transparent)'] },
         /* svh com reserva em vh para navegador que não conhece svh. */
         '.h-cartao-pilha': { height: ['min(58vh, 520px)', 'min(58svh, 520px)'] },
       });

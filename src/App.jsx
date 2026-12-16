@@ -30,6 +30,9 @@ const Contato = lazy(() => import('./contato/Contato.jsx'));
 const Login = lazy(() => import('./login/Login').then((m) => ({ default: m.Login })));
 const Explorar = lazy(() => import('./explorar/Explorar.jsx'));
 const AppFamilia = lazy(() => import('./app-familia/AppFamilia.jsx'));
+/* A página inicial nova (etapa 3 da remodelação), em /novo enquanto é montada.
+   Sob demanda: quem abre o site atual não baixa nada dela. */
+const PaginaInicial = lazy(() => import('./site/PaginaInicial'));
 
 /**
  * Ponte enquanto o pedaço do painel chega.
@@ -132,6 +135,14 @@ export default function App() {
   if (pagina === 'investidores') {
     if (idiomaAtual() === 'pt') definirIdioma('en');
     return <Landing />;
+  }
+
+  if (pagina === 'site-novo') {
+    return (
+      <Suspense fallback={<FundoDoSite />}>
+        <PaginaInicial />
+      </Suspense>
+    );
   }
 
   if (pagina === 'app') {

@@ -84,6 +84,7 @@ export default [
       'src/views/**/*.jsx',
       'src/validacao/**/*.tsx',
       'src/components/**/*.tsx',
+      'src/site/**/*.tsx',
       'src/vitrine/**/*.tsx',
     ],
     ...reacomoda,
@@ -120,7 +121,7 @@ export default [
      próxima tela use a mesma. A ordem das classes é a oficial do Tailwind,
      corrigida sozinha por `npm run lint:corrigir`. */
   {
-    files: ['src/components/**/*.{ts,tsx}', 'src/vitrine/**/*.tsx'],
+    files: ['src/components/**/*.{ts,tsx}', 'src/site/**/*.{ts,tsx}', 'src/vitrine/**/*.tsx'],
     plugins: { tailwindcss: tailwind },
     settings: {
       // Caminho absoluto: com caminho relativo o plugin não acha o tailwindcss.

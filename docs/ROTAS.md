@@ -7,6 +7,7 @@ Como os endereços funcionam, o que acontece com os links antigos e como criar u
 | Endereço | O que abre |
 | --- | --- |
 | `/` | o site do projeto |
+| `/novo` | **provisório:** a página inicial nova, enquanto é montada (etapa 3 da remodelação). Quando ficar pronta, ela vai para `/` e este endereço sai |
 | `/mapa` | o mapa "Explorar o território", com o ciclo animado |
 | `/contato` | falar com a equipe. Aceita `?tipo=investimento` (e os outros assuntos do formulário) para já chegar com o assunto escolhido |
 | `/app` | a página que apresenta o app da família |

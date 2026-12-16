@@ -10,17 +10,32 @@
  *   // ... stop() para desmontar
  *
  * Opções: { spin: true, float: true }. Respeita prefers-reduced-motion (fica parado).
+ *
+ * Quem precisa comandar o símbolo quadro a quadro (a capa do site, que faz a
+ * folha surgir no fim do vídeo) usa `criarSimbolo3D`, que só monta a cena.
  */
-export function mountRaizesLogo3D(canvas, T, opts = {}) {
-  const { spin = true, float = true } = opts
+
+/**
+ * Monta a cena com o símbolo e devolve as peças para quem anima:
+ * `suporte` (o grupo que gira, escala e se move), `camera`, `renderizar()` e
+ * `desmontar()`. `distancia` afasta a câmera: 400 enche o canvas com a folha;
+ * a capa usa 520, porque o canvas dela ocupa a tela inteira.
+ */
+export function criarSimbolo3D(canvas, T, { distancia = 400 } = {}) {
   // three r155+ não multiplica mais a luz por π: compensa para ficar igual ao site (feito em r128)
   const k = Number(T.REVISION) >= 155 ? Math.PI : 1
+  // three r152+ converte as cores (sRGB → linear → sRGB) e a folha fica mais
+  // escura e saturada que no site. Desliga a conversão só enquanto monta a
+  // cena e entrega o resultado sem converter, como o r128 fazia.
+  const gestaoAntes = T.ColorManagement?.enabled
+  if (T.ColorManagement) T.ColorManagement.enabled = false
   const R = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  if (T.LinearSRGBColorSpace) R.outputColorSpace = T.LinearSRGBColorSpace
   R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   const S = new T.Scene()
   // near/far apertados evitam z-fighting entre as camadas
   const C = new T.PerspectiveCamera(30, 1, 300, 800)
-  C.position.set(0, 0, 400)
+  C.position.set(0, 0, distancia)
   S.add(new T.HemisphereLight(0xfff6e4, 0x1d3a26, 0.9 * k))
   const d = new T.DirectionalLight(0xffe2b0, 1.1 * k); d.position.set(-200, 260, 300); S.add(d)
   const d2 = new T.DirectionalLight(0x9fd0ff, 0.35 * k); d2.position.set(250, -100, 200); S.add(d2)
@@ -45,9 +60,22 @@ export function mountRaizesLogo3D(canvas, T, opts = {}) {
 
   leaf.position.set(-71, -65, -4)
   const holder = new T.Group(); holder.scale.set(1, -1, 1); holder.add(leaf); S.add(holder)
+  if (T.ColorManagement) T.ColorManagement.enabled = gestaoAntes
 
   const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix() }
   const ro = new ResizeObserver(size); ro.observe(canvas); size()
+
+  return {
+    suporte: holder,
+    camera: C,
+    renderizar: () => R.render(S, C),
+    desmontar: () => { ro.disconnect(); S.traverse(o => { o.geometry?.dispose(); o.material?.dispose() }); R.dispose() },
+  }
+}
+
+export function mountRaizesLogo3D(canvas, T, opts = {}) {
+  const { spin = true, float = true } = opts
+  const { suporte: holder, renderizar, desmontar } = criarSimbolo3D(canvas, T)
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let raf = 0
@@ -56,10 +84,10 @@ export function mountRaizesLogo3D(canvas, T, opts = {}) {
     holder.rotation.y = spin && !still ? Math.sin(t * 0.45) * 0.32 : 0.15
     holder.rotation.x = spin && !still ? Math.sin(t * 0.35) * 0.04 : 0
     holder.position.y = float && !still ? Math.sin(t * 0.7) * 2.5 : 0
-    R.render(S, C)
+    renderizar()
     if (!still) raf = requestAnimationFrame(frame)
   }
   raf = requestAnimationFrame(frame)
 
-  return () => { cancelAnimationFrame(raf); ro.disconnect(); S.traverse(o => { o.geometry?.dispose(); o.material?.dispose() }); R.dispose() }
+  return () => { cancelAnimationFrame(raf); desmontar() }
 }

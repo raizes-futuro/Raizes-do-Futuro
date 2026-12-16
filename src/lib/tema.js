@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /* ---------------------------------------------------------------------------
-   O tema do painel: claro, escuro, ou o que o sistema disser.
+   O tema do site e do painel: claro, escuro, ou o que o sistema disser.
+
+   Uma escolha só (`rf-tema`): quem escolhe escuro no menu do site encontra o
+   painel no escuro, e vice-versa. Mudou de src/painel/ui para cá quando o
+   site novo ganhou o botão de sol e lua.
 
    São três estados, não dois. Quem nunca escolheu não tem preferência a ser
    respeitada além da do sistema, e por isso o documento fica SEM `data-theme`
@@ -33,8 +37,8 @@ function estampar(escolha) {
 
 /* Aplica a escolha salva no momento em que o módulo carrega, antes de o React
    renderizar qualquer coisa. Se esperasse o efeito do primeiro render, quem
-   escolheu escuro veria um lampejo de tela branca a cada visita. O painel
-   inteiro é carregado sob demanda, então isto roda junto com o pedaço dele. */
+   escolheu escuro veria um lampejo de tela branca a cada visita. O painel e o
+   site novo são carregados sob demanda, então isto roda junto com o pedaço deles. */
 if (typeof document !== 'undefined') estampar(lerEscolha());
 
 /**
