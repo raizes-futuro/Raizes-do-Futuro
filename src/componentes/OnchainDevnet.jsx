@@ -28,7 +28,7 @@ export default function OnchainDevnet() {
   const [erroRpc, setErroRpc] = useState(false);
 
   useEffect(() => {
-    fetch('./dados/onchain.json')
+    fetch('/dados/onchain.json')
       .then(r => (r.ok ? r.json() : null))
       .then(d => { if (d?.multisig) setDados(d); })
       .catch(() => {});

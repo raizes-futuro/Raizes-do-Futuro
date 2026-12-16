@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Os textos da página "App da família" (#/app), copiados do modelo aprovado
+   Os textos da página "App da família" (/app), copiados do modelo aprovado
    (`modelo-raizes-app.html`).
 
    Foram escritos para famílias com pouca leitura: frases curtas e nenhum termo

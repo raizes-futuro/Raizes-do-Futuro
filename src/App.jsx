@@ -1,7 +1,9 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { Landing } from './landing';
 import { SeletorIdioma } from './componentes/SeletorIdioma.jsx';
 import { definirIdioma, idiomaAtual } from './lib/idioma.js';
+import { URL_PAINEL } from './config.js';
+import { interceptarLinks, navegar, paginaDe, useEndereco } from './navegacao/rotas';
 
 
 /* ---------------------------------------------------------------------------
@@ -55,27 +57,33 @@ function FundoDoSite() {
   return <div style={{ minHeight: '100vh', background: '#04100d' }} />;
 }
 
-const ROTAS_DO_PAINEL = ['#/rastreio/', '#/familia', '#/painel'];
+/* As páginas que precisam do estado da operação (painel, app da família e o
+   rastreio do turista): todas moram em `PainelApp`. */
+const PAGINAS_DO_PAINEL = new Set(['rastreio', 'familia', 'painel']);
+
+/** Rola até a âncora do endereço (`/#faq`), se houver; senão, volta ao topo. */
+function rolarAoChegar() {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  const alvo = id && document.getElementById(id);
+  if (alvo) alvo.scrollIntoView();
+  else window.scrollTo(0, 0);
+}
 
 export default function App() {
-  const [rota, setRota] = useState(() => window.location.hash);
+  /* Endereços normais (`/contato`, `/rastreio/CÓDIGO`). As regras, a lista de
+     páginas e o que acontece com os links antigos com `#/` estão em
+     src/navegacao/rotas.ts e docs/ROTAS.md. */
+  const rota = useEndereco();
+  const pagina = paginaDe(rota);
 
-  useEffect(() => {
-    const aoMudar = () => setRota(window.location.hash);
-    window.addEventListener('hashchange', aoMudar);
-    return () => window.removeEventListener('hashchange', aoMudar);
-  }, []);
+  /* Os `<a href="/contato">` do site navegam sem recarregar a página. */
+  useEffect(() => interceptarLinks(), []);
 
-  /* Trocar de página começa do topo. Só quando a PÁGINA muda: as âncoras da
-     landing (#impacto, #faq) também mexem no hash, e essas têm de rolar até a
-     seção, não voltar ao início. */
-  /* A âncora de uma seção da landing (#impacto, #faq) conta como a página do
-     site, e o hash vazio como o mapa: é o que a rota decide mais abaixo. */
-  const segmento = rota.startsWith('#/') ? rota.slice(2).split(/[/?]/)[0] : null;
-  const pagina = segmento === null ? (rota && rota !== '#' ? 'site' : 'explorar') : segmento || 'explorar';
+  /* Trocar de página começa do topo (ou na seção pedida, em `/#faq`). Só
+     quando a PÁGINA muda: as âncoras da landing (#impacto, #faq) rolam sozinhas. */
   const paginaAnterior = useRef(pagina);
   useEffect(() => {
-    if (paginaAnterior.current !== pagina) window.scrollTo(0, 0);
+    if (paginaAnterior.current !== pagina) requestAnimationFrame(rolarAoChegar);
     paginaAnterior.current = pagina;
   }, [pagina]);
 
@@ -89,16 +97,16 @@ export default function App() {
      O placeholder que veio no PR fazia pior que isto: pedia e-mail e senha,
      imprimia a SENHA no console e abria o painel com qualquer credencial. Uma
      porta honestamente aberta é melhor do que uma tranca de mentira. */
-  if (rota.startsWith('#/login')) {
+  if (pagina === 'login') {
     return (
       <Suspense fallback={<FundoDoSite />}>
-        <Login onLogin={async () => { window.location.hash = '#/painel'; }} />
+        <Login onLogin={async () => { navegar(URL_PAINEL); }} />
         <SeletorIdioma variante="flutuante" />
       </Suspense>
     );
   }
 
-  if (rota.startsWith('#/contato')) {
+  if (pagina === 'contato') {
     return (
       <Suspense fallback={<FundoDoSite />}>
         <Contato rota={rota} />
@@ -107,9 +115,9 @@ export default function App() {
     );
   }
 
-  /* A porta de entrada é o mapa: quem abre o endereço sem nada depois dele cai
-     em "Explorar a ilha", e o "Saiba mais" de lá leva ao site (#/site). */
-  if (pagina === 'explorar') {
+  /* O mapa ("Explorar a ilha") tem endereço próprio, /mapa. Até 16/12/2026 ele
+     abria na raiz; a raiz agora é o site. */
+  if (pagina === 'mapa') {
     return (
       <Suspense fallback={<FundoDoSite />}>
         <Explorar />
@@ -121,7 +129,7 @@ export default function App() {
   /* A antiga página em inglês para investidores saiu: o site inteiro agora tem
      inglês e espanhol. Quem chega pelo endereço antigo (era o link da
      submissão à Colosseum) cai no site, já em inglês. */
-  if (pagina === 'investors' || pagina === 'investidores') {
+  if (pagina === 'investidores') {
     if (idiomaAtual() === 'pt') definirIdioma('en');
     return <Landing />;
   }
@@ -135,7 +143,7 @@ export default function App() {
     );
   }
 
-  if (ROTAS_DO_PAINEL.some(prefixo => rota.startsWith(prefixo))) {
+  if (PAGINAS_DO_PAINEL.has(pagina)) {
     return (
       <Suspense fallback={<Abrindo />}>
         <PainelApp rota={rota} />

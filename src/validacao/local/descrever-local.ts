@@ -83,7 +83,7 @@ let carregando: Promise<Municipio[] | null> | null = null;
 
 /** Carrega a lista uma vez. Sem ela (primeira abertura offline), devolve null. */
 export function carregarMunicipios(): Promise<Municipio[] | null> {
-  carregando ??= fetch('./dados/municipios.json')
+  carregando ??= fetch('/dados/municipios.json')
     .then(r => (r.ok ? r.json() as Promise<Municipio[]> : null))
     .catch(() => null)
     .then(lista => {

@@ -124,15 +124,15 @@ Abra `http://localhost:5173/vitrine.html`. Todos os componentes estão lá, com 
 
 ## Rotas
 
-Hoje o site usa endereços com `#` (`/#/contato`, `/#/rastreio/CÓDIGO`), tratados em `src/App.jsx`. A próxima etapa troca para endereços normais (`/contato`, `/rastreio/CÓDIGO`), com redirecionamento automático dos links antigos, inclusive os QR codes já impressos nas etiquetas. Quando isso entrar, as regras vão estar em `docs/ROTAS.md`.
+O site usa endereços normais: `/contato`, `/mapa`, `/rastreio/CÓDIGO`. Links antigos com `#` (`/#/contato`), inclusive os QR codes já impressos nas etiquetas, levam sozinhos ao endereço novo. A lista de endereços, como criar uma página nova e o que cuidar ao mexer nisso estão em [ROTAS.md](ROTAS.md).
 
 ## Testes
 
 | Comando | O que roda |
 | --- | --- |
-| `npm run test:validacao` | Vitest: o módulo de validação (em Node) e os componentes novos (em jsdom) |
+| `npm run test:validacao` | Vitest: o módulo de validação (em Node), os componentes novos e as rotas (em jsdom) |
 | `npm test -- fluxo` | as regras de negócio do reducer |
-| `npm run checar-tipos` | TypeScript estrito em `src/validacao`, `src/components` e `src/vitrine` |
+| `npm run checar-tipos` | TypeScript estrito em `src/validacao`, `src/components`, `src/navegacao` e `src/vitrine` |
 | `npm run lint` | ESLint, com acessibilidade e Tailwind como erro no código novo |
 | `npm run build` | o build de produção |
 
@@ -175,8 +175,8 @@ Como avisar de uma falha de segurança: [SECURITY.md](../SECURITY.md).
 
 | # | Etapa | Estado |
 | --- | --- | --- |
-| 1 | Base do Tailwind, componentes compartilhados, vitrine, checagens de segurança | esta etapa |
-| 2 | Endereços normais (sem `#`), redirecionamento dos links antigos e dos QR codes, `docs/ROTAS.md`; o mapa ganha endereço próprio | a fazer |
+| 1 | Base do Tailwind, componentes compartilhados, vitrine, checagens de segurança | feita |
+| 2 | Endereços normais (sem `#`), redirecionamento dos links antigos e dos QR codes, `docs/ROTAS.md`; o mapa ganha endereço próprio | esta etapa |
 | 3 | Página inicial nova | a fazer |
 | 4 | Marcos | a fazer |
 | 5 | Página do app | a fazer |

@@ -36,9 +36,14 @@ self.addEventListener('fetch', e => {
         if (daRede.ok) (await caches.open(CACHE)).put(request, daRede.clone());
         return daRede;
       } catch {
+        /* Sem rede: a própria página, se já foi aberta; senão o site (`/`).
+           Todos os endereços (/contato, /painel, /rastreio/…) são o mesmo
+           index.html, que decide no navegador o que mostrar (docs/ROTAS.md).
+           `/index.html` quase nunca está guardado: quem abre o site pede `/`. */
         const cache = await caches.open(CACHE);
+        const ehDoSite = !new URL(request.url).pathname.includes('.');
         return (await cache.match(request))
-          || (await cache.match('./index.html'))
+          || (ehDoSite && ((await cache.match('/')) || (await cache.match('/index.html'))))
           || Response.error();
       }
     })());

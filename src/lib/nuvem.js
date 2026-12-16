@@ -30,7 +30,7 @@ export async function configurar(injetada) {
   }
   if (cfg !== null) return cfg;
   try {
-    const r = await fetch('./supabase.json');
+    const r = await fetch('/supabase.json');
     const j = r.ok ? await r.json() : null;
     cfg = j?.url && j?.anonKey ? { ...j, url: j.url.replace(/\/$/, '') } : false;
   } catch {

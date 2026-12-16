@@ -6,6 +6,7 @@ import { baiaLitoral } from '../landing/images';
 import { useAviso } from '../landing/hooks/useAviso';
 import { abrirEmail, copiarMensagem, montarCorpo } from '../lib/mensagem';
 import { EMAIL_CONTATO, URL_PAINEL, URL_SITE, ehRotaInterna } from '../config';
+import { navegar } from '../navegacao/rotas';
 import './styles/login.css';
 
 const PAPEIS = [
@@ -35,7 +36,7 @@ const VAZIO = { nome: '', email: '', organizacao: '', papel: PAPEIS[0], acompanh
    libera escrita na nuvem em nome de uma organização. Aqui a pessoa entra na
    demonstração, ou se identifica e pede a credencial da operação.
 
-   Um segundo botão "ver a demonstração" apontando para o mesmo `#/painel` foi
+   Um segundo botão "ver a demonstração" apontando para o mesmo `/painel` foi
    deixado de fora: neste repositório os dois caminhos são o mesmo lugar, e dois
    botões idênticos prometeriam uma escolha que não existe. O que a demonstração
    é está dito no texto, logo abaixo do botão.
@@ -76,7 +77,7 @@ export function Login({ onLogin }) {
     setEntrando(true);
     try {
       if (onLogin) await onLogin({});
-      else window.location.hash = URL_PAINEL;
+      else navegar(URL_PAINEL);
     } finally {
       setEntrando(false);
     }

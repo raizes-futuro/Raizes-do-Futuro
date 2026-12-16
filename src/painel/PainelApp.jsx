@@ -1,3 +1,4 @@
+import { codigoDoRastreio, ENDERECOS, paginaDe } from '../navegacao/rotas';
 import { traduzir } from '../lib/idioma.js';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { StoreProvider, useStore, fmt, trunc, signatarioPor } from '../estado/store.jsx';
@@ -473,7 +474,7 @@ function Painel({ tab, setTab }) {
       <aside className="pn-rail">
         <div className="pn-brand">
           <span className="pn-seal" aria-hidden="true">
-            <img src="./imagens/emblema.png" alt="" />
+            <img src="/imagens/emblema.png" alt="" />
           </span>
           <p className="pn-brand-name">Raízes do Futuro</p>
           <button
@@ -671,8 +672,9 @@ export default function PainelApp({ rota }) {
   const [tab, setTab] = useState('dashboard');
 
   // rota pública do rastreio: o turista escaneia o QR da peça e cai aqui, sem painel nenhum
-  if (rota.startsWith('#/rastreio/')) {
-    const codigo = decodeURIComponent(rota.slice('#/rastreio/'.length)).trim();
+  const pagina = paginaDe(rota);
+  if (pagina === 'rastreio') {
+    const codigo = codigoDoRastreio(rota);
     return (
       <StoreProvider>
         <IdiomaProvider>
@@ -687,7 +689,7 @@ export default function PainelApp({ rota }) {
   }
 
   // rota standalone da família: abre só o app do celular, sem o painel
-  if (rota.startsWith('#/familia')) {
+  if (pagina === 'familia') {
     return (
       <StoreProvider>
         <ToastProvider>
@@ -703,8 +705,9 @@ export default function PainelApp({ rota }) {
                   Com a landing na raiz, rota vazia cai no `return <Landing/>` do
                   fim: o link dizia "Voltar ao painel do projeto" e abria a página
                   de apresentação. Agora aponta para onde o painel realmente está.
-                  Via hash, para o botão de voltar do navegador continuar servindo. */}
-              <a className="voltar-painel" href="#/painel">Voltar ao painel do projeto</a>
+                  Link comum: o roteador navega sem recarregar e o voltar do
+                  navegador continua servindo. */}
+              <a className="voltar-painel" href={ENDERECOS.painel}>Voltar ao painel do projeto</a>
             </div>
           </DemoProvider>
         </ToastProvider>
@@ -712,7 +715,7 @@ export default function PainelApp({ rota }) {
     );
   }
 
-  // painel operacional — vive em #/painel, não mais na raiz
+  // painel operacional — vive em /painel
   return (
     <StoreProvider>
       <IdiomaProvider>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { logoRaizesUrl } from '../landing/images';
 import { useContagem } from '../landing/hooks/useContagem';
-import { URL_CONTATO, URL_PAGINA_APP, URL_PAINEL, URL_SITE, URL_TREND } from '../config.js';
+import { URL_CONTATO, URL_EXPLORAR, URL_PAGINA_APP, URL_PAINEL, URL_SITE, URL_TREND } from '../config.js';
 import { SeletorIdioma } from '../componentes/SeletorIdioma.jsx';
 import { CICLO, POIS } from './dados.js';
 import { criarMapa } from './mapa.js';
@@ -11,7 +11,7 @@ import '../estilos/site.css';
 import './explorar.css';
 
 /* ---------------------------------------------------------------------------
-   "Explorar a ilha" (#/explorar), seguindo `prototipos/raizes-boipeba-explore.html`.
+   "Explorar a ilha" (/mapa), seguindo `prototipos/raizes-boipeba-explore.html`.
 
    A capa mostra a ilha de satélite entre nuvens; ao entrar, as nuvens se
    abrem e o mapa voa até Boipeba. Marcadores levam a um painel com a foto e
@@ -303,7 +303,7 @@ export function Explorar() {
       </div>
 
       <header className="ex-top">
-        <a className="logo" href="#/explorar" onClick={voltarCapa} aria-label="Voltar ao início">
+        <a className="logo" href={URL_EXPLORAR} onClick={voltarCapa} aria-label="Voltar ao início">
           <img src={logoRaizesUrl} alt="" />
           <span className="logo-txt">
             <b>Raízes do Futuro</b>

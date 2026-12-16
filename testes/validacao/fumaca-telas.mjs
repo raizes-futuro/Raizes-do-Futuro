@@ -191,7 +191,7 @@ try {
   ok(removeu === 'ok', `o exemplo sai inteiro quando removido (${removeu})`);
 
   console.log('\n--- a mesma tela, dentro do painel da operação ---');
-  await cdp('Page.navigate', { url: `${ALVO}/#/painel` });
+  await cdp('Page.navigate', { url: `${ALVO}/painel` });
   await espera(3500);
 
   const abriu = await ev(`

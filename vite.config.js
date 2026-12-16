@@ -75,8 +75,48 @@ function supabaseJsonDoAmbiente(env) {
   };
 }
 
+/* Páginas estáticas dentro de `public/` (hoje, o Trend Detective).
+
+   Na Vercel, `/trend-detective/` entrega `public/trend-detective/index.html`.
+   O servidor do Vite (`npm run dev` e `npm run preview`) não faz isso sozinho:
+   ele trata o endereço como uma rota do site e entrega o `index.html` da raiz,
+   então o link abria o site no lugar do Trend Detective. Este plugin deixa o
+   desenvolvimento igual ao site publicado:
+     /trend-detective   → redireciona para /trend-detective/ (como no vercel.json)
+     /trend-detective/  → entrega public/trend-detective/index.html */
+function paginasEstaticasDePublic() {
+  const publico = resolve(process.cwd(), 'public');
+  const atender = (req, res, seguir) => {
+    const [caminho, busca = ''] = (req.url ?? '').split('?');
+    const pasta = caminho.endsWith('/') ? caminho : `${caminho}/`;
+    const ehPasta = pasta !== '/' && !caminho.includes('.') && existsSync(resolve(publico, `.${pasta}index.html`));
+    if (!ehPasta) return seguir();
+    if (!caminho.endsWith('/')) {
+      res.statusCode = 301;
+      res.setHeader('Location', pasta + (busca ? `?${busca}` : ''));
+      return res.end();
+    }
+    req.url = `${pasta}index.html${busca ? `?${busca}` : ''}`;
+    return seguir();
+  };
+  return {
+    name: 'paginas-estaticas-de-public',
+    configureServer(servidor) {
+      servidor.middlewares.use(atender);
+    },
+    configurePreviewServer(servidor) {
+      servidor.middlewares.use(atender);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), preloadFontesDaCapa(), supabaseJsonDoAmbiente(loadEnv(mode, process.cwd(), 'VITE_'))],
+  plugins: [
+    react(),
+    preloadFontesDaCapa(),
+    supabaseJsonDoAmbiente(loadEnv(mode, process.cwd(), 'VITE_')),
+    paginasEstaticasDePublic(),
+  ],
   build: {
     rollupOptions: {
       input: {

@@ -10,7 +10,7 @@ import { defineConfig } from 'vitest/config';
    `// @vitest-environment jsdom` na primeira linha, e o resto continua em Node. */
 export default defineConfig({
   test: {
-    include: ['testes/validacao/**/*.test.ts', 'src/components/**/*.test.tsx'],
+    include: ['testes/validacao/**/*.test.ts', 'src/components/**/*.test.tsx', 'src/navegacao/**/*.test.ts'],
     environment: 'node',
     setupFiles: ['testes/validacao/preparo.ts'],
   },

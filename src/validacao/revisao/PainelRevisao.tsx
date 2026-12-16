@@ -685,7 +685,7 @@ function FotoDaColeta({ baixar }: { baixar: () => Promise<Blob | null> }) {
 
 const TEXTO_BASE: Record<Exclude<EstadoBase['tipo'], 'ok' | 'erro' | 'carregando'>, string> = {
   'sem-projeto': 'Este site não tem a base compartilhada configurada: a tela mostra só o que está neste navegador.',
-  'sem-sessao': 'Entre no painel do projeto (#/painel) para ver as coletas que os celulares enviaram.',
+  'sem-sessao': 'Entre no painel do projeto (/painel) para ver as coletas que os celulares enviaram.',
   'sem-permissao': 'Seu usuário não tem papel de validador ou gestor: a tela mostra só o que está neste navegador.',
 };
 

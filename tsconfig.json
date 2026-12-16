@@ -28,6 +28,7 @@
     "src/validacao/**/*.tsx",
     "src/components/**/*.ts",
     "src/components/**/*.tsx",
+    "src/navegacao/**/*.ts",
     "src/vitrine/**/*.tsx",
     "testes/validacao/**/*.ts"
   ]
