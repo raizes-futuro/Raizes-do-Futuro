@@ -48,7 +48,7 @@ export function Vitrine() {
   }, [tema]);
 
   return (
-    <div className="min-h-screen bg-bg font-sans text-corpo text-ink">
+    <div data-identidade-nova className="min-h-screen bg-bg font-sans text-corpo text-ink">
       <div className="mx-auto max-w-container px-gutter">
         <header className="flex flex-wrap items-center justify-between gap-4 py-6">
           <Logo />

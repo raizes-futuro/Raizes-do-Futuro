@@ -1,5 +1,5 @@
 import { Icon } from './Icones';
-import { useTema } from './tema';
+import { useTema } from '../../lib/tema.js';
 import './seletor-tema.css';
 
 /* ---------------------------------------------------------------------------

@@ -326,10 +326,12 @@ src/
     idioma.js        tradução da página inteira (PT, EN, ES)
     traducoes/       en.json e es.json
     preferencias.js  letra grande, voz do Tuca etc. (guardadas no aparelho)
+    tema.js          claro, escuro ou o do sistema; a mesma escolha vale no site e no painel
     voz.js           Web Speech — números por extenso, sem emoji
   components/          identidade nova: Tailwind + TypeScript (ver docs/ARQUITETURA.md)
     ui/                  Botao, Logo, Perguntas, Carrossel… + estilos.css + testes
     brand/               símbolo 3D da logo (three.js)
+  site/                o site novo (por enquanto em /novo): menu, capa em vídeo, rodapé
   vitrine/             página de conferência dos componentes (só no npm run dev)
   marca/
     variaveis.css        cores, letra, espaço, raio e sombra das telas antigas (ver docs/DESIGN-SYSTEM.md)

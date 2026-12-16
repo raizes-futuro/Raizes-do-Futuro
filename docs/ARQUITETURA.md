@@ -2,7 +2,7 @@
 
 Como o código está organizado, qual é a stack, as regras para código novo e o caminho de uma mudança até o site no ar.
 
-Este documento acompanha a **remodelação com a identidade nova**, que acontece por etapas, um PR por etapa. Enquanto ela não termina, convivem duas gerações de código: a **nova** (Tailwind + TypeScript, em `src/components`) e a **antiga** (CSS próprio + JSX, no resto de `src/`). Código novo segue só a geração nova.
+Este documento acompanha a **remodelação com a identidade nova**, que acontece por etapas, um PR por etapa. Enquanto ela não termina, convivem duas gerações de código: a **nova** (Tailwind + TypeScript, em `src/components` e `src/site`) e a **antiga** (CSS próprio + JSX, no resto de `src/`). Código novo segue só a geração nova.
 
 ## Stack
 
@@ -10,7 +10,7 @@ Este documento acompanha a **remodelação com a identidade nova**, que acontece
 | --- | --- | --- |
 | Interface | React 18 | |
 | Build e servidor de desenvolvimento | Vite 5 | três páginas de entrada: `index.html` (site e painel), `campo.html` (app de campo), `revisao.html` (revisão) |
-| Estilo (novo) | **Tailwind CSS 3.4** | só em `src/components` e na vitrine, por enquanto |
+| Estilo (novo) | **Tailwind CSS 3.4** | só em `src/components`, `src/site` e na vitrine, por enquanto |
 | Estilo (antigo) | CSS próprio com variáveis `--rf-*` | `src/marca/variaveis.css`; sai tela a tela |
 | Linguagem (novo) | TypeScript estrito | componentes novos e o módulo de validação |
 | Dados | Supabase | ver [SUPABASE.md](SUPABASE.md) |
@@ -36,6 +36,7 @@ src/
       index.ts         ponto único de importação
       *.test.tsx       testes, ao lado de cada componente
     brand/             símbolo 3D da logo (three.js)
+  site/                o site novo: PaginaInicial, Menu, Capa, Rodape (por enquanto em /novo)
   vitrine/             página de conferência dos componentes (só em desenvolvimento)
   marca/               tokens e fontes da geração antiga (ver DESIGN-SYSTEM.md)
   landing/ painel/ views/ validacao/ …   telas atuais, migram por etapa
@@ -56,7 +57,12 @@ A configuração está em [`tailwind.config.js`](../tailwind.config.js) e foi mo
 3. **Componente decide a aparência.** O `className` que um componente aceita serve para posicionar (margem, largura, ordem). Para mudar cor ou tamanho, existe a prop `variante`.
 4. **Ordem das classes** é a oficial do Tailwind. `npm run lint:corrigir` arruma sozinho.
 5. **Sem reset global.** O preflight (o reset do Tailwind) está desligado para não mudar as telas antigas. Por isso cada componente declara o que precisa: `m-0` num título, `border-0` num botão, `border-solid` junto de `border`.
-6. **O Tailwind só gera CSS para `src/components`, `src/vitrine` e `vitrine.html`.** Uma classe antiga com o mesmo nome de uma utilidade (`hidden`, `container`) não muda nada nas telas atuais.
+6. **O Tailwind só gera CSS para `src/components`, `src/site`, `src/vitrine` e `vitrine.html`.** Uma classe antiga com o mesmo nome de uma utilidade (`hidden`, `container`) não muda nada nas telas atuais.
+7. **A raiz de toda página nova leva `data-identidade-nova`.** Dentro dela, largura e altura já incluem borda e espaço interno (`box-sizing: border-box`), como no protótipo. Sem isso, um botão de 46px vira 58px. A regra está em `estilos.css` e não alcança as telas antigas.
+
+### Exceção: CSS próprio da capa
+
+A capa em vídeo da página inicial (`src/site/Capa.tsx`) tem o estilo em `src/site/capa.css`. Ela é uma animação única guiada pela rolagem, com marcadores que andam quadro a quadro sobre o vídeo, e os valores dela (gradientes, cantos da mira, linha de leitura) não se repetem em nenhum outro lugar. Virar token cada um só encheria o `tailwind.config.js`. As classes dela começam com `capa`. Fora isso, CSS próprio continua proibido no código novo.
 
 ### Cores e tema
 
@@ -68,7 +74,7 @@ A configuração está em [`tailwind.config.js`](../tailwind.config.js) e foi mo
 | `verde-texto` | verde para texto sobre branco (o `broto` nunca é texto sobre branco) |
 | `operacao` | o cinza dos 15% de operação nos gráficos |
 
-O tema escuro vale quando o documento tem `data-theme="dark"`, ou quando não tem `data-theme` e o sistema da pessoa está no escuro. É a mesma regra do seletor de tema do painel. Dentro do `Celular`, a tela é sempre clara.
+O tema escuro vale quando o documento tem `data-theme="dark"`, ou quando não tem `data-theme` e o sistema da pessoa está no escuro. Na primeira visita, o site segue o sistema; o botão de sol e lua no menu salva a escolha. A escolha mora em `src/lib/tema.js` e é a mesma do seletor de tema do painel: quem escolheu escuro no site encontra o painel no escuro. Dentro do `Celular`, a tela é sempre clara.
 
 Terracota não existe no config: ela aparece só dentro dos arquivos da logo.
 
@@ -130,9 +136,9 @@ O site usa endereços normais: `/contato`, `/mapa`, `/rastreio/CÓDIGO`. Links a
 
 | Comando | O que roda |
 | --- | --- |
-| `npm run test:validacao` | Vitest: o módulo de validação (em Node), os componentes novos e as rotas (em jsdom) |
+| `npm run test:validacao` | Vitest: o módulo de validação (em Node), os componentes novos, o site novo e as rotas (em jsdom) |
 | `npm test -- fluxo` | as regras de negócio do reducer |
-| `npm run checar-tipos` | TypeScript estrito em `src/validacao`, `src/components`, `src/navegacao` e `src/vitrine` |
+| `npm run checar-tipos` | TypeScript estrito em `src/validacao`, `src/components`, `src/site`, `src/navegacao` e `src/vitrine` |
 | `npm run lint` | ESLint, com acessibilidade e Tailwind como erro no código novo |
 | `npm run build` | o build de produção |
 
@@ -176,8 +182,9 @@ Como avisar de uma falha de segurança: [SECURITY.md](../SECURITY.md).
 | # | Etapa | Estado |
 | --- | --- | --- |
 | 1 | Base do Tailwind, componentes compartilhados, vitrine, checagens de segurança | feita |
-| 2 | Endereços normais (sem `#`), redirecionamento dos links antigos e dos QR codes, `docs/ROTAS.md`; o mapa ganha endereço próprio | esta etapa |
-| 3 | Página inicial nova | a fazer |
+| 2 | Endereços normais (sem `#`), redirecionamento dos links antigos e dos QR codes, `docs/ROTAS.md`; o mapa ganha endereço próprio | feita |
+| 3a | Página inicial nova, parte 1: menu, capa em vídeo, rodapé (com o link do mapa) e troca de tema, em `/novo` | esta etapa |
+| 3b | Página inicial nova, parte 2: as seções do meio; a página vai para `/` e `/novo` sai | a fazer |
 | 4 | Marcos | a fazer |
 | 5 | Página do app | a fazer |
 | 6 | Contato | a fazer (formulário a decidir) |

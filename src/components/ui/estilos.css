@@ -14,6 +14,17 @@
 @tailwind utilities;
 
 @layer base {
+  /* Medidas com borda e espaço interno incluídos, como no protótipo. Sem o
+     reset do Tailwind, o navegador soma o padding à largura e à altura: um
+     botão de 46px virava 58px. Vale só dentro das páginas novas (a raiz delas
+     leva `data-identidade-nova`), para não mexer nas telas antigas. */
+  [data-identidade-nova],
+  [data-identidade-nova] *,
+  [data-identidade-nova] *::before,
+  [data-identidade-nova] *::after {
+    box-sizing: border-box;
+  }
+
   :root,
   [data-theme='light'] {
     --rf-bg: #ffffff;
