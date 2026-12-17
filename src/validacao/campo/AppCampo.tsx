@@ -20,8 +20,11 @@ import type { Classificacao } from '../ia/classificador.js';
 import { calcularPHash, reduzirParaCinza } from '../antifraude/phash.js';
 import { estimarOcupacaoDaImagem } from '../antifraude/ocupacao.js';
 import { Sincronizador } from '../sincronizacao/sincronizador.js';
-import { lerConfigNuvem, TransporteSupabase } from '../nuvem/supabase.js';
+import { baixarFamilias, lerConfigNuvem, TransporteSupabase } from '../nuvem/supabase.js';
 import type { ConfigNuvem } from '../nuvem/supabase.js';
+import {
+  esquecerFamilias, familiasGuardadas, guardarFamilias, lembrarFamilia, ultimaFamilia,
+} from '../nuvem/familias.js';
 import { enviarFotosPendentes } from '../sincronizacao/fotos.js';
 import * as auth from '../../lib/auth.js';
 import type { Sessao } from '../../lib/auth.js';
@@ -122,6 +125,8 @@ export default function AppCampo() {
   const [nuvem, setNuvem] = useState<ConfigNuvem | null>(null);
   const [fotosAEnviar, setFotosAEnviar] = useState(0);
   const [sessao, setSessao] = useState<Sessao | null>(() => auth.atual());
+  const [familias, setFamilias] = useState(familiasGuardadas);
+  const [familiaId, setFamiliaId] = useState<number | null | undefined>(undefined);
   const [entrando, setEntrando] = useState(false);
   const [erroEntrar, setErroEntrar] = useState<string | null>(null);
 
@@ -133,6 +138,14 @@ export default function AppCampo() {
   const podeEnviar = Boolean(nuvem && sessao?.refresh_token && sessao.papel);
 
   useEffect(() => auth.aoMudar(setSessao), []);
+
+  /* A lista de famílias atualiza com internet e vale sem ela. Falhou? Fica a que
+     já estava no aparelho. */
+  useEffect(() => {
+    if (!podeEnviar || !online || !nuvem) return;
+    baixarFamilias(nuvem).then(lista => { guardarFamilias(lista); setFamilias(lista); })
+      .catch(e => console.warn('[famílias]', e));
+  }, [podeEnviar, online, nuvem]);
 
   useEffect(() => { void carregarMunicipios().then(setMunicipios); }, [online]);
 
@@ -239,6 +252,9 @@ export default function AppCampo() {
 
   const sair = useCallback(async () => {
     if (nuvem) await auth.sair(nuvem);
+    esquecerFamilias();
+    setFamilias(null);
+    setFamiliaId(undefined);
   }, [nuvem]);
 
   useEffect(() => {
@@ -315,11 +331,13 @@ export default function AppCampo() {
         pontoColetaId: PONTO_PADRAO,
         coletorPseudonimo: pseudonimo,
         posicao: posicaoFinal,
+        familiaId: familiaId ?? null,
       }, banco, identidade, {
         // Um limiar só: o que deixa a tela em dúvida é o que manda para conferência.
         configDeteccao: { ...CONFIG_PADRAO, confiancaMinima: classificador.limiar },
       });
 
+      lembrarFamilia(familiaId ?? null);
       setSinalizacoes(resultado.sinalizacoes);
       setGeohashGuardado(resultado.registro.conteudo.geohash);
       setPasso('pronto');
@@ -328,7 +346,7 @@ export default function AppCampo() {
     } finally {
       setSalvando(false);
     }
-  }, [banco, identidade, foto, evidenciaFoto, material, sugestao, pesoTexto, pseudonimo,
+  }, [banco, identidade, foto, evidenciaFoto, material, sugestao, pesoTexto, pseudonimo, familiaId,
       classificador, atualizarResumo, sincronizar]);
 
   const limpar = useCallback(() => {
@@ -339,6 +357,7 @@ export default function AppCampo() {
     setMaterial(null);
     setPesoTexto('');
     setSinalizacoes([]);
+    setFamiliaId(undefined);
     buscaLocal.current = null;
     setPosicao('buscando');
     setGeohashGuardado(null);
@@ -441,6 +460,10 @@ export default function AppCampo() {
             pontoColetaId={PONTO_FIXO}
             local={estadoLocal()}
             aoBuscarLocal={buscarLocal}
+            familia={{
+              pergunta: podeEnviar, lista: familias, ultima: ultimaFamilia(),
+              valor: familiaId, aoEscolher: setFamiliaId,
+            }}
             salvando={salvando}
             aoSalvar={() => { void salvar(); }}
             aoVoltar={() => setPasso('peso')}
@@ -453,6 +476,7 @@ export default function AppCampo() {
             local={descreverLocal(geohashGuardado, municipios).texto}
             pesoTexto={pesoTexto}
             material={material ?? 'outros'}
+            familia={familias?.find(f => f.id === familiaId)?.codigo ?? null}
             sinalizacoes={sinalizacoes}
             aoNovaColeta={() => { limpar(); setPasso('foto'); }}
             aoVerFila={() => { limpar(); setPasso('fila'); }}

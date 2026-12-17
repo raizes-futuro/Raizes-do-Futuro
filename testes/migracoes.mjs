@@ -122,6 +122,13 @@ const MIGRACOES = [
     semEla: 'a base recusa toda coleta de plástico, que fica como recusada no celular',
     mente: false,
   },
+  {
+    n: '12', arquivo: 'migracoes/12-coleta-chega-na-familia.sql',
+    sonda: 'evidencias_coleta?select=familia_id&limit=1',
+    cria: 'a ligação: coleta do celular, aprovada, vira entrega da família',
+    semEla: 'coleta com família fica "a enviar" no celular (o app tolera e diz qual migração falta); sem família, nada muda',
+    mente: false,
+  },
 ];
 
 const existe = async sonda => {

@@ -297,3 +297,51 @@ describe('configuração e reenvio', () => {
     expect(await banco.contarFila()).toMatchObject({ enviado: 2 });
   });
 });
+
+/* ------------------------------------------------- família da coleta (12) --- */
+
+describe('família da coleta', () => {
+  const comFamilia = async () => ({ ...await coletar(), familiaId: 1001 });
+
+  it('vai na coluna, e não no registro assinado nem no hash', async () => {
+    const registro = await coletar();
+    const linha = linhaDoRegistro({ ...registro, familiaId: 1001 });
+    expect(linha.familia_id).toBe(1001);
+    expect(JSON.stringify(linha.registro)).not.toContain('1001');
+    expect(linha.hash_conteudo).toBe(registro.hashConteudo);
+  });
+
+  it('sem família no lote, a coluna não é citada; com uma, vai em todas as linhas', async () => {
+    const corpos: Array<Array<Record<string, unknown>>> = [];
+    const buscar = (async (_: unknown, init?: RequestInit) => {
+      corpos.push(JSON.parse(String(init?.body)));
+      return new Response(null, { status: 201 });
+    }) as typeof fetch;
+    const transporte = new TransporteSupabase(CFG, buscar);
+    await transporte.enviar([await coletar()]);
+    await transporte.enviar([await coletar(), await comFamilia()]);
+    expect(corpos[0]![0]).not.toHaveProperty('familia_id');
+    expect(corpos[1]!.map(l => l['familia_id'])).toEqual([null, 1001]);
+  });
+
+  it('base sem a migração 12: a coleta espera na fila, e a mensagem diz o que falta', async () => {
+    const buscar = (async () => new Response(JSON.stringify({
+      code: 'PGRST204', message: "Could not find the 'familia_id' column of 'evidencias_coleta' in the schema cache",
+    }), { status: 400 })) as typeof fetch;
+    const erro = await new TransporteSupabase(CFG, buscar).enviar([await comFamilia()]).catch(e => e);
+    expect(erro).toBeInstanceOf(ErroTransporte);
+    expect(erro.message).toContain('12-coleta-chega-na-familia');
+  });
+
+  it('a conferência lê a família, e continua abrindo numa base sem a migração 12', async () => {
+    const registro = await coletar();
+    const linha = { registro, revisao: null, recebido_em: 'x' };
+    const nova = (async () => new Response(JSON.stringify([{ ...linha, familia_id: 1001 }]), { status: 200 })) as typeof fetch;
+    expect((await baixarEvidencias(CFG, { buscar: nova }))[0]!.familiaId).toBe(1001);
+
+    const antiga = (async (u: unknown) => (String(u).includes('familia_id')
+      ? new Response(JSON.stringify({ code: '42703', message: 'column evidencias_coleta.familia_id does not exist' }), { status: 400 })
+      : new Response(JSON.stringify([linha]), { status: 200 }))) as typeof fetch;
+    expect((await baixarEvidencias(CFG, { buscar: antiga }))[0]!.familiaId).toBeNull();
+  });
+});

@@ -50,6 +50,8 @@ export interface RascunhoColeta {
   coletorPseudonimo: string;
   /** Coordenada do aparelho, quando houver permissão. */
   posicao: { lat: number; lng: number } | null;
+  /** De qual família é a coleta, ou null. Fica fora do conteúdo assinado. */
+  familiaId?: number | null;
 }
 
 export interface ResultadoRegistro {
@@ -118,14 +120,14 @@ export async function registrarColeta(
     id: assinado.conteudo.id,
     dataLote: dataLoteDe(timestamp),
     timestamp,
-    registro: assinado,
+    registro: rascunho.familiaId ? { ...assinado, familiaId: rascunho.familiaId } : assinado,
   };
   await banco.salvarRegistro(guardado, rascunho.foto);
 
   return {
-    registro: assinado,
+    registro: guardado.registro,
     sinalizacoes,
-    vaiParaRevisao: sinalizacoes.length > 0,
+    vaiParaRevisao: sinalizacoes.length > 0 || Boolean(rascunho.familiaId),
   };
 }
 

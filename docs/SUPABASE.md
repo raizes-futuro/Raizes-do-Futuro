@@ -115,6 +115,21 @@ O app de campo tem seis materiais: PET, plástico (o que não é PET), alumínio
 
 **Rode antes de publicar o app novo**, no SQL Editor, depois da 07. Sem ela, a base recusa toda coleta de plástico. Não depende da 08, 09 nem 10. A consulta no fim do arquivo deve voltar uma linha com `plastico` na lista.
 
+## A coleta do celular chega na família (migração 12)
+
+Migração: [`supabase/migracoes/12-coleta-chega-na-familia.sql`](../supabase/migracoes/12-coleta-chega-na-familia.sql).
+
+1. No app de campo, quem coleta escolhe de qual família é a coleta, pelo código. A lista desce com internet e vale sem ela.
+2. A coleta com família aparece na **Conferência** mesmo sem alerta.
+3. Ao aprovar, o banco cria a entrega em `coletas`, já validada, uma única vez. É dela que saem a lista de entregas no app da família e a divisão da renda.
+4. O valor continua vindo da **venda**: 60%, divididos pelos quilos validados. A aprovação não cria dinheiro, e não existe preço por quilo no sistema.
+
+Trocar a decisão para "rejeitado" retira a entrega, desde que ela ainda não tenha gerado renda. Família sem autorização ativa não pode ter coleta aprovada.
+
+**Cuidado com contagem dupla:** a mesma entrega não pode ser registrada pelo app de campo e também pela tela Coleta do painel ou pelo app da família. O sistema não tem como saber que são a mesma.
+
+**Rode antes de publicar o app novo**, depois da 06, 07 e 11. Sem ela, a coleta com família espera no celular; a coleta sem família sobe normalmente.
+
 ## O canal da família, sem conta
 
 Migração: [`supabase/migracoes/04-contestacoes.sql`](../supabase/migracoes/04-contestacoes.sql).

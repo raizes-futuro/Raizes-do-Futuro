@@ -27,6 +27,18 @@ import { hashConfere } from '../dominio/registro.js';
 
 export const TAMANHO_MINIMO_JUSTIFICATIVA = 12;
 
+/** O que fica escrito quando a pessoa aprova uma coleta sem alerta sem escrever nada. */
+export const APROVADA_SEM_RESSALVA = 'Sem alertas do sistema. Aprovada sem ressalvas por quem confere.';
+
+/**
+ * Esta coleta precisa de uma pessoa?
+ *
+ * Com alerta, sempre. Sem alerta, quando é de uma família: a aprovação é o que a
+ * faz virar entrega e contar para a renda, e isso não acontece sozinho.
+ */
+export const precisaDecisao = (r: RegistroEvidencia): boolean =>
+  r.sinalizacoes.length > 0 || Boolean(r.familiaId);
+
 export class ErroDecisao extends Error {}
 
 export interface PedidoDecisao {
@@ -34,6 +46,8 @@ export interface PedidoDecisao {
   /** Identificador de quem revisa na operação, não nome de pessoa. */
   autor: string;
   justificativa: string;
+  /** Nome aproximado do lugar, para a entrega da família. */
+  local?: string;
   /** Verdadeiro para trocar uma decisão já registrada. */
   substituindo?: boolean;
   agora?: () => Date;
@@ -77,6 +91,7 @@ export function decidir(registro: RegistroEvidencia, pedido: PedidoDecisao): Reg
         + `em ${anterior.timestamp}, com a justificativa "${anterior.justificativa}")`
       : justificativa,
     timestamp: agora().toISOString(),
+    ...(pedido.local ? { local: pedido.local } : {}),
   };
 
   return { ...registro, revisao };
@@ -110,13 +125,14 @@ export function montarFilaRevisao(
   const porId = new Map(registros.map(r => [r.conteudo.id, r]));
 
   const selecionados = registros.filter(r => {
-    if (r.sinalizacoes.length === 0) return false;
+    if (!precisaDecisao(r)) return false;
     if (filtro === 'pendentes') return r.revisao === null;
     if (filtro === 'decididos') return r.revisao !== null;
     return true;
   });
 
-  const peso = (r: RegistroEvidencia) => (r.sinalizacoes.some(s => s.gravidade === 'alta') ? 0 : 1);
+  const peso = (r: RegistroEvidencia) =>
+    r.sinalizacoes.some(s => s.gravidade === 'alta') ? 0 : r.sinalizacoes.length > 0 ? 1 : 2;
 
   return selecionados
     .sort((a, b) =>
@@ -135,12 +151,13 @@ export function montarFilaRevisao(
 /** Números do topo do painel. */
 export function resumoRevisao(registros: RegistroEvidencia[]) {
   const sinalizados = registros.filter(r => r.sinalizacoes.length > 0);
+  const aDecidir = registros.filter(precisaDecisao);
   return {
     total: registros.length,
     sinalizados: sinalizados.length,
-    pendentes: sinalizados.filter(r => r.revisao === null).length,
-    aprovados: sinalizados.filter(r => r.revisao?.decisao === 'aprovado').length,
-    rejeitados: sinalizados.filter(r => r.revisao?.decisao === 'rejeitado').length,
+    pendentes: aDecidir.filter(r => r.revisao === null).length,
+    aprovados: aDecidir.filter(r => r.revisao?.decisao === 'aprovado').length,
+    rejeitados: aDecidir.filter(r => r.revisao?.decisao === 'rejeitado').length,
     graves: sinalizados.filter(r =>
       r.revisao === null && r.sinalizacoes.some(s => s.gravidade === 'alta')).length,
   };
