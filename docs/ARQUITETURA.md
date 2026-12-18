@@ -36,7 +36,8 @@ src/
       index.ts         ponto único de importação
       *.test.tsx       testes, ao lado de cada componente
     brand/             símbolo 3D da logo (three.js)
-  site/                o site novo: PaginaInicial (em /), Menu, Capa, Rodape
+  site/                o site novo: PaginaDoSite (menu + rodapé de toda página), PaginaInicial (em /),
+                       PaginaMarcos (em /marcos), Menu, Capa, Rodape
     secoes/            as seções do meio da página inicial, uma por arquivo
   vitrine/             página de conferência dos componentes (só em desenvolvimento)
   marca/               tokens e fontes da geração antiga (ver DESIGN-SYSTEM.md)
@@ -116,8 +117,8 @@ import '../components/ui/estilos.css';
 | `Perguntas` | perguntas frequentes com `<details>` nativo. |
 | `Interruptor` | liga/desliga acessível (é um checkbox de verdade). |
 | `Celular` | moldura de celular para mostrar telas do app, com o aviso "valores de exemplo". |
-| `Carrossel` + `CartaoCarrossel` | carrossel coverflow com setas e contador. |
-| `CartoesEmpilhados` + `CartaoEmpilhado` | cartões que grudam e se empilham ao rolar (equipe, marcos). |
+| `Carrossel` + `CartaoCarrossel` | carrossel coverflow com setas e contador. Com `href`, o cartão vira matéria (link externo em nova aba). |
+| `CartoesEmpilhados` + `CartaoEmpilhado` | cartões que grudam e se empilham ao rolar. Variante `equipe` (metades iguais) e `marco` (mais alto, foto maior). |
 | `RaizesLogo3D` (em `brand/`) | o símbolo da logo em 3D. Fica parado com `prefers-reduced-motion`. |
 
 Todos respeitam `prefers-reduced-motion`: as transições somem, o carrossel fica reto e a pilha vira lista.
@@ -186,8 +187,8 @@ Como avisar de uma falha de segurança: [SECURITY.md](../SECURITY.md).
 | 1 | Base do Tailwind, componentes compartilhados, vitrine, checagens de segurança | feita |
 | 2 | Endereços normais (sem `#`), redirecionamento dos links antigos e dos QR codes, `docs/ROTAS.md`; o mapa ganha endereço próprio | feita |
 | 3a | Página inicial nova, parte 1: menu, capa em vídeo, rodapé (com o link do mapa) e troca de tema, em `/novo` | feita |
-| 3b | Página inicial nova, parte 2: as seções do meio (problema, compromissos, ciclo, simulador do cofre, app, metas, próximo passo com o link do mapa, equipe e perguntas); a página vai para `/`, e `/novo` passa a levar para `/` | esta etapa |
-| 4 | Marcos | a fazer |
+| 3b | Página inicial nova, parte 2: as seções do meio (problema, compromissos, ciclo, simulador do cofre, app, metas, próximo passo com o link do mapa, equipe e perguntas); a página vai para `/`, e `/novo` passa a levar para `/` | feita |
+| 4 | Marcos em `/marcos` (conquistas, matérias na mídia e convite para o contato), com o link no menu e no rodapé; menu e rodapé passam a vir de `PaginaDoSite`, que as próximas páginas também usam | esta etapa |
 | 5 | Página do app | a fazer |
 | 6 | Contato | a fazer (formulário a decidir) |
 | 7 | Limpeza do código antigo do site | a fazer |

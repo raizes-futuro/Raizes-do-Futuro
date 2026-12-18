@@ -4,6 +4,7 @@
     { "source": "/novo", "destination": "/", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/marcos", "destination": "/index.html" },
     { "source": "/mapa", "destination": "/index.html" },
     { "source": "/contato", "destination": "/index.html" },
     { "source": "/app", "destination": "/index.html" },

@@ -13,6 +13,7 @@ import { useSyncExternalStore } from 'react';
 
 export type Pagina =
   | 'site'
+  | 'marcos'
   | 'mapa'
   | 'contato'
   | 'app'
@@ -28,6 +29,7 @@ export type Pagina =
  */
 export const PAGINAS: Readonly<Record<string, Pagina>> = {
   '': 'site',
+  marcos: 'marcos',
   mapa: 'mapa',
   contato: 'contato',
   app: 'app',
@@ -42,6 +44,7 @@ export const PAGINAS: Readonly<Record<string, Pagina>> = {
 /** Os endereços prontos, para link e botão. Nunca escreva o caminho à mão no JSX. */
 export const ENDERECOS = {
   site: '/',
+  marcos: '/marcos',
   mapa: '/mapa',
   contato: '/contato',
   app: '/app',

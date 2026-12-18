@@ -331,7 +331,7 @@ src/
   components/          identidade nova: Tailwind + TypeScript (ver docs/ARQUITETURA.md)
     ui/                  Botao, Logo, Perguntas, Carrossel… + estilos.css + testes
     brand/               símbolo 3D da logo (three.js)
-  site/                a página inicial (em /): menu, capa em vídeo, seções e rodapé
+  site/                o site novo: página inicial (em /) e marcos (em /marcos), menu, capa em vídeo e rodapé
     secoes/            problema, compromissos, ciclo, cofre, app, metas, próximo passo, equipe, perguntas
   vitrine/             página de conferência dos componentes (só no npm run dev)
   marca/

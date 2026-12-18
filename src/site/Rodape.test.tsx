@@ -10,6 +10,7 @@ describe('Rodape', () => {
     render(<Rodape />);
     const nav = within(screen.getByRole('navigation', { name: 'Rodapé' }));
     expect(nav.getByRole('link', { name: 'Mapa' }).getAttribute('href')).toBe('/mapa');
+    expect(nav.getByRole('link', { name: 'Marcos' }).getAttribute('href')).toBe('/marcos');
     expect(nav.getByRole('link', { name: 'Investir' }).getAttribute('href')).toBe('/contato?tipo=investimento');
     expect(nav.getByRole('link', { name: 'Perguntas frequentes' }).getAttribute('href')).toBe('/#faq');
     // Pilares e Fundo Infância levam à seção dos compromissos (id do protótipo).
