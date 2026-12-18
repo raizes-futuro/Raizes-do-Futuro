@@ -2652,5 +2652,21 @@
  "Acompanha o saque": "Helps with withdrawals",
  "Confirma o saque feito com a ajuda dela, com comprovante.": "Confirms withdrawals made with her help, with a receipt.",
  "Libera o acesso": "Unlocks access",
- "Gera o código para a família entrar no app ou trocar o PIN.": "Generates the code for the family to sign in or change the PIN."
+ "Gera o código para a família entrar no app ou trocar o PIN.": "Generates the code for the family to sign in or change the PIN.",
+ "Pedido copiado": "Request copied",
+ "Cadastrar": "Sign up",
+ "Preencha o e-mail e a senha.": "Fill in your e-mail and password.",
+ "O login ainda não está disponível neste endereço. Use a demonstração.": "Sign-in is not available at this address yet. Use the demo.",
+ "Sua conta ainda não foi liberada. Fale com a equipe.": "Your account has not been enabled yet. Talk to the team.",
+ "Não deu para entrar agora. Tente de novo em instantes.": "Couldn't sign in right now. Try again in a moment.",
+ "Cadastro no painel": "Dashboard sign-up",
+ "Pedido de cadastro no painel do Raízes do Futuro": "Sign-up request for the Raízes do Futuro dashboard",
+ "Pedir cadastro": "Request sign-up",
+ "Veja como a equipe acompanha e coordena a operação, do resíduo até a família.": "See how the team follows and coordinates the operation, from waste to the family.",
+ "Cada entrega é conferida pela IA e decidida por uma pessoa.": "Each drop-off is checked by AI and decided by a person.",
+ "60% vira renda das famílias, 25% vai para o Fundo Infância e 15% para a operação.": "60% becomes the families' income, 25% goes to the Childhood Fund and 15% to operations.",
+ "O bônus de cada criança só sai com duas das três assinaturas.": "Each child's bonus is only released with two of the three signatures.",
+ "Esqueceu a senha? Fale com a equipe": "Forgot your password? Talk to the team",
+ "Falta só enviar o e-mail": "Just send the e-mail",
+ "Seu e-mail abriu com o pedido preenchido. Quando ele chegar, a equipe libera o seu acesso e avisa você por e-mail.": "Your e-mail opened with the request filled in. Once it arrives, the team will enable your access and let you know by e-mail."
 }

@@ -335,6 +335,7 @@ src/
     secoes/            problema, compromissos, ciclo, cofre, app, metas, próximo passo, equipe, perguntas
     contato/           a página de contato (em /contato), com o formulário simples
     app/               a página do app (em /app), com a demonstração em seis passos
+    login/             a porta do painel (em /login): entrar na demonstração ou pedir acesso
   vitrine/             página de conferência dos componentes (só no npm run dev)
   marca/
     variaveis.css        cores, letra, espaço, raio e sombra das telas antigas (ver docs/DESIGN-SYSTEM.md)
@@ -350,7 +351,7 @@ src/
 public/
   manifest.json      fica na raiz por convenção de PWA
   sw.js              fica na raiz — scope do service worker cobre o app inteiro
-  imagens/           logo.png, emblema.png
+  brand/             a marca nova: logos/ (SVG e PNG), icones/ (aba e instalação), fotos e ilustrações
   dados/             onchain.json (cópia gerada por onchain/implantar-devnet.mjs)
   produtos/          fotos dos produtos reciclados (ver LEIA-ME.txt)
 contracts/

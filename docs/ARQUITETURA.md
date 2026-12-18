@@ -41,6 +41,8 @@ src/
     secoes/            as seções do meio da página inicial, uma por arquivo
     contato/           a página de contato (em /contato), com o formulário simples
     app/               a página do app (em /app): capa com o celular da IA, demonstração em seis passos
+    login/             a porta do painel (em /login): entrar na demonstração ou pedir acesso
+    formulario.tsx     peças dos formulários do site (cartão, campo, botão), usadas no contato e no login
   vitrine/             página de conferência dos componentes (só em desenvolvimento)
   marca/               tokens e fontes da geração antiga (ver DESIGN-SYSTEM.md)
   landing/ painel/ views/ validacao/ …   telas atuais, migram por etapa
@@ -191,9 +193,10 @@ Como avisar de uma falha de segurança: [SECURITY.md](../SECURITY.md).
 | 3a | Página inicial nova, parte 1: menu, capa em vídeo, rodapé (com o link do mapa) e troca de tema, em `/novo` | feita |
 | 3b | Página inicial nova, parte 2: as seções do meio (problema, compromissos, ciclo, simulador do cofre, app, metas, próximo passo com o link do mapa, equipe e perguntas); a página vai para `/`, e `/novo` passa a levar para `/` | feita |
 | 4 | Marcos em `/marcos` (conquistas, matérias na mídia e convite para o contato), com o link no menu e no rodapé; menu e rodapé passam a vir de `PaginaDoSite`, que as próximas páginas também usam | feita |
-| 5 | Página do app em `/app`, no layout do protótipo: capa com o celular em que a IA confere uma entrega (segure o botão), recursos, demonstração do ciclo em seis passos (no computador, ela fica parada na tela e a rolagem da página anda os passos), privacidade, modo agente, dúvidas e convite. A página antiga (`src/app-familia`) sai. O celular do saldo da família virou `CelularDaFamilia`, usado na página inicial e no último passo da demonstração | esta etapa |
+| 5 | Página do app em `/app`, no layout do protótipo: capa com o celular em que a IA confere uma entrega (segure o botão), recursos, demonstração do ciclo em seis passos (no computador, ela fica parada na tela e a rolagem da página anda os passos), privacidade, modo agente, dúvidas e convite. A página antiga (`src/app-familia`) sai. O celular do saldo da família virou `CelularDaFamilia`, usado na página inicial e no último passo da demonstração | feita |
 | 6 | Contato em `/contato`, no layout do protótipo, com o formulário simples do protótipo: nome, e-mail e mensagem, que abre o programa de e-mail da pessoa com a mensagem pronta (decisão da equipe; o formulário de três passos saiu da página, e o `?tipo=` dos links deixou de ser usado). Diferenças pedidas pela equipe: em tela grande, o texto da esquerda fica parado enquanto o formulário rola; o WhatsApp (`WHATSAPP_CONTATO`, em `src/config.js`) aparece ao lado do e-mail; com mouse, os dois ficam só com o ícone, lado a lado, e o texto abre para o lado ao passar o mouse (no celular, aparece sempre); e o texto de abertura foi reescrito. Feita antes da 5: os botões das páginas novas já levavam para lá. O e-mail da equipe passa a ser um só (`EMAIL_CONTATO`, em `src/config.js`): faleconosco.raizesdofuturo@gmail.com | feita |
-| 7 | Limpeza do código antigo do site | a fazer |
+| 6b | Porta do painel (`/login`) no visual novo, com o menu e o rodapé do site: o que o painel mostra e duas abas. Entrar usa o login de verdade (`lib/auth.js`, o mesmo do painel); Cadastrar é um pedido à equipe, que abre o e-mail da pessoa com o pedido pronto. Troca das logos antigas pela marca nova: ícone da aba, ícones de instalação (`public/brand/icones`), painel, mapa e app da família. Saem `src/login` e `public/imagens` | esta etapa |
+| 7 | Limpeza do código antigo do site (o mapa, o Trend Detective e o painel ficam) | a fazer |
 | 8 | Painel, tela a tela | a fazer |
 | 9 | Revisão | a fazer |
 | 10 | App de campo, testado em celular antigo | a fazer |

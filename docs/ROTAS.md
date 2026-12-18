@@ -63,7 +63,7 @@ As páginas estáticas guardadas em `public/` com o próprio `index.html` (hoje,
 
 ### Caminhos de arquivo
 
-Com endereços como `/rastreio/RF-7K2M`, um caminho relativo (`./supabase.json`) seria procurado em `/rastreio/supabase.json`, que não existe. Por isso todo arquivo de `public/` é pedido com caminho absoluto: `/supabase.json`, `/imagens/emblema.png`, `/sw.js`.
+Com endereços como `/rastreio/RF-7K2M`, um caminho relativo (`./supabase.json`) seria procurado em `/rastreio/supabase.json`, que não existe. Por isso todo arquivo de `public/` é pedido com caminho absoluto: `/supabase.json`, `/brand/icones/favicon-32.png`, `/sw.js`.
 
 ## Criar uma página nova
 
