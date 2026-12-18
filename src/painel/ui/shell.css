@@ -34,18 +34,27 @@
   display: flex;
   gap: var(--rf-espaco-3);
   align-items: center;
-  height: 64px;
-  padding: 0 var(--rf-espaco-3) 0 var(--rf-espaco-4);
+  height: 72px;
+  padding: 0 var(--rf-espaco-3) 0 var(--rf-espaco-5, 20px);
   border-bottom: 1px solid var(--line);
 }
 /* O símbolo da logo sozinho, sem círculo nem placa em volta (regra da marca). */
 .pn-seal { flex: none; display: grid; place-items: center; }
-.pn-seal img { width: 28px; height: 28px; object-fit: contain; display: block; }
+.pn-seal img { width: 30px; height: 30px; object-fit: contain; display: block; }
+/* Positivo no claro, negativo no escuro (o mesmo do sistema, enquanto não há escolha). */
+.pn-seal .pn-logo-escuro { display: none; }
+:root[data-theme="dark"] .pn-seal .pn-logo-claro { display: none; }
+:root[data-theme="dark"] .pn-seal .pn-logo-escuro { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pn-seal .pn-logo-claro { display: none; }
+  :root:not([data-theme="light"]) .pn-seal .pn-logo-escuro { display: block; }
+}
 .pn-brand-name {
   flex: 1;
   min-width: 0;
   font-weight: var(--rf-peso-forte);
-  font-size: var(--rf-tamanho-corpo-pequeno);
+  font-size: 16px;
+  letter-spacing: -0.02em;
   line-height: 1.2;
   margin: 0;
   color: var(--t1);
@@ -60,7 +69,7 @@
   height: 32px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--rm);
+  border-radius: 999px;
   background: none;
   color: var(--t3);
   cursor: pointer;
@@ -75,10 +84,14 @@
   padding: var(--rf-espaco-2) var(--rf-espaco-3) var(--rf-espaco-3);
 }
 .pn-jgrupo { margin-top: var(--rf-espaco-4); }
+/* Rótulo do grupo: Geist Mono 11px em caixa alta, como os rótulos do site. */
 .pn-jgroup {
-  padding: 0 var(--rf-espaco-2) var(--rf-espaco-1);
-  font-size: var(--rf-tamanho-legenda);
+  padding: 0 var(--rf-espaco-3) var(--rf-espaco-2);
+  font-family: var(--fm);
+  font-size: 11px;
   font-weight: var(--rf-peso-medio);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--t3);
   white-space: nowrap;
 }
@@ -93,8 +106,8 @@
   border: 0;
   text-align: left;
   cursor: pointer;
-  padding: var(--rf-espaco-2);
-  border-radius: var(--rm);
+  padding: 9px var(--rf-espaco-3);
+  border-radius: 999px;
   color: var(--t2);
   font: inherit;
   font-size: var(--rf-tamanho-corpo-pequeno);
@@ -107,18 +120,26 @@
 .pn-jbtn:hover { background: var(--tide); color: var(--t1); }
 .pn-jlabel { flex: 1; min-width: 0; }
 /* Item ativo: um dos lugares do verde da marca. */
-.pn-jbtn[aria-current="page"] { background: var(--accent-soft); color: var(--t1); }
+/* Item ativo: pílula névoa, texto forte e o ícone no verde da marca. */
+.pn-jbtn[aria-current="page"] { background: var(--tide); color: var(--t1); font-weight: var(--rf-peso-forte); }
 .pn-jbtn[aria-current="page"] .ic { color: var(--accent-ink); }
-.pn-jbtn[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: calc(-1 * var(--rf-espaco-3));
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent-ink);
+
+/* "Voltar ao site", no pé da lateral, com o mesmo desenho dos itens. */
+.pn-voltar {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 var(--rf-espaco-3) var(--rf-espaco-2);
+  padding: 9px var(--rf-espaco-3);
+  border-radius: 999px;
+  color: var(--t2);
+  font-size: var(--rf-tamanho-corpo-pequeno);
+  font-weight: var(--rf-peso-medio);
+  text-decoration: none;
+  white-space: nowrap;
 }
+.pn-voltar:hover { background: var(--tide); color: var(--t1); }
+.pn-voltar .ic { width: 16px; height: 16px; flex: 0 0 16px; }
 .pn-jbadge {
   margin-left: auto;
   font-size: var(--rf-tamanho-legenda);
@@ -138,17 +159,18 @@
 .painel-raizes.modo-pr .mode-op,
 .painel-raizes.modo-op .mode-pr { display: none !important; }
 
+/* Apresentação / Operação: a pílula das abas do site (fundo tinta na escolhida). */
 .pn-seg {
   display: flex;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--tide);
-  border: 1px solid var(--line);
+  border: 0;
   flex: none;
 }
 .pn-seg button {
-  padding: 7px 12px;
-  border-radius: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
   border: 0;
   background: none;
   font: inherit;
@@ -157,7 +179,7 @@
   color: var(--t3);
   cursor: pointer;
 }
-.pn-seg button[aria-pressed="true"] { background: var(--deep); color: var(--t1); box-shadow: var(--sh); }
+.pn-seg button[aria-pressed="true"] { background: var(--t1); color: var(--ink); }
 
 .pn-crumb { margin: 0; font-size: 13px; color: var(--t3); white-space: nowrap; }
 .pn-crumb b { color: var(--t1); font-weight: 600; }
@@ -166,10 +188,10 @@
 .pn-subabas {
   display: flex;
   gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
+  padding: 3px;
+  border-radius: 999px;
   background: var(--tide);
-  border: 1px solid var(--line);
+  border: 0;
   align-self: flex-start;
   flex-wrap: wrap;
   margin-bottom: 22px;
@@ -181,11 +203,11 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--t3);
-  padding: 8px 14px;
-  border-radius: 9px;
+  padding: 8px 15px;
+  border-radius: 999px;
   cursor: pointer;
 }
-.pn-subabas button[aria-selected="true"] { background: var(--deep); color: var(--t1); box-shadow: var(--sh); }
+.pn-subabas button[aria-selected="true"] { background: var(--t1); color: var(--ink); }
 
 /* a dica flutuante (Dica.jsx) */
 .pn-tip {
@@ -280,14 +302,16 @@
   pointer-events: none;
 }
 
+/* Botões do topo e do rodapé: pílula com contorno fino, como o "contorno" do site. */
 .pn-tbtn {
-  background: var(--deep);
+  background: none;
   border: 1px solid var(--line);
-  color: var(--t2);
-  border-radius: var(--rm);
-  padding: 7px 13px;
+  color: var(--t1);
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 0 16px;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -296,7 +320,7 @@
   white-space: nowrap;
   flex: none;
 }
-.pn-tbtn:hover { border-color: var(--line-3); color: var(--t1); }
+.pn-tbtn:hover { background: var(--tide); }
 
 .pn-bell { position: relative; }
 .pn-bell .dot {
@@ -353,12 +377,13 @@
   .menu-recolhido .pn-brand-name,
   .menu-recolhido .pn-jgroup,
   .menu-recolhido .pn-jlabel,
-  .menu-recolhido .pn-net-txt { display: none; }
+  .menu-recolhido .pn-net-txt,
+  .menu-recolhido .pn-voltar .pn-jlabel { display: none; }
+  .menu-recolhido .pn-voltar { justify-content: center; margin: 0 var(--rf-espaco-2) var(--rf-espaco-2); padding: var(--rf-espaco-3) 0; }
   .menu-recolhido .pn-journey { padding: var(--rf-espaco-2); }
   .menu-recolhido .pn-jgrupo + .pn-jgrupo { border-top: 1px solid var(--line); padding-top: var(--rf-espaco-2); margin-top: var(--rf-espaco-2); }
   .menu-recolhido .pn-jgrupo:first-child { margin-top: 0; }
   .menu-recolhido .pn-jbtn { justify-content: center; padding: var(--rf-espaco-3) 0; }
-  .menu-recolhido .pn-jbtn[aria-current="page"]::before { left: calc(-1 * var(--rf-espaco-2)); }
   .menu-recolhido .pn-jbadge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; }
   .menu-recolhido .pn-netfoot { justify-content: center; padding: var(--rf-espaco-4) 0; }
 }
@@ -437,9 +462,9 @@
 .painel-raizes .sino,
 .painel-raizes .perfil,
 .painel-raizes .painel-config > summary {
-  background: var(--deep);
+  background: none;
   border-color: var(--line);
-  border-radius: var(--rm);
+  border-radius: 999px;
   box-shadow: none;
   color: var(--t1);
 }
@@ -447,16 +472,29 @@
 .painel-raizes .sino-conta { background: var(--warn); color: var(--abyss); border-radius: var(--rs); }
 /* O seletor PT/EN/ES do site é verde-escuro, feito para a capa. No painel ele
    segue o tema, como os outros controles do topo. */
+/* PT / EN / ES em texto, como no menu do site: o ativo aceso, os outros apagados. */
 .painel-raizes .sel-idioma {
-  background: var(--deep);
-  border-color: var(--line);
-  border-radius: var(--rm);
+  background: none;
+  border: 0;
+  padding: 0;
+  gap: 0;
   backdrop-filter: none;
-  font-size: var(--rf-tamanho-legenda);
+  font-size: 13px;
 }
-.painel-raizes .sel-idioma button { min-height: 30px; min-width: 34px; border-radius: var(--rs); color: var(--t3); letter-spacing: 0; }
-.painel-raizes .sel-idioma button:hover { background: var(--tide); color: var(--t1); }
-.painel-raizes .sel-idioma button[aria-pressed="true"] { background: var(--tide); color: var(--t1); }
+.painel-raizes .sel-idioma button {
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 5px;
+  border-radius: var(--rs);
+  background: none;
+  color: var(--t1);
+  font-weight: var(--rf-peso-forte);
+  letter-spacing: 0;
+  opacity: 0.45;
+}
+.painel-raizes .sel-idioma button + button::before { content: "/"; margin-right: 10px; font-weight: 400; opacity: 0.6; }
+.painel-raizes .sel-idioma button:hover { background: none; color: var(--t1); opacity: 0.8; }
+.painel-raizes .sel-idioma button[aria-pressed="true"] { background: none; color: var(--t1); opacity: 1; }
 .painel-raizes .perfil b { color: var(--t1); }
 .painel-raizes .perfil small { color: var(--t3); }
 .painel-raizes .painel-config > summary:hover,
@@ -497,3 +535,6 @@
 .painel-raizes .tour-pontos i.feito { background: var(--line-3); }
 .painel-raizes .tour-pontos i.on { background: var(--accent-ink); }
 .painel-raizes .perfil-av.anon { background: var(--tide); border-color: var(--line-2); color: var(--t3); }
+/* Identidade nova: o botão de menu (celular) e o avatar do perfil também são redondos. */
+.painel-raizes .pn-menu-btn,
+.painel-raizes .perfil-av { border-radius: 999px; }
