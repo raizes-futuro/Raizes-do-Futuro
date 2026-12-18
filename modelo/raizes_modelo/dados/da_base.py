@@ -83,7 +83,7 @@ def _listar(url: str, chave: str, sessao) -> Iterable[dict[str, Any]]:
         r = sessao.get(
             f"{url}/rest/v1/evidencias_coleta",
             params={
-                "select": "id,material,revisao,sinalizacoes:registro->sinalizacoes",
+                "select": "id,material,revisao,enviado_por,sinalizacoes:registro->sinalizacoes",
                 "order": "id", "offset": inicio, "limit": POR_PAGINA,
             },
             headers=cabecalhos, timeout=60,
@@ -97,6 +97,22 @@ def _listar(url: str, chave: str, sessao) -> Iterable[dict[str, Any]]:
         if len(pagina) < POR_PAGINA:
             return
         inicio += POR_PAGINA
+
+
+def _quem_retirou(url: str, chave: str, sessao) -> set[str]:
+    """Pessoas que retiraram a autorização e não aceitaram de novo (migração 10)."""
+    r = sessao.get(
+        f"{url}/rest/v1/aceites_coletor",
+        params={"select": "user_id,retirado_em", "limit": 10000},
+        headers={"apikey": chave, "Authorization": f"Bearer {chave}"}, timeout=60,
+    )
+    if r.status_code != 200:
+        raise SystemExit(
+            f"Não deu para consultar quem retirou a autorização ({r.status_code}): {r.text[:200]}\n"
+            "Sem isso o retreino não roda. Confira se a migração 10 foi aplicada.")
+    linhas = r.json()
+    valendo = {a["user_id"] for a in linhas if not a["retirado_em"]}
+    return {a["user_id"] for a in linhas} - valendo
 
 
 def baixar(
@@ -116,13 +132,15 @@ def baixar(
     chave = conferir_chave(chave)
     cabecalhos = {"apikey": chave, "Authorization": f"Bearer {chave}"}
 
+    retirou = _quem_retirou(url, chave, sessao)
     baixadas, por_classe, fora = [], Counter(), Counter()
     for linha in _listar(url, chave, sessao):
         material = linha["material"]
         if material not in classes:
             fora[f"material desconhecido ({material})"] += 1
             continue
-        motivo = motivo_de_fora(linha)
+        motivo = ("a pessoa retirou a autorização" if linha.get("enviado_por") in retirou
+                  else motivo_de_fora(linha))
         if motivo:
             fora[motivo] += 1
             continue

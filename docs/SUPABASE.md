@@ -228,8 +228,16 @@ As 17 regras foram conferidas num Postgres com o esquema `storage` simulado: col
 
 ### Como ligar
 
-1. **Termo de consentimento** cobrindo a foto (acima). Sem isso, pare aqui.
-2. **Aplique a `08`** no SQL Editor, depois da `07`.
+1. **Termo de quem coleta** aprovado e liberado. Sem isso, pare aqui: o app não
+   sobe foto nenhuma. O texto está em
+   [`termo-coletor.ts`](../src/validacao/termo/termo-coletor.ts). Troque a
+   organização de teste pela real (nome e CNPJ), crie na Vercel a variável
+   `VITE_TERMO_CONTATO` com nome e telefone de quem recebe os pedidos e troque
+   `TERMO_APROVADO` para `true`. Com campo vazio ou organização de teste, o app
+   não libera o termo, mesmo aprovado. Para ler a tela antes,
+   abra `campo.html?ver-termo` (não grava nada).
+2. **Aplique a `08` e a `10`** no SQL Editor, nessa ordem, depois da `07`. A `10`
+   guarda o aceite de cada pessoa e faz o banco recusar foto de quem não aceitou.
 3. **Na Vercel**, crie `VITE_ENVIAR_FOTOS` com o valor `sim` e publique de novo. O build escreve `"enviarFotos": true` no `supabase.json`. Qualquer outro valor, ou a variável ausente, deixa desligado.
 4. No celular, nada muda para o catador: depois de subir os registros, o app sobe as fotos deles, 20 por vez. A tela inicial mostra quantas faltam.
 
@@ -245,5 +253,9 @@ Quem apaga é [`scripts/expurgar-fotos.mjs`](../scripts/expurgar-fotos.mjs), na 
 SUPABASE_URL=https://xxxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node scripts/expurgar-fotos.mjs           # só lista
 SUPABASE_URL=https://xxxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node scripts/expurgar-fotos.mjs --apagar  # apaga
 ```
+
+Quem **retira a autorização** (tela inicial → *Ver o termo que aceitei*) para de
+registrar e de enviar, e as fotos dessa pessoa deixam de entrar no retreino. As que
+já subiram seguem o prazo, a menos que ela peça para apagar.
 
 Pedido de exclusão de uma família antes do prazo: apague as fotos dela em *Storage → fotos-coleta* pelo painel do Supabase (o nome do arquivo é o id da coleta, que a Conferência mostra).

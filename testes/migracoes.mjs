@@ -116,6 +116,13 @@ const MIGRACOES = [
     mente: false,
   },
   {
+    n: '10', arquivo: 'migracoes/10-aceite-de-quem-coleta.sql',
+    sonda: 'aceites_coletor?select=id&limit=1',
+    cria: 'aceite do termo por quem coleta, exigido para a foto subir',
+    semEla: 'com o termo liberado, o aceite fica só no celular e nenhuma foto sobe; o retreino se recusa a rodar',
+    mente: false,
+  },
+  {
     n: '11', arquivo: 'migracoes/11-material-plastico.sql',
     sonda: null, // é troca de CHECK: a consulta no fim do próprio arquivo confere
     cria: 'o material "plastico" (plástico que não é PET) nas coletas do celular',

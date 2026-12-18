@@ -34,6 +34,8 @@ interface PropsInicio {
   conta: { nuvemConfigurada: boolean; nome: string | null; fotosAEnviar: number | null };
   aoEntrar: () => void;
   aoSair: () => void;
+  /** Presente quando há um termo aceito para reler. */
+  aoVerTermo?: () => void;
 }
 
 /** A partir de quantos dias antes do prazo a tela inicial avisa. */
@@ -41,7 +43,7 @@ export const DIAS_DE_AVISO = 7;
 
 export function TelaInicio({
   contagem, online, sincronizando, aoRegistrar, aoSincronizar, aoVerFila, diasAteApagar, aoExportar,
-  conta, aoEntrar, aoSair,
+  conta, aoEntrar, aoSair, aoVerTermo,
 }: PropsInicio) {
   const pendentes = contagem.pendente + contagem.enviando;
   const podeEnviar = conta.nuvemConfigurada && conta.nome !== null;
@@ -92,6 +94,9 @@ export function TelaInicio({
         )}
 
         <button className="botao-voltar" onClick={aoVerFila}>Ver minhas coletas →</button>
+        {aoVerTermo && (
+          <button className="botao-voltar" onClick={aoVerTermo}>Ver o termo que aceitei →</button>
+        )}
 
         {podeEnviar && (
           <p className="campo-conta">

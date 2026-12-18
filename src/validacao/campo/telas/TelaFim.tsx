@@ -44,13 +44,15 @@ interface PropsConfirmacao {
   pontoColetaId: string | null;
   local: EstadoLocal;
   aoBuscarLocal: () => void;
+  /** A foto vai para a coordenação (envio ligado e termo aceito)? */
+  fotoVaiParaBase: boolean;
   salvando: boolean;
   aoSalvar: () => void;
   aoVoltar: () => void;
 }
 
 export function TelaConfirmacao({
-  material, pesoTexto, pontoColetaId, local, aoBuscarLocal, familia, salvando, aoSalvar, aoVoltar,
+  material, pesoTexto, pontoColetaId, local, aoBuscarLocal, familia, fotoVaiParaBase, salvando, aoSalvar, aoVoltar,
 }: PropsConfirmacao) {
   const falta = familia.pergunta && Boolean(familia.lista?.length) && familia.valor === undefined;
   const ultima = familia.lista?.find(f => f.id === familia.ultima);
@@ -103,7 +105,9 @@ export function TelaConfirmacao({
         )}
 
         <p className="campo-dica">
-          A foto fica guardada só neste celular.
+          {fotoVaiParaBase
+            ? 'Uma cópia da foto vai para a coordenação quando houver internet.'
+            : 'A foto fica guardada só neste celular.'}
         </p>
       </div>
 

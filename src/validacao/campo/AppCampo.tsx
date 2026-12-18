@@ -43,6 +43,11 @@ import { geohashCodificar } from '../antifraude/geohash.js';
 import { TelaFila, TelaInicio } from './telas/TelaInicio.js';
 import TelaExportar from './telas/TelaExportar.js';
 import TelaEntrar from './telas/TelaEntrar.js';
+import TelaTermo from './telas/TelaTermo.js';
+import {
+  aceitar, aceiteVale, lerAceite, retirar, sincronizarAceite, TERMO_LIBERADO,
+} from '../termo/termo-coletor.js';
+import type { AceiteTermo } from '../termo/termo-coletor.js';
 import type { EstadoExportacao } from './telas/TelaExportar.js';
 import { exportarColetas } from '../exportacao/exportar-coletas.js';
 import type { Exportacao } from '../exportacao/exportar-coletas.js';
@@ -50,7 +55,10 @@ import {
   compartilharArquivo, podeCompartilharArquivo, prepararFotoParaTreino, salvarArquivo,
 } from '../exportacao/foto-para-treino.js';
 
-type Passo = 'inicio' | 'foto' | 'material' | 'peso' | 'confere' | 'pronto' | 'fila' | 'exportar' | 'entrar';
+type Passo = 'inicio' | 'foto' | 'material' | 'peso' | 'confere' | 'pronto' | 'fila' | 'exportar' | 'entrar' | 'termo';
+
+/** campo.html?ver-termo abre a tela do termo, para quem está revisando o texto. */
+const VER_TERMO = new URLSearchParams(location.search).has('ver-termo');
 
 /** Onde o aparelho lembra quando exportou pela última vez. Não é dado de coleta. */
 const CHAVE_ULTIMA_EXPORTACAO = 'raizes-validacao:ultima-exportacao';
@@ -87,7 +95,7 @@ const ESPERA_AO_GUARDAR_MS = 5000;
 type Posicao = { lat: number; lng: number };
 
 export default function AppCampo() {
-  const [passo, setPasso] = useState<Passo>('inicio');
+  const [passo, setPasso] = useState<Passo>(VER_TERMO ? 'termo' : 'inicio');
   const [banco, setBanco] = useState<BancoLocal | null>(null);
   const [identidade, setIdentidade] = useState<IdentidadeDispositivo | null>(null);
   const [pseudonimo, setPseudonimo] = useState<string>('');
@@ -129,6 +137,11 @@ export default function AppCampo() {
   const [familiaId, setFamiliaId] = useState<number | null | undefined>(undefined);
   const [entrando, setEntrando] = useState(false);
   const [erroEntrar, setErroEntrar] = useState<string | null>(null);
+
+  const [aceite, setAceite] = useState<AceiteTermo | null>(lerAceite);
+  const [erroTermo, setErroTermo] = useState<string | null>(null);
+  const usuarioId = sessao?.usuario.id ?? null;
+  const termoAceito = TERMO_LIBERADO && aceiteVale(aceite, usuarioId);
 
   const classificador = useMemo(() => classificadorPadrao(), []);
   const sincronizador = useRef<Sincronizador | null>(null);
@@ -216,7 +229,19 @@ export default function AppCampo() {
       if (resultado.erro) console.warn('[sincronização]', resultado.erro);
       /* Fotos depois dos registros: a base só aceita a foto de coleta que já
          está lá em nome de quem envia. E só com o envio de fotos ligado. */
-      if (nuvem?.enviarFotos) {
+      /* O aceite vai antes das fotos: sem ele na base, a foto é recusada. A
+         retirada também vai por aqui. Falha aqui não atrapalha as coletas. */
+      let termoNaBase = false;
+      if (TERMO_LIBERADO && nuvem && usuarioId) {
+        try {
+          const atual = await sincronizarAceite(nuvem, usuarioId);
+          setAceite(atual);
+          termoNaBase = aceiteVale(atual, usuarioId) && atual?.enviadoEm !== null;
+        } catch (e) {
+          console.warn('[termo]', e instanceof Error ? e.message : e);
+        }
+      }
+      if (nuvem?.enviarFotos && termoNaBase) {
         const fotos = await enviarFotosPendentes(banco, nuvem, { preparar: prepararFotoParaTreino });
         if (fotos.erro) console.warn('[fotos]', fotos.erro);
       }
@@ -224,7 +249,7 @@ export default function AppCampo() {
     } finally {
       setSincronizando(false);
     }
-  }, [banco, nuvem, sincronizando, podeEnviar, atualizarResumo]);
+  }, [banco, nuvem, sincronizando, podeEnviar, usuarioId, atualizarResumo]);
 
   // Ao abrir, e logo depois de entrar: se tem rede, já sobe o que estava esperando.
   useEffect(() => {
@@ -363,6 +388,35 @@ export default function AppCampo() {
     setGeohashGuardado(null);
   }, []);
 
+  /* --------------------------------------------------------------- termo --- */
+
+  const novaColeta = useCallback(() => {
+    limpar();
+    setErroTermo(null);
+    setPasso(TERMO_LIBERADO && !termoAceito ? 'termo' : 'foto');
+  }, [limpar, termoAceito]);
+
+  const aceitarTermo = useCallback(async () => {
+    try {
+      setAceite(await aceitar(usuarioId));
+      setPasso('foto');
+      if (navigator.onLine) void sincronizar();
+    } catch {
+      setErroTermo('Não deu para guardar o aceite neste celular. Verifique se há espaço e tente de novo.');
+    }
+  }, [usuarioId, sincronizar]);
+
+  const retirarTermo = useCallback(() => {
+    if (!aceite) return;
+    try {
+      setAceite(retirar(aceite));
+      setPasso('inicio');
+      if (navigator.onLine) void sincronizar();
+    } catch {
+      setErroTermo('Não deu para gravar a retirada neste celular. Tente de novo.');
+    }
+  }, [aceite, sincronizar]);
+
   /* ------------------------------------------------------------ exportar --- */
 
   const abrirExportar = useCallback(() => {
@@ -460,6 +514,7 @@ export default function AppCampo() {
             pontoColetaId={PONTO_FIXO}
             local={estadoLocal()}
             aoBuscarLocal={buscarLocal}
+            fotoVaiParaBase={Boolean(nuvem?.enviarFotos && termoAceito)}
             familia={{
               pergunta: podeEnviar, lista: familias, ultima: ultimaFamilia(),
               valor: familiaId, aoEscolher: setFamiliaId,
@@ -478,7 +533,7 @@ export default function AppCampo() {
             material={material ?? 'outros'}
             familia={familias?.find(f => f.id === familiaId)?.codigo ?? null}
             sinalizacoes={sinalizacoes}
-            aoNovaColeta={() => { limpar(); setPasso('foto'); }}
+            aoNovaColeta={novaColeta}
             aoVerFila={() => { limpar(); setPasso('fila'); }}
           />
         );
@@ -491,6 +546,18 @@ export default function AppCampo() {
             situacoes={situacoes}
             aoVoltar={() => setPasso('inicio')}
             aoExportar={abrirExportar}
+          />
+        );
+
+      case 'termo':
+        return (
+          <TelaTermo
+            aceitoEm={termoAceito ? aceite?.aceitoEm ?? null : null}
+            rascunho={!TERMO_LIBERADO}
+            erro={erroTermo}
+            aoAceitar={() => { void aceitarTermo(); }}
+            aoRetirar={retirarTermo}
+            aoVoltar={() => setPasso('inicio')}
           />
         );
 
@@ -525,7 +592,8 @@ export default function AppCampo() {
             contagem={contagem}
             online={online}
             sincronizando={sincronizando}
-            aoRegistrar={() => { limpar(); setPasso('foto'); }}
+            aoRegistrar={novaColeta}
+            {...(termoAceito ? { aoVerTermo: () => { setErroTermo(null); setPasso('termo'); } } : {})}
             aoSincronizar={() => { void sincronizar({ manual: true }); }}
             aoVerFila={() => setPasso('fila')}
             diasAteApagar={diasAteApagar(fotosGuardadas.maisAntiga)}
@@ -533,7 +601,7 @@ export default function AppCampo() {
             conta={{
               nuvemConfigurada: nuvem !== null,
               nome: podeEnviar ? (sessao?.papel?.nome ?? sessao?.usuario.email ?? null) : null,
-              fotosAEnviar: nuvem?.enviarFotos ? fotosAEnviar : null,
+              fotosAEnviar: nuvem?.enviarFotos && termoAceito ? fotosAEnviar : null,
             }}
             aoEntrar={() => { setErroEntrar(null); setPasso('entrar'); }}
             aoSair={() => { void sair(); }}

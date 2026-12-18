@@ -291,6 +291,43 @@ export async function enviarRevisao(
   }
 }
 
+/* ---------------------------------------------- aceite de quem coleta --- */
+
+/** Registra o aceite do termo, em nome de quem está conectado (migração 10). */
+export async function enviarAceite(
+  cfg: ConfigSupabase,
+  aceite: { id: string; versao: string; hash: string; aceitoEm: string; usuarioId: string | null },
+  buscar?: typeof fetch,
+): Promise<void> {
+  const r = await chamar(cfg, 'aceites_coletor?on_conflict=id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify({
+      id: aceite.id, user_id: aceite.usuarioId, versao_termo: aceite.versao,
+      termo_hash: aceite.hash, aceito_em: aceite.aceitoEm,
+    }),
+  }, buscar);
+  if (r.status >= 300) throw new Error(`a base não gravou o aceite do termo: ${mensagemDoBanco(r.corpo)}`);
+}
+
+export async function enviarRetirada(
+  cfg: ConfigSupabase, id: string, quando: string, buscar?: typeof fetch,
+): Promise<void> {
+  const filtro = `aceites_coletor?id=eq.${encodeURIComponent(id)}`;
+  const r = await chamar(cfg, `${filtro}&retirado_em=is.null`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ retirado_em: quando }),
+  }, buscar);
+  if (r.status >= 300) throw new Error(`a base não gravou a retirada: ${mensagemDoBanco(r.corpo)}`);
+  if (Array.isArray(r.corpo) && r.corpo.length === 1) return;
+  /* Nada mudou: ou já estava retirado (a resposta anterior se perdeu), ou a base
+     não deixou. Só a leitura separa os dois. */
+  const c = await chamar(cfg, `${filtro}&select=retirado_em`, { method: 'GET' }, buscar);
+  const linha = Array.isArray(c.corpo) ? c.corpo[0] as { retirado_em?: string } | undefined : undefined;
+  if (!linha?.retirado_em) throw new Error('a base não gravou a retirada da autorização');
+}
+
 /* ------------------------------------------------------------------ fotos --- */
 
 /** Caminho da foto no bucket: o id da coleta, e nada mais. */
