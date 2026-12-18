@@ -7,11 +7,12 @@ import { interceptarLinks, navegar, paginaDe, useEndereco } from './navegacao/ro
    sem esperar outro pedaço: é a página mais visitada. O vídeo da capa e o
    three.js do símbolo em 3D continuam chegando só quando ela precisa. */
 import PaginaInicial from './site/PaginaInicial';
-/* Marcos e contato entram direto, sem lazy(): usam os mesmos componentes e o
+/* Marcos, contato e a página do app entram direto, sem lazy(): usam os mesmos componentes e o
    mesmo CSS da página inicial (já carregados), e o fundo de espera escuro
    piscaria no tema claro. */
 import PaginaMarcos from './site/PaginaMarcos';
 import PaginaContato from './site/contato/PaginaContato';
+import PaginaApp from './site/app/PaginaApp';
 
 
 /* ---------------------------------------------------------------------------
@@ -36,7 +37,6 @@ const PainelApp = lazy(() => import('./painel/PainelApp.jsx'));
    atrasava a primeira pintura da página inicial, que não usa nada disso. */
 const Login = lazy(() => import('./login/Login').then((m) => ({ default: m.Login })));
 const Explorar = lazy(() => import('./explorar/Explorar.jsx'));
-const AppFamilia = lazy(() => import('./app-familia/AppFamilia.jsx'));
 
 /**
  * Ponte enquanto o pedaço do painel chega.
@@ -144,13 +144,9 @@ export default function App() {
     return <PaginaInicial />;
   }
 
+  /* A página do app (apresenta o Raízes Família e leva a ele), no visual novo. */
   if (pagina === 'app') {
-    return (
-      <Suspense fallback={<FundoDoSite />}>
-        <AppFamilia />
-        <SeletorIdioma variante="flutuante" />
-      </Suspense>
-    );
+    return <PaginaApp />;
   }
 
   if (PAGINAS_DO_PAINEL.has(pagina)) {

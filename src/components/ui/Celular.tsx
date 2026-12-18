@@ -12,6 +12,10 @@ type Props = {
   nota?: ReactNode;
   /** Descreve a imagem para o leitor de tela ("Tela do app com o saldo da família"). */
   rotulo: string;
+  /** A versão menor (230px), da demonstração na página do app. */
+  pequeno?: boolean;
+  /** Algo por cima da tela, preso a ela (a confirmação que sobe na capa da página do app). */
+  sobreposicao?: ReactNode;
   className?: string;
 };
 
@@ -29,6 +33,8 @@ export function Celular({
   canto,
   nota = 'valores de exemplo',
   rotulo,
+  pequeno,
+  sobreposicao,
   className,
 }: Props) {
   return (
@@ -37,13 +43,14 @@ export function Celular({
     <figure
       aria-label={rotulo}
       className={juntar(
-        'm-0 aspect-celular w-celular flex-none rounded-celular bg-celular-corpo p-2.5 shadow-celular',
+        'm-0 aspect-celular flex-none rounded-celular bg-celular-corpo p-2.5 shadow-celular',
+        pequeno ? 'w-celular-pequeno' : 'w-celular',
         className,
       )}
     >
       <div
         data-theme="light"
-        className="flex h-full flex-col gap-3 overflow-hidden rounded-tela bg-celular-tela px-4 pb-4 pt-5.5 font-sans text-celular text-tinta"
+        className="relative flex h-full flex-col gap-3 overflow-hidden rounded-tela bg-celular-tela px-4 pb-4 pt-5.5 font-sans text-celular text-tinta"
       >
         <div className="flex items-center justify-between">
           <b className="flex items-center gap-2 text-pequeno tracking-tight">
@@ -60,6 +67,7 @@ export function Celular({
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3">{children}</div>
         {nota && <p className="m-0 text-center text-nota text-operacao">{nota}</p>}
+        {sobreposicao}
       </div>
     </figure>
   );

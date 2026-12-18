@@ -108,6 +108,11 @@ export default {
       // Página de contato: o cartão do formulário no tema escuro, mais claro que a página
       'formulario-escuro': '#1b3024',
       'borda-formulario': 'rgba(238, 242, 234, .1)',
+      // Página do app
+      'nota-mata': '#9fbca6', // letra miúda sobre mata (a confirmação no celular da capa)
+      'lista-mata': '#e7efe8', // itens de lista sobre mata (privacidade)
+      'trilho-ia': '#e3e8df', // trilho da barra de confiança no celular
+      'etiqueta-ia': 'rgba(20, 35, 26, .78)', // etiqueta sobre a foto no celular
     },
 
     fontFamily: { sans: fonteSans, mono: fonteMono },
@@ -126,6 +131,8 @@ export default {
       painel: '16px', // tela e painéis do simulador
       tela: '33px',
       celular: '42px',
+      mini: '4px', // etiqueta das caixas da IA
+      'item-ia': '10px', // linhas da conferência no celular
       full: '9999px', // pílula
     },
 
@@ -138,6 +145,7 @@ export default {
         7.5: '30px',
         8.5: '34px',
         1.25: '5px',
+        4.25: '17px',
         6.5: '26px',
         9.5: '38px',
         15: '60px',
@@ -172,6 +180,19 @@ export default {
         'topo-contato': 'clamp(130px, 14vw, 170px)', // acima do título da página de contato
         'colunas-contato': 'clamp(28px, 5vw, 72px)',
         formulario: 'clamp(22px, 4vw, 40px)', // dentro do cartão do formulário
+        // Página do app
+        'secao-app': 'clamp(72px, 10vw, 130px)',
+        'base-app': 'clamp(40px, 6vw, 80px)', // abaixo da capa e abaixo do convite final
+        'colunas-capa-app': 'clamp(32px, 5vw, 80px)',
+        'caixa-privacidade': 'clamp(22px, 3vw, 34px)',
+        'bloco-privacidade': 'clamp(28px, 4vw, 44px)',
+        'convite-app': 'clamp(32px, 6vw, 72px)',
+        demo: 'clamp(18px, 2vw, 28px)', // dentro do cartão da demonstração, enxuto para caber parado na tela
+        'colunas-demo': 'clamp(20px, 3vw, 40px)',
+        'topo-demo': '110px', // a lista de passos gruda 110px abaixo do topo
+        'trilho-demo': '280vh', // a altura que se rola com a demonstração parada; cada sexto é um passo
+        'celular-pequeno': '230px',
+        fora: '110%', // o que entra deslizando de fora da tela do celular
       },
       maxWidth: {
         container: '1240px',
@@ -187,8 +208,12 @@ export default {
         'texto-cofre': '600px',
         'texto-abertura': '560px', // o texto de abertura da página dos marcos
         'lead-contato': '440px',
+        'lead-app': '540px',
+        'convite-app': '480px',
+        'descricao-demo': '560px',
       },
-      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px', 'cartao-marco': '440px', 'foto-marco': '220px', mensagem: '130px' },
+      minWidth: { 'valor-demo': '110px' },
+      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px', 'cartao-marco': '440px', 'foto-marco': '220px', mensagem: '130px', demo: '470px' },
       gridTemplateColumns: {
         compromissos: 'minmax(0, .85fr) minmax(0, 1.15fr)',
         app: 'minmax(0, 1.1fr) minmax(0, .9fr)',
@@ -199,6 +224,9 @@ export default {
         contato: 'minmax(0, .9fr) minmax(0, 1.1fr)', // texto e formulário
         fechado: '0fr', // o texto recolhido ao lado de um ícone (contato), que abre para o lado
         aberto: '1fr',
+        demo: '240px minmax(0, 1fr)', // passos e cartão da demonstração
+        'familia-demo': 'auto minmax(0, 1fr)', // celular e valores no último passo
+        confianca: 'auto 1fr auto', // rótulo, barra e valor
       },
 
       fontSize: {
@@ -252,16 +280,33 @@ export default {
         'titulo-contato': ['clamp(42px, 6vw, 80px)', { lineHeight: '.98', letterSpacing: '-.05em', fontWeight: '500' }],
         'titulo-formulario': ['clamp(26px, 3vw, 36px)', { lineHeight: '1.04', letterSpacing: '-.045em', fontWeight: '500' }],
         'email-contato': ['clamp(15px, 1.5vw, 18px)', { lineHeight: '1.4', fontWeight: '500' }],
+        // Página do app
+        'titulo-app': ['clamp(44px, 6.6vw, 92px)', { lineHeight: '.98', letterSpacing: '-.055em', fontWeight: '500' }],
+        'titulo-secao-app': ['clamp(34px, 4.8vw, 60px)', { lineHeight: '1.04', letterSpacing: '-.055em', fontWeight: '400' }],
+        'titulo-recurso': ['22px', { lineHeight: '1.2', letterSpacing: '-.03em', fontWeight: '500' }],
+        'titulo-demo': ['clamp(26px, 3vw, 38px)', { lineHeight: '1.05', letterSpacing: '-.045em', fontWeight: '500' }],
+        'aviso-app': ['13.5px', { lineHeight: '1.55' }],
+        'valor-demo': ['28px', { lineHeight: '1.2', letterSpacing: '-.04em', fontWeight: '500' }],
+        'numero-demo': ['24px', { lineHeight: '1.2', letterSpacing: '-.04em', fontWeight: '500' }],
+        'preco-demo': ['22px', { lineHeight: '1.2', letterSpacing: '-.03em', fontWeight: '500' }],
+        'rotulo-demo': ['12.5px', { lineHeight: '1.4' }],
+        'passo-demo': ['12px', { lineHeight: '1.4', letterSpacing: '.06em', fontWeight: '500' }],
+        'caixa-ia': ['9.5px', { lineHeight: '1', fontWeight: '600' }],
+        'botao-ia': ['13px', { lineHeight: '1.2', fontWeight: '600' }],
+        'titulo-ia': ['18px', { lineHeight: '1.2', letterSpacing: '-.03em', fontWeight: '500' }],
+        micro: ['10px', { lineHeight: '1.4' }],
       },
 
       outlineWidth: { 3: '3px' },
       outlineOffset: { 3: '3px' },
       opacity: { 35: '.35', 45: '.45' },
-      lineHeight: { rodape: '2.1', corpo: '1.55', campo: 'normal' }, // corpo: a altura do texto corrido, para letra menor que herda dele no protótipo; campo: a dos campos de formulário, como no protótipo
+      lineHeight: { rodape: '2.1', corpo: '1.55', campo: 'normal', convite: '1.02' }, // corpo: a altura do texto corrido, para letra menor que herda dele no protótipo; campo: a dos campos de formulário, como no protótipo
       backdropBlur: { menu: '14px' },
 
       transitionTimingFunction: { saida: 'cubic-bezier(.2, .7, .2, 1)' },
-      transitionDuration: { rapido: '250ms', medio: '400ms', lento: '1000ms', 600: '600ms' },
+      transitionDuration: { rapido: '250ms', medio: '400ms', lento: '1000ms', 600: '600ms', segurar: '900ms', 550: '550ms', 800: '800ms' },
+      transitionDelay: { 1500: '1500ms' },
+      scale: { 115: '1.15' },
       transitionProperty: { linhas: 'grid-template-rows', largura: 'width', colunas: 'grid-template-columns, opacity' },
       gridTemplateRows: { fechado: '0fr', aberto: '1fr' },
 
@@ -272,7 +317,7 @@ export default {
           '0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003',
         contorno: 'inset 0 0 0 1px rgba(20, 35, 26, .08)',
       },
-      aspectRatio: { celular: '9 / 18.5', foto: '16 / 10', 'foto-marco': '4 / 3', materia: '11 / 6' },
+      aspectRatio: { celular: '9 / 18.5', foto: '16 / 10', 'foto-marco': '4 / 3', materia: '11 / 6', 'foto-ia': '27 / 17' },
       /* O fio do "Role" na abertura dos marcos: desce e some, sem parar. */
       keyframes: {
         gota: {
@@ -281,8 +326,16 @@ export default {
           '55%': { transform: 'scaleY(1)', transformOrigin: '50% 100%' },
           '100%': { transform: 'scaleY(0)', transformOrigin: '50% 100%' },
         },
+        /* Celular da capa da página do app: a faixa que varre a foto e o círculo do "validada". */
+        'varrer-ia': { to: { transform: 'translateY(300%)' } },
+        'saltar-ia': { from: { transform: 'scale(.4)' } },
       },
-      animation: { gota: 'gota 2.2s cubic-bezier(.65, 0, .35, 1) infinite' },
+      animation: {
+        gota: 'gota 2.2s cubic-bezier(.65, 0, .35, 1) infinite',
+        'varrer-ia': 'varrer-ia 1.3s cubic-bezier(.45, 0, .55, 1) 2 alternate',
+        'saltar-ia': 'saltar-ia .5s cubic-bezier(.3, 1.6, .5, 1) .2s both',
+        'girar-ia': 'spin .8s linear infinite',
+      },
     },
   },
 
@@ -296,6 +349,8 @@ export default {
       // Com mouse e largura para isso, o e-mail e o WhatsApp ficam lado a lado, só o ícone, e o texto abre ao passar
       // o mouse. No toque e em tela mais estreita, o texto aparece sempre, um embaixo do outro (o e-mail aberto não
       // cabe ao lado do outro ícone).
+      // A demonstração do app fica parada e a rolagem anda os passos, só quando ela cabe na altura da tela.
+      addVariant('demo-fixo', '@media (min-width: 901px) and (min-height: 600px)');
       addVariant('canais', '@media (hover: hover) and (pointer: fine) and (min-width: 1100px)');
     }),
     plugin(({ addUtilities }) => {
@@ -334,6 +389,20 @@ export default {
           'border-radius': '40px',
           background: ['rgba(127, 176, 105, .22)', 'color-mix(in srgb, #7fb069 22%, transparent)'],
           filter: 'blur(2px)',
+        },
+        /* A mancha verde atrás do celular, na capa da página do app. */
+        /* O celular do último passo da demonstração, menor para o cartão caber parado na tela. */
+        '.zoom-celular': { zoom: '.75' },
+        '.halo-capa-app': {
+          position: 'absolute',
+          inset: '10% 4% 6%',
+          'border-radius': '44px',
+          background: ['rgba(127, 176, 105, .22)', 'color-mix(in srgb, #7fb069 22%, transparent)'],
+        },
+        /* A faixa que varre a foto no celular da capa da página do app. */
+        '.varredura-ia': {
+          background: 'linear-gradient(180deg, transparent, rgba(127, 176, 105, 0) 40%, rgba(127, 176, 105, .45))',
+          'border-bottom': '2px solid #7fb069',
         },
         /* Fundo leve no hover (botão do LinkedIn da equipe). */
         '.fundo-realce:hover': {
