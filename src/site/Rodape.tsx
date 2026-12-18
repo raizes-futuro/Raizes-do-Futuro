@@ -1,4 +1,5 @@
 import { Botao, Logo } from '../components/ui';
+import { EMAIL_CONTATO } from '../config.js';
 import { ENDERECOS } from '../navegacao/rotas';
 
 /* ---------------------------------------------------------------------------
@@ -12,7 +13,7 @@ import { ENDERECOS } from '../navegacao/rotas';
    fica enxuto de propósito.
 --------------------------------------------------------------------------- */
 
-const EMAIL = 'faleconosco.raizesdofuturo@gmail.com';
+const EMAIL = EMAIL_CONTATO;
 
 type Link = { href: string; rotulo: string };
 

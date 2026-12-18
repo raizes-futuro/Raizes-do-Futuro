@@ -7,9 +7,11 @@ import { interceptarLinks, navegar, paginaDe, useEndereco } from './navegacao/ro
    sem esperar outro pedaço: é a página mais visitada. O vídeo da capa e o
    three.js do símbolo em 3D continuam chegando só quando ela precisa. */
 import PaginaInicial from './site/PaginaInicial';
-/* Marcos entra direto, sem lazy(): usa os mesmos componentes e o mesmo CSS da
-   página inicial (já carregados), e o fundo de espera escuro piscaria no tema claro. */
+/* Marcos e contato entram direto, sem lazy(): usam os mesmos componentes e o
+   mesmo CSS da página inicial (já carregados), e o fundo de espera escuro
+   piscaria no tema claro. */
 import PaginaMarcos from './site/PaginaMarcos';
+import PaginaContato from './site/contato/PaginaContato';
 
 
 /* ---------------------------------------------------------------------------
@@ -30,7 +32,6 @@ const PainelApp = lazy(() => import('./painel/PainelApp.jsx'));
 /* As duas páginas públicas novas também chegam sob demanda: a de contato é
    pequena, mas a do mapa traz o Leaflet, e nenhuma das duas precisa pesar na
    primeira visita à página inicial. */
-const Contato = lazy(() => import('./contato/Contato.jsx'));
 /* A porta do painel também: a folha dela ia junto no CSS de entrada e
    atrasava a primeira pintura da página inicial, que não usa nada disso. */
 const Login = lazy(() => import('./login/Login').then((m) => ({ default: m.Login })));
@@ -118,13 +119,10 @@ export default function App() {
     return <PaginaMarcos />;
   }
 
+  /* Contato: identidade nova (etapa 6), com o idioma no menu da própria página.
+     O `?tipo=` do endereço a página lê sozinha. */
   if (pagina === 'contato') {
-    return (
-      <Suspense fallback={<FundoDoSite />}>
-        <Contato rota={rota} />
-        <SeletorIdioma variante="flutuante" />
-      </Suspense>
-    );
+    return <PaginaContato />;
   }
 
   /* O mapa ("Explorar a ilha") tem endereço próprio, /mapa. Até 16/12/2026 ele

@@ -209,7 +209,7 @@ As travas contra virar tutela estão no **desenho**, não no discurso, e cada um
 
 ## Português, inglês e espanhol 🌐
 
-Seletor **PT · EN · ES** em todas as páginas: no menu do site, no cabeçalho do mapa e do painel, na página de rastreio e no canto da tela no contato, na entrada e no app da família. **Português é sempre o padrão**; a escolha fica salva no navegador e também pode vir no endereço (`?lang=en` ou `?lang=es`). O antigo endereço da página para investidores (`/investors`) agora abre o site em inglês.
+Seletor **PT · EN · ES** em todas as páginas: no menu do site, no cabeçalho do mapa e do painel, na página de rastreio e no canto da tela na entrada e no app da família. **Português é sempre o padrão**; a escolha fica salva no navegador e também pode vir no endereço (`?lang=en` ou `?lang=es`). O antigo endereço da página para investidores (`/investors`) agora abre o site em inglês.
 
 **O site inteiro é traduzido**: site, mapa, contato, entrada, app da família, todas as telas do painel e a página de rastreio. O código continua escrito em português; a tradução acontece na própria página:
 
@@ -333,6 +333,7 @@ src/
     brand/               símbolo 3D da logo (three.js)
   site/                o site novo: página inicial (em /) e marcos (em /marcos), menu, capa em vídeo e rodapé
     secoes/            problema, compromissos, ciclo, cofre, app, metas, próximo passo, equipe, perguntas
+    contato/           a página de contato (em /contato) e as perguntas do formulário
   vitrine/             página de conferência dos componentes (só no npm run dev)
   marca/
     variaveis.css        cores, letra, espaço, raio e sombra das telas antigas (ver docs/DESIGN-SYSTEM.md)

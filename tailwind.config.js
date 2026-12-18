@@ -105,6 +105,9 @@ export default {
       // Página dos marcos
       'foto-vazia': '#dfe6da', // fundo das fotos das matérias enquanto carregam
       'brazil-conference': '#03663c', // o fundo verde em volta da logo da Brazil Conference
+      // Página de contato: o cartão do formulário no tema escuro, mais claro que a página
+      'formulario-escuro': '#1b3024',
+      'borda-formulario': 'rgba(238, 242, 234, .1)',
     },
 
     fontFamily: { sans: fonteSans, mono: fonteMono },
@@ -166,6 +169,9 @@ export default {
         abertura: '140px', // o espaço acima do título da página dos marcos (o menu fica por cima)
         'midia-topo': 'clamp(40px, 8vw, 110px)', // "Raízes na mídia", na página dos marcos
         'midia-base': 'clamp(40px, 6vw, 80px)',
+        'topo-contato': 'clamp(130px, 14vw, 170px)', // acima do título da página de contato
+        'colunas-contato': 'clamp(28px, 5vw, 72px)',
+        formulario: 'clamp(22px, 4vw, 40px)', // dentro do cartão do formulário
       },
       maxWidth: {
         container: '1240px',
@@ -180,8 +186,9 @@ export default {
         moldura: '1024px',
         'texto-cofre': '600px',
         'texto-abertura': '560px', // o texto de abertura da página dos marcos
+        'lead-contato': '440px',
       },
-      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px', 'cartao-marco': '440px', 'foto-marco': '220px' },
+      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px', 'cartao-marco': '440px', 'foto-marco': '220px', mensagem: '130px' },
       gridTemplateColumns: {
         compromissos: 'minmax(0, .85fr) minmax(0, 1.15fr)',
         app: 'minmax(0, 1.1fr) minmax(0, .9fr)',
@@ -189,6 +196,9 @@ export default {
         'icone-app': '28px minmax(0, 1fr)',
         'rotulo-valor': 'minmax(0, 1fr) auto',
         marco: 'minmax(0, 1fr) minmax(0, 1.3fr)', // cartão de marco: texto e foto maior
+        contato: 'minmax(0, .9fr) minmax(0, 1.1fr)', // texto e formulário
+        fechado: '0fr', // o texto recolhido ao lado de um ícone (contato), que abre para o lado
+        aberto: '1fr',
       },
 
       fontSize: {
@@ -238,17 +248,21 @@ export default {
         'titulo-midia': ['clamp(34px, 4.6vw, 60px)', { lineHeight: '1', letterSpacing: '-.05em', fontWeight: '500' }],
         'titulo-materia': ['clamp(19px, 1.7vw, 22px)', { lineHeight: '1.25', letterSpacing: '-.025em', fontWeight: '500' }],
         'titulo-fecho': ['clamp(30px, 4vw, 48px)', { lineHeight: '1.04', letterSpacing: '-.045em', fontWeight: '500' }],
+        // Página de contato
+        'titulo-contato': ['clamp(42px, 6vw, 80px)', { lineHeight: '.98', letterSpacing: '-.05em', fontWeight: '500' }],
+        'titulo-formulario': ['clamp(26px, 3vw, 36px)', { lineHeight: '1.04', letterSpacing: '-.045em', fontWeight: '500' }],
+        'email-contato': ['clamp(15px, 1.5vw, 18px)', { lineHeight: '1.4', fontWeight: '500' }],
       },
 
       outlineWidth: { 3: '3px' },
       outlineOffset: { 3: '3px' },
       opacity: { 35: '.35', 45: '.45' },
-      lineHeight: { rodape: '2.1', corpo: '1.55' }, // corpo: a altura do texto corrido, para letra menor que herda dele no protótipo
+      lineHeight: { rodape: '2.1', corpo: '1.55', campo: 'normal' }, // corpo: a altura do texto corrido, para letra menor que herda dele no protótipo; campo: a dos campos de formulário, como no protótipo
       backdropBlur: { menu: '14px' },
 
       transitionTimingFunction: { saida: 'cubic-bezier(.2, .7, .2, 1)' },
       transitionDuration: { rapido: '250ms', medio: '400ms', lento: '1000ms', 600: '600ms' },
-      transitionProperty: { linhas: 'grid-template-rows', largura: 'width' },
+      transitionProperty: { linhas: 'grid-template-rows', largura: 'width', colunas: 'grid-template-columns, opacity' },
       gridTemplateRows: { fechado: '0fr', aberto: '1fr' },
 
       boxShadow: {
@@ -273,6 +287,17 @@ export default {
   },
 
   plugins: [
+    /* Variantes da página de contato. São variantes, e não "screens", porque
+       não são só largura: uma "screen" a mais muda a ordem que o lint pede
+       para as classes no site inteiro. */
+    plugin(({ addVariant }) => {
+      // O texto da esquerda fica parado enquanto o formulário rola, só quando ele cabe inteiro na altura da tela.
+      addVariant('contato-fixo', '@media (min-width: 901px) and (min-height: 680px)');
+      // Com mouse e largura para isso, o e-mail e o WhatsApp ficam lado a lado, só o ícone, e o texto abre ao passar
+      // o mouse. No toque e em tela mais estreita, o texto aparece sempre, um embaixo do outro (o e-mail aberto não
+      // cabe ao lado do outro ícone).
+      addVariant('canais', '@media (hover: hover) and (pointer: fine) and (min-width: 1100px)');
+    }),
     plugin(({ addUtilities }) => {
       addUtilities({
         /* Rolagem sem barra visível (o carrossel tem setas e teclado). */

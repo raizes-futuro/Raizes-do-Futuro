@@ -33,6 +33,7 @@
     "src/site/**/*.tsx",
     "src/lib/tema.d.ts",
     "src/lib/idioma.d.ts",
+    "src/config.d.ts",
     "src/vitrine/**/*.tsx",
     "testes/validacao/**/*.ts"
   ]
