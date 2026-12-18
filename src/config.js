@@ -12,9 +12,8 @@
    nunca aponta para o lugar errado. Se um dia o painel morar em outro domínio,
    basta preencher `VITE_URL_PAINEL`.
 
-   O e-mail abaixo foi confirmado pela equipe em 24/09/2026 e é o mesmo da
-   página "Falar com a equipe" (src/contato/config.js). É para ele que a porta
-   do painel manda os pedidos de acesso.
+   O e-mail da equipe (EMAIL_CONTATO) é um só para o site inteiro: o rodapé, a
+   página de contato e os pedidos de acesso à porta do painel leem daqui.
 --------------------------------------------------------------------------- */
 
 const env = import.meta.env ?? {};
@@ -52,11 +51,17 @@ export const URL_EXPLORAR = '/mapa';
 export const URL_REPOSITORIO = 'https://github.com/iMilena/raizes-do-futuro-mvp';
 
 /** A caixa de entrada da equipe: pedidos de acesso ao painel, a página de
-    contato, a página de investidores e as cartas de intenção chegam todos aqui.
+    contato e o e-mail do rodapé. Decidido pela equipe em 16/12/2026 (antes era
+    o e-mail pessoal da Milena).
 
     PENDENTE: trocar pelo e-mail com domínio próprio (ex.: contato@<domínio>)
-    assim que ele existir. É uma linha só, ou `VITE_EMAIL_CONTATO` no .env. */
-export const EMAIL_CONTATO = env.VITE_EMAIL_CONTATO || 'milena.lcalasans@gmail.com';
+    assim que ele existir. É uma linha só, ou `VITE_EMAIL_CONTATO` no .env
+    (que, se estiver preenchido na Vercel, vale no lugar deste). */
+export const EMAIL_CONTATO = env.VITE_EMAIL_CONTATO || 'faleconosco.raizesdofuturo@gmail.com';
+
+/** O WhatsApp da equipe, só números, com DDI e DDD (aparece na página de
+    contato). Trocado pela equipe em 16/12/2026: +55 71 9965-5820. */
+export const WHATSAPP_CONTATO = env.VITE_WHATSAPP_CONTATO || '557199655820';
 
 /** O material para investidores (PDF). Enquanto estiver vazio, a página de
     investidores esconde o botão de baixar em vez de apontar para o nada. */
