@@ -106,6 +106,7 @@ export default {
       'foto-vazia': '#dfe6da', // fundo das fotos das matérias enquanto carregam
       'brazil-conference': '#03663c', // o fundo verde em volta da logo da Brazil Conference
       // Página de contato: o cartão do formulário no tema escuro, mais claro que a página
+      'formulario-claro': '#eaefe6', // cartão dos formulários no tema claro: um pouco mais forte que o soft, para se ver no branco
       'formulario-escuro': '#1b3024',
       'borda-formulario': 'rgba(238, 242, 234, .1)',
       // Página do app
@@ -189,6 +190,7 @@ export default {
         'convite-app': 'clamp(32px, 6vw, 72px)',
         demo: 'clamp(18px, 2vw, 28px)', // dentro do cartão da demonstração, enxuto para caber parado na tela
         'colunas-demo': 'clamp(20px, 3vw, 40px)',
+        'metade-aba': 'calc(50% - 4px)', // o fundo que desliza entre as abas Entrar e Cadastrar (login)
         'topo-demo': '110px', // a lista de passos gruda 110px abaixo do topo
         'trilho-demo': '280vh', // a altura que se rola com a demonstração parada; cada sexto é um passo
         'celular-pequeno': '230px',
@@ -213,7 +215,7 @@ export default {
         'descricao-demo': '560px',
       },
       minWidth: { 'valor-demo': '110px' },
-      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px', 'cartao-marco': '440px', 'foto-marco': '220px', mensagem: '130px', demo: '470px' },
+      minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px', 'cartao-marco': '440px', 'foto-marco': '220px', mensagem: '130px', demo: '470px', pedido: '96px' },
       gridTemplateColumns: {
         compromissos: 'minmax(0, .85fr) minmax(0, 1.15fr)',
         app: 'minmax(0, 1.1fr) minmax(0, .9fr)',
@@ -316,6 +318,7 @@ export default {
         elevada:
           '0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003',
         contorno: 'inset 0 0 0 1px rgba(20, 35, 26, .08)',
+        lista: '0 12px 32px rgba(10, 30, 18, .14)', // a lista aberta dos formulários
       },
       aspectRatio: { celular: '9 / 18.5', foto: '16 / 10', 'foto-marco': '4 / 3', materia: '11 / 6', 'foto-ia': '27 / 17' },
       /* O fio do "Role" na abertura dos marcos: desce e some, sem parar. */

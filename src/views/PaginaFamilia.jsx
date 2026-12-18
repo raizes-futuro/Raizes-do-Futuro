@@ -799,7 +799,7 @@ export default function PaginaFamilia({ standalone = false }) {
     <div className={'fam-tela' + (letraG ? ' letra-g' : '')}>
       <div className="fam-topo">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <img className="fam-logo" src="/imagens/emblema.png" alt="" aria-hidden="true" />
+          <img className="fam-logo" src="/brand/logos/SVG/raizes-icone-app.svg" alt="" aria-hidden="true" />
           <div>
             <div className="fam-marca">Raízes do Futuro</div>
             <div className="fam-sub">conta da família{logado && f ? ` · ${f.resp.split(' ')[0]}` : ''}</div>
@@ -832,7 +832,7 @@ export default function PaginaFamilia({ standalone = false }) {
         {/* entrada */}
         {!logado && (
           <div className="fam-entrada">
-            <img className="fam-logo-entrada" src="/imagens/logo.png" alt="Raízes do Futuro" />
+            <img className="fam-logo-entrada" src="/brand/logos/SVG/raizes-vertical-positivo.svg" alt="Raízes do Futuro" />
             <Mascote fala={
               !escolhida ? 'Oi! Escolha sua família para começar.'
                 : bloqueada ? 'Este celular está travado. Procure o agente do Raízes, ele destrava sem ver seu PIN.'

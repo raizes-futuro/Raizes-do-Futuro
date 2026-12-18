@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { logoRaizesUrl } from '../landing/images';
+/* O símbolo da marca na versão para fundo escuro: o mapa é uma foto de satélite. */
+const logoRaizesUrl = '/brand/logos/SVG/raizes-simbolo-negativo.svg';
 import { useContagem } from '../landing/hooks/useContagem';
 import { URL_CONTATO, URL_EXPLORAR, URL_PAGINA_APP, URL_PAINEL, URL_SITE, URL_TREND } from '../config.js';
 import { SeletorIdioma } from '../componentes/SeletorIdioma.jsx';

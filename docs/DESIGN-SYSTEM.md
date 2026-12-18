@@ -199,9 +199,11 @@ Antes de abrir um PR, olhe a tela nos dois temas.
 - **Vertical** (`logo-vertical`, com o nome embaixo) só em apresentação e
   impressos, sempre sobre creme ou branco.
 - Não recolorir, não pôr sombra, contorno, placa ou círculo em volta, não
-  esticar. O `public/imagens/logo.png` tem fundo cinza opaco e não deve ser
-  usado em tela nova.
-- Ainda não há versão em SVG: não use o símbolo maior que 480px.
+  esticar.
+- Os arquivos da marca nova ficam em `public/brand/logos` (SVG e PNG). O ícone
+  da aba usa o símbolo para fundo claro (`raizes-simbolo-positivo.svg`, pedido da
+  equipe); os ícones de instalação (192, 512, versão para recorte do Android e
+  a do iPhone) ficam em `public/brand/icones`, gerados do `raizes-icone-app.svg`.
 
 ## Ícones e texto
 

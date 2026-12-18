@@ -474,7 +474,7 @@ function Painel({ tab, setTab }) {
       <aside className="pn-rail">
         <div className="pn-brand">
           <span className="pn-seal" aria-hidden="true">
-            <img src="/imagens/emblema.png" alt="" />
+            <img src="/brand/logos/SVG/raizes-icone-app.svg" alt="" />
           </span>
           <p className="pn-brand-name">Raízes do Futuro</p>
           <button

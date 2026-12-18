@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type
 import { Botao, juntar } from '../../components/ui';
 import { EMAIL_CONTATO, WHATSAPP_CONTATO } from '../../config.js';
 import { idiomaAtual, ouvirIdioma, traduzir } from '../../lib/idioma.js';
+import { Campo, classeCartao, classeCampo, classePrincipal } from '../formulario';
 import { PaginaDoSite } from '../PaginaDoSite';
 
 /* ---------------------------------------------------------------------------
@@ -31,46 +32,6 @@ function montarMensagem({ nome, email, mensagem }: Campos): Pronta {
   const corpo = `${t('Nome')}: ${nome}\n${t('E-mail')}: ${email}\n\n${t('Mensagem')}:\n${mensagem}\n\n${t('Enviado pelo site do Raízes do Futuro.')}`;
   const mailto = `mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
   return { assunto, corpo, mailto };
-}
-
-const classeCampo = juntar(
-  'block w-full rounded-sm border border-solid bg-campo px-4 py-3.5 font-sans text-corpo leading-campo text-ink',
-  'transition-colors duration-200 placeholder:text-mut',
-  'focus:border-broto focus:outline-none focus:ring-4 focus:ring-broto/25',
-);
-
-/** O botão principal do formulário: no tema escuro, broto claro, como no protótipo. */
-const classePrincipal = 'dark:bg-broto-claro';
-
-const classeCartao =
-  'rounded-lg bg-soft p-formulario dark:border dark:border-solid dark:border-borda-formulario dark:bg-formulario-escuro';
-
-function Campo({
-  id,
-  rotulo,
-  erro,
-  textoDoErro,
-  children,
-}: {
-  id: string;
-  rotulo: string;
-  erro?: boolean;
-  textoDoErro: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 block text-pequeno font-semibold leading-corpo">
-        {rotulo}
-      </label>
-      {children}
-      {erro && (
-        <span id={`${id}-erro`} className="mt-1.5 block text-legal leading-corpo text-erro">
-          {textoDoErro}
-        </span>
-      )}
-    </div>
-  );
 }
 
 function Formulario() {

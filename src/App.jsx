@@ -1,18 +1,18 @@
 import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { SeletorIdioma } from './componentes/SeletorIdioma.jsx';
 import { definirIdioma, idiomaAtual } from './lib/idioma.js';
-import { URL_PAINEL } from './config.js';
-import { interceptarLinks, navegar, paginaDe, useEndereco } from './navegacao/rotas';
+import { interceptarLinks, paginaDe, useEndereco } from './navegacao/rotas';
 /* A página inicial (identidade nova, etapa 3 da remodelação). Entra direto,
    sem esperar outro pedaço: é a página mais visitada. O vídeo da capa e o
    three.js do símbolo em 3D continuam chegando só quando ela precisa. */
 import PaginaInicial from './site/PaginaInicial';
-/* Marcos, contato e a página do app entram direto, sem lazy(): usam os mesmos componentes e o
+/* Marcos, contato, a página do app e a porta do painel entram direto, sem lazy(): usam os mesmos componentes e o
    mesmo CSS da página inicial (já carregados), e o fundo de espera escuro
    piscaria no tema claro. */
 import PaginaMarcos from './site/PaginaMarcos';
 import PaginaContato from './site/contato/PaginaContato';
 import PaginaApp from './site/app/PaginaApp';
+import PaginaLogin from './site/login/PaginaLogin';
 
 
 /* ---------------------------------------------------------------------------
@@ -33,9 +33,6 @@ const PainelApp = lazy(() => import('./painel/PainelApp.jsx'));
 /* As duas páginas públicas novas também chegam sob demanda: a de contato é
    pequena, mas a do mapa traz o Leaflet, e nenhuma das duas precisa pesar na
    primeira visita à página inicial. */
-/* A porta do painel também: a folha dela ia junto no CSS de entrada e
-   atrasava a primeira pintura da página inicial, que não usa nada disso. */
-const Login = lazy(() => import('./login/Login').then((m) => ({ default: m.Login })));
 const Explorar = lazy(() => import('./explorar/Explorar.jsx'));
 
 /**
@@ -94,23 +91,12 @@ export default function App() {
     paginaAnterior.current = pagina;
   }, [pagina]);
 
-  /* Entrada do painel — sem credencial, por decisão de produto.
-     O painel é a demonstração da jornada e roda local: `nuvem.ativo()` exige
-     sessão, então sem login nada sobe para o banco e não há o que proteger aqui.
-     A autenticação de verdade (lib/auth.js, papéis e RLS, 44 asserções) está no
-     cabeçalho do painel, no componente `Perfil` — onde a sessão de fato libera
-     escrita na nuvem em nome de uma organização.
-
-     O placeholder que veio no PR fazia pior que isto: pedia e-mail e senha,
-     imprimia a SENHA no console e abria o painel com qualquer credencial. Uma
-     porta honestamente aberta é melhor do que uma tranca de mentira. */
+  /* A porta do painel: a demonstração abre sem conta (roda local; sem sessão
+     nada sobe para o banco), e quem é da operação entra com e-mail e senha pelo
+     login de verdade (lib/auth.js, papéis e RLS), o mesmo do `Perfil` dentro do
+     painel. O cadastro é um pedido à equipe, que cria a conta e o papel. */
   if (pagina === 'login') {
-    return (
-      <Suspense fallback={<FundoDoSite />}>
-        <Login onLogin={async () => { navegar(URL_PAINEL); }} />
-        <SeletorIdioma variante="flutuante" />
-      </Suspense>
-    );
+    return <PaginaLogin />;
   }
 
   /* Marcos: o que o projeto já conquistou (identidade nova, etapa 4). O seletor
