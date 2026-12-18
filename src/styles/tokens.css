@@ -12,7 +12,7 @@
    e o elemento some sem aviso, o que é o pior tipo de defeito: silencioso e
    dependente da configuração de quem olha.
 
-   O verde da marca aparece em exatamente quatro lugares na interface: botão de
+   O verde-mata da marca aparece em exatamente quatro lugares na interface: botão de
    ação primária, item ativo da navegação, o número-chave do topo do Dashboard e
    o ponto de status de rede ativa. Todo o resto é neutro. `--ok`, `--warn`,
    `--crit` e `--wait` são cor semântica de estado, coisa diferente do acento, e
@@ -20,34 +20,35 @@
    ========================================================================= */
 
 :root {
-  /* TEMA CLARO (padrão): areia. Verde da marca só no acento. */
-  --ink:#F5F1E7; --abyss:#FFFDF8; --deep:#FFFDF8; --tide:#F0EADC; --reef:#E8E1D1;
-  --line:#E3DDCD; --line-2:#D3CCBA; --line-3:#B9B19C;
-  --accent:#2E5A3E; --accent-h:#24482F; --accent-on:#FFFFFF;
-  --accent-ink:#2E5A3E; --accent-ink-on:#FFFFFF;
-  --accent-soft:rgba(46,90,62,.1);
-  --foam:#0F1211;
-  --t1:#15241D; --t2:#46554D; --t3:#5C675F; --t4:#66716A;
-  --ok:#2F7A4F; --warn:#8A5B08; --warn-strong:#6E4906; --crit:#B23B2A; --wait:#66716A;
-  --gold:#A8661A; --gold-soft:rgba(194,122,34,.12);
-  --chart-mark:#6E7671; --grid:#D3CCBA; --grid-soft:#E8E1D1;
-  --d1:#454C48; --d2:#6E7671; --d3:#A6ADA9;
-  --on-d1:#FFFFFF; --on-d2:#FFFFFF; --on-d3:#15241D;
-  /* Gráficos: as três fatias da divisão, validadas para daltonismo e
-     contraste. Nunca aparecem sem rótulo ou legenda ao lado. */
-  --c-renda:#2F7A4F; --c-inf:#C27A22; --c-op:#3D6FC0; --c-neutral:rgba(21,36,29,.14);
+  /* TEMA CLARO (padrão): a identidade nova. Muito branco, névoa nas áreas
+     secundárias, tinta no texto e verde-mata no acento (ver docs/DESIGN-SYSTEM.md). */
+  --ink:#FFFFFF; --abyss:#FFFFFF; --deep:#FFFFFF; --tide:#F3F5F0; --reef:#E9EEE6;
+  --line:#E2E6E0; --line-2:#D0D6CF; --line-3:#A9B2AB;
+  --accent:#1F4D33; --accent-h:#163A26; --accent-on:#FFFFFF;
+  --accent-ink:#1F4D33; --accent-ink-on:#FFFFFF;
+  --accent-soft:rgba(31,77,51,.08);
+  --foam:#0D1812;
+  --t1:#14231A; --t2:#3F4C44; --t3:#5F6B63; --t4:#5F6B63;
+  --ok:#2F6A46; --warn:#8A5B08; --warn-strong:#6E4906; --crit:#B3261E; --wait:#5F6B63;
+  --gold:#8A5B08; --gold-soft:rgba(138,91,8,.1);
+  --chart-mark:#5F6B63; --grid:#D0D6CF; --grid-soft:#E9EEE6;
+  --d1:#3F4C44; --d2:#5F6B63; --d3:#A9B2AB;
+  --on-d1:#FFFFFF; --on-d2:#FFFFFF; --on-d3:#14231A;
+  /* Gráficos: as três fatias da divisão nas cores da marca (mata 60%, broto
+     25%, cinza 15%). Nunca aparecem sem rótulo ou legenda ao lado. */
+  --c-renda:#1F4D33; --c-inf:#7FB069; --c-op:#8A958D; --c-neutral:rgba(20,35,26,.12);
   /* Texto sobre cada bloco do gráfico de divisão (contraste >= 4,5:1), e os
      dois cinzas da origem do dinheiro, que não disputam com a divisão. */
-  --c-renda-on:#FFFFFF; --c-inf-on:#15241D; --c-op-on:#FFFFFF;
-  --c-orig-1:#8E9C94; --c-orig-2:#C9D0CB; --c-orig-1-on:#15241D; --c-orig-2-on:#15241D;
-  --page-bg:linear-gradient(#F5F1E7,#F5F1E7);
-  --rail-bg:#FFFDF8;
-  --topbar-bg:rgba(245,241,231,.88);
-  --hero-bg:radial-gradient(85% 150% at 88% 0%, rgba(46,90,62,.09) 0%, rgba(46,90,62,0) 60%), linear-gradient(135deg,#FFFDF8 0%,#FBF7EE 55%,#F4EFE3 100%);
-  --hero-sub:#5C675F; --hero-line:rgba(21,36,29,.12);
-  --seal-bg:radial-gradient(circle at 50% 30%, #F0EADC 0%, #E3DDCD 70%);
-  --empty-bg:#FAF7EF; --ov-bg:rgba(18,22,20,.5);
-  --sh:0 1px 2px rgba(21,36,29,.05),0 8px 24px rgba(21,36,29,.05);
+  --c-renda-on:#FFFFFF; --c-inf-on:#14231A; --c-op-on:#14231A;
+  --c-orig-1:#A9B2AB; --c-orig-2:#D0D6CF; --c-orig-1-on:#14231A; --c-orig-2-on:#14231A;
+  --page-bg:linear-gradient(#FFFFFF,#FFFFFF);
+  --rail-bg:#FFFFFF;
+  --topbar-bg:rgba(255,255,255,.88);
+  --hero-bg:linear-gradient(#F3F5F0,#F3F5F0);
+  --hero-sub:#5F6B63; --hero-line:rgba(20,35,26,.12);
+  --seal-bg:#F3F5F0;
+  --empty-bg:#F3F5F0; --ov-bg:rgba(13,24,18,.5);
+  --sh:none;
 
   /* Tipografia: apelidos das fontes da marca (src/marca/variaveis.css). Código
      novo usa --rf-fonte e --rf-fonte-mono direto; estes nomes curtos saem
@@ -55,63 +56,64 @@
   --fd:var(--rf-fonte);
   --fu:var(--rf-fonte);
   --fm:var(--rf-fonte-mono);
-  /* Raios do painel, ligados aos da marca: pequeno 4, médio 6, grande 8. */
-  --rs:var(--rf-raio-pequeno); --rm:var(--rf-raio-medio); --rl:var(--rf-raio-grande);
+  /* Raios da identidade nova: 6 em imagem e etiqueta, 8 em campo, 12 em cartão.
+     Botões são pílula (ver .pn-btn em painel.css). */
+  --rs:6px; --rm:8px; --rl:12px;
 }
 
-/* TEMA ESCURO (grafite): do sistema, enquanto o visitante não escolheu claro */
+/* TEMA ESCURO (noite, da identidade nova): do sistema, enquanto o visitante não escolheu claro */
 @media (prefers-color-scheme:dark) {
   :root:not([data-theme="light"]) {
-    --ink:#111413; --abyss:#181C1A; --deep:#181C1A; --tide:#212623; --reef:#2A302C;
-    --line:#262B28; --line-2:#333A36; --line-3:#444C47;
-    --accent:#7FD99A; --accent-h:#9BE6B1; --accent-on:#0B1A11;
-    --accent-ink:#7FD99A; --accent-ink-on:#0B1A11;
-    --accent-soft:rgba(127,217,154,.1);
-    --foam:#F4F6F5;
-    --t1:#EEF1ED; --t2:#B7C0BA; --t3:#98A29B; --t4:#8A948D;
-    --ok:#6FCF8E; --warn:#F0A94F; --warn-strong:#F5C27F; --crit:#F07A66; --wait:#98A29B;
-    --gold:#F3B267; --gold-soft:rgba(243,178,103,.1);
-    --chart-mark:#C5CCC7; --grid:#333A36; --grid-soft:#252A27;
-    --d1:#D7DCD9; --d2:#959C97; --d3:#656D67;
-    --on-d1:#151816; --on-d2:#151816; --on-d3:#F2F5F3;
-    --c-renda:#35A07F; --c-inf:#C97F28; --c-op:#5B8EE0; --c-neutral:rgba(255,255,255,.12);
-    --c-renda-on:#0B1A11; --c-inf-on:#0B1A11; --c-op-on:#0B1A11;
-    --c-orig-1:#8A948D; --c-orig-2:#4A524D; --c-orig-1-on:#0B1A11; --c-orig-2-on:#EEF1ED;
-    --page-bg:linear-gradient(#111413,#111413);
-    --rail-bg:#181C1A;
-    --topbar-bg:rgba(17,20,19,.88);
-    --hero-bg:radial-gradient(80% 140% at 88% 0%, rgba(127,217,154,.07) 0%, rgba(127,217,154,0) 62%), linear-gradient(135deg,#1D221F 0%,#181C1A 52%,#151917 100%);
-    --hero-sub:rgba(238,241,237,.66); --hero-line:rgba(238,241,237,.14);
-    --seal-bg:radial-gradient(circle at 50% 30%, #2A302C 0%, #181C1A 70%);
-    --empty-bg:rgba(24,28,26,.6); --ov-bg:rgba(4,8,6,.84);
+    --ink:#0D1812; --abyss:#15241B; --deep:#15241B; --tide:#1B2E22; --reef:#22382A;
+    --line:#24352A; --line-2:#2F4236; --line-3:#4A5E50;
+    --accent:#B9DBA0; --accent-h:#CBE6B6; --accent-on:#0D1812;
+    --accent-ink:#B9DBA0; --accent-ink-on:#0D1812;
+    --accent-soft:rgba(185,219,160,.1);
+    --foam:#EEF2EA;
+    --t1:#EEF2EA; --t2:#C9D3CB; --t3:#A9B7AD; --t4:#A9B7AD;
+    --ok:#B9DBA0; --warn:#F0A94F; --warn-strong:#F5C27F; --crit:#FF9B8F; --wait:#A9B7AD;
+    --gold:#F0A94F; --gold-soft:rgba(240,169,79,.12);
+    --chart-mark:#A9B7AD; --grid:#2F4236; --grid-soft:#1B2E22;
+    --d1:#D7DED8; --d2:#A9B7AD; --d3:#4A5E50;
+    --on-d1:#0D1812; --on-d2:#0D1812; --on-d3:#EEF2EA;
+    --c-renda:#3E7A55; --c-inf:#7FB069; --c-op:#8A958D; --c-neutral:rgba(238,242,234,.12);
+    --c-renda-on:#FFFFFF; --c-inf-on:#0D1812; --c-op-on:#0D1812;
+    --c-orig-1:#A9B7AD; --c-orig-2:#4A5E50; --c-orig-1-on:#0D1812; --c-orig-2-on:#EEF2EA;
+    --page-bg:linear-gradient(#0D1812,#0D1812);
+    --rail-bg:#0D1812;
+    --topbar-bg:rgba(13,24,18,.88);
+    --hero-bg:linear-gradient(#15241B,#15241B);
+    --hero-sub:#A9B7AD; --hero-line:rgba(238,242,234,.14);
+    --seal-bg:#15241B;
+    --empty-bg:rgba(21,36,27,.6); --ov-bg:rgba(4,8,6,.84);
     --sh:none;
   }
 }
 
 /* TEMA ESCURO: escolha explícita no seletor do topo */
 :root[data-theme="dark"] {
-  --ink:#111413; --abyss:#181C1A; --deep:#181C1A; --tide:#212623; --reef:#2A302C;
-  --line:#262B28; --line-2:#333A36; --line-3:#444C47;
-  --accent:#7FD99A; --accent-h:#9BE6B1; --accent-on:#0B1A11;
-  --accent-ink:#7FD99A; --accent-ink-on:#0B1A11;
-  --accent-soft:rgba(127,217,154,.1);
-  --foam:#F4F6F5;
-  --t1:#EEF1ED; --t2:#B7C0BA; --t3:#98A29B; --t4:#8A948D;
-  --ok:#6FCF8E; --warn:#F0A94F; --warn-strong:#F5C27F; --crit:#F07A66; --wait:#98A29B;
-  --gold:#F3B267; --gold-soft:rgba(243,178,103,.1);
-  --chart-mark:#C5CCC7; --grid:#333A36; --grid-soft:#252A27;
-  --d1:#D7DCD9; --d2:#959C97; --d3:#656D67;
-  --on-d1:#151816; --on-d2:#151816; --on-d3:#F2F5F3;
-  --c-renda:#35A07F; --c-inf:#C97F28; --c-op:#5B8EE0; --c-neutral:rgba(255,255,255,.12);
-    --c-renda-on:#0B1A11; --c-inf-on:#0B1A11; --c-op-on:#0B1A11;
-    --c-orig-1:#8A948D; --c-orig-2:#4A524D; --c-orig-1-on:#0B1A11; --c-orig-2-on:#EEF1ED;
-  --page-bg:linear-gradient(#111413,#111413);
-  --rail-bg:#181C1A;
-  --topbar-bg:rgba(17,20,19,.88);
-  --hero-bg:radial-gradient(80% 140% at 88% 0%, rgba(127,217,154,.07) 0%, rgba(127,217,154,0) 62%), linear-gradient(135deg,#1D221F 0%,#181C1A 52%,#151917 100%);
-  --hero-sub:rgba(238,241,237,.66); --hero-line:rgba(238,241,237,.14);
-  --seal-bg:radial-gradient(circle at 50% 30%, #2A302C 0%, #181C1A 70%);
-  --empty-bg:rgba(24,28,26,.6); --ov-bg:rgba(4,8,6,.84);
+  --ink:#0D1812; --abyss:#15241B; --deep:#15241B; --tide:#1B2E22; --reef:#22382A;
+  --line:#24352A; --line-2:#2F4236; --line-3:#4A5E50;
+  --accent:#B9DBA0; --accent-h:#CBE6B6; --accent-on:#0D1812;
+  --accent-ink:#B9DBA0; --accent-ink-on:#0D1812;
+  --accent-soft:rgba(185,219,160,.1);
+  --foam:#EEF2EA;
+  --t1:#EEF2EA; --t2:#C9D3CB; --t3:#A9B7AD; --t4:#A9B7AD;
+  --ok:#B9DBA0; --warn:#F0A94F; --warn-strong:#F5C27F; --crit:#FF9B8F; --wait:#A9B7AD;
+  --gold:#F0A94F; --gold-soft:rgba(240,169,79,.12);
+  --chart-mark:#A9B7AD; --grid:#2F4236; --grid-soft:#1B2E22;
+  --d1:#D7DED8; --d2:#A9B7AD; --d3:#4A5E50;
+  --on-d1:#0D1812; --on-d2:#0D1812; --on-d3:#EEF2EA;
+  --c-renda:#3E7A55; --c-inf:#7FB069; --c-op:#8A958D; --c-neutral:rgba(238,242,234,.12);
+  --c-renda-on:#FFFFFF; --c-inf-on:#0D1812; --c-op-on:#0D1812;
+  --c-orig-1:#A9B7AD; --c-orig-2:#4A5E50; --c-orig-1-on:#0D1812; --c-orig-2-on:#EEF2EA;
+  --page-bg:linear-gradient(#0D1812,#0D1812);
+  --rail-bg:#0D1812;
+  --topbar-bg:rgba(13,24,18,.88);
+  --hero-bg:linear-gradient(#15241B,#15241B);
+  --hero-sub:#A9B7AD; --hero-line:rgba(238,242,234,.14);
+  --seal-bg:#15241B;
+  --empty-bg:rgba(21,36,27,.6); --ov-bg:rgba(4,8,6,.84);
   --sh:none;
 }
 

@@ -473,8 +473,10 @@ function Painel({ tab, setTab }) {
       <SpriteIcones />
       <aside className="pn-rail">
         <div className="pn-brand">
+          {/* O símbolo da marca, na versão de cada fundo: o CSS mostra uma só (shell.css). */}
           <span className="pn-seal" aria-hidden="true">
-            <img src="/brand/logos/SVG/raizes-icone-app.svg" alt="" />
+            <img className="pn-logo-claro" src="/brand/logos/SVG/raizes-simbolo-positivo.svg" alt="" />
+            <img className="pn-logo-escuro" src="/brand/logos/SVG/raizes-simbolo-negativo.svg" alt="" />
           </span>
           <p className="pn-brand-name">Raízes do Futuro</p>
           <button
@@ -519,6 +521,12 @@ function Painel({ tab, setTab }) {
             </div>
           ))}
         </nav>
+
+        {/* De volta ao site do projeto. */}
+        <a className="pn-voltar" href={ENDERECOS.site} title={recolhido ? t('Voltar ao site') : undefined}>
+          <Icon name="left" />
+          <span className="pn-jlabel">{t('Voltar ao site')}</span>
+        </a>
 
         {/* Status da rede, lido do estado: o único lugar do painel que fala dele. */}
         <div className="pn-netfoot" title={`Solana devnet · slot ${state.slot}`}>

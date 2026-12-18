@@ -252,9 +252,9 @@ Eles continuam no código até cada área ser migrada:
 | Sistema antigo | Arquivo | Usado em |
 | --- | --- | --- |
 | "ilha" | `src/estilos/styles.css` (`--verde`, `--texto`, `--fonte`…) | Painel antigo, página da família, rastreio |
-| Painel | `src/styles/tokens.css` (`--accent`, `--t1`, `--fd`…) | Painel novo, revisão |
+| Painel | `src/styles/tokens.css` (`--accent`, `--t1`, `--fd`…) | Painel novo, revisão. Desde a etapa 8 os valores já são os da identidade nova (branco e névoa, noite no escuro, mata/broto/cinza na divisão, raios 6/8/12, botões em pílula); só os nomes continuam os antigos |
 | Site | `src/estilos/site.css` (`--mint`, `--text`, `--f-body`…, sob `.rf-site`) | Landing, contato, explorar, app da família |
-| Login | `src/landing/styles/variables.css` (`--rf-color-*`, `--rf-font-*`) | Tela de login |
+| Login | `src/landing/styles/variables.css` (`--rf-color-*`, `--rf-font-*`) | Ninguém mais: o login foi para o site na etapa 6b. Sai na limpeza (etapa 7) |
 | Campo e revisão | `--verde`, `--tinta`… dentro de `campo.css` e `revisao.css` | App de campo, revisão |
 
 **Feito (etapa 1):** fontes e pesos. Todas as telas usam só Geist e Geist Mono,
