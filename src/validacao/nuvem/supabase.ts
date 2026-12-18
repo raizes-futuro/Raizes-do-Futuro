@@ -20,6 +20,7 @@ import * as auth from '../../lib/auth.js';
 import type { ConfigSupabase } from '../../lib/auth.js';
 import { dataLoteDe } from '../ancoragem/lote-diario.js';
 import type { DecisaoRevisao, RegistroEvidencia } from '../dominio/tipos.js';
+import type { FamiliaDaLista } from './familias.js';
 import { ErroTransporte } from '../sincronizacao/transporte.js';
 import type { RespostaEnvio, TransporteSincronizacao } from '../sincronizacao/transporte.js';
 
@@ -113,6 +114,10 @@ function mensagemDoBanco(corpo: unknown): string {
   return String(corpo ?? '').slice(0, 200);
 }
 
+/** A base é de antes da migração 12? */
+const colunaFamiliaAusente = (texto: string): boolean =>
+  /familia_id/.test(texto) && /does not exist|schema cache/i.test(texto);
+
 /**
  * Falha que vale para o lote inteiro, e não para um registro: sessão vencida,
  * tabela que não existe, servidor fora. Reenviar depois resolve.
@@ -120,6 +125,10 @@ function mensagemDoBanco(corpo: unknown): string {
 function erroDoLote(status: number, corpo: unknown): ErroTransporte | null {
   const texto = mensagemDoBanco(corpo);
   if (status === 401) return new ErroTransporte('a sessão venceu; entre de novo', true);
+  if (colunaFamiliaAusente(texto)) {
+    return new ErroTransporte(
+      'a base ainda não guarda a família da coleta: aplique supabase/migracoes/12-coleta-chega-na-familia.sql', true);
+  }
   if (status === 404 || /42P01|does not exist|schema cache/i.test(texto)) {
     return new ErroTransporte(
       `a tabela ${TABELA} não existe na base: aplique supabase/migracoes/07-evidencias-coleta.sql`, true);
@@ -132,6 +141,7 @@ function erroDoLote(status: number, corpo: unknown): ErroTransporte | null {
 
 /** A linha que vai para a tabela. A foto não está aqui, e nunca esteve no registro. */
 export function linhaDoRegistro(registro: RegistroEvidencia) {
+  const { familiaId, ...semFamilia } = registro;
   const { conteudo } = registro;
   return {
     id: conteudo.id,
@@ -142,7 +152,8 @@ export function linhaDoRegistro(registro: RegistroEvidencia) {
     hash_conteudo: registro.hashConteudo,
     // O que é do servidor ou da conferência não viaja do celular: o carimbo do
     // servidor é dado pelo servidor, e a decisão, por quem revisa.
-    registro: { ...registro, timestampServidor: null, revisao: null },
+    registro: { ...semFamilia, timestampServidor: null, revisao: null },
+    familia_id: familiaId ?? null,
   };
 }
 
@@ -175,7 +186,13 @@ export class TransporteSupabase implements TransporteSincronizacao {
   }
 
   /** Lança em falha passageira; devolve `ok: false` em recusa por regra. */
-  private async inserir(linhas: ReturnType<typeof linhaDoRegistro>[]) {
+  private async inserir(todas: ReturnType<typeof linhaDoRegistro>[]) {
+    /* Sem nenhuma família no lote, a coluna nem é citada: assim a coleta comum
+       continua subindo para uma base de antes da migração 12. Com família, vai em
+       todas as linhas, porque a API exige as mesmas chaves no lote. */
+    const linhas = todas.some(l => l.familia_id !== null)
+      ? todas
+      : todas.map(({ familia_id: _, ...resto }) => resto);
     const r = await chamar(this.cfg, `${TABELA}?on_conflict=id`, {
       method: 'POST',
       // ignore-duplicates: reenviar o que o servidor já tem não é erro, é o
@@ -209,6 +226,7 @@ interface LinhaEvidencia {
   registro: RegistroEvidencia;
   revisao: DecisaoRevisao | null;
   recebido_em: string;
+  familia_id?: number | null;
 }
 
 /**
@@ -222,9 +240,13 @@ export async function baixarEvidencias(
   opcoes: { limite?: number; buscar?: typeof fetch } = {},
 ): Promise<RegistroEvidencia[]> {
   const limite = opcoes.limite ?? 2000;
-  const r = await chamar(cfg,
-    `${TABELA}?select=registro,revisao,recebido_em&order=recebido_em.desc&limit=${limite}`,
+  const ler = (colunas: string) => chamar(cfg,
+    `${TABELA}?select=${colunas}&order=recebido_em.desc&limit=${limite}`,
     { method: 'GET' }, opcoes.buscar);
+  let r = await ler('registro,revisao,recebido_em,familia_id');
+  if (r.status !== 200 && colunaFamiliaAusente(mensagemDoBanco(r.corpo))) {
+    r = await ler('registro,revisao,recebido_em'); // base de antes da migração 12
+  }
   if (r.status !== 200) {
     throw erroDoLote(r.status, r.corpo) ?? new Error(`a base recusou a leitura: ${mensagemDoBanco(r.corpo)}`);
   }
@@ -232,7 +254,15 @@ export async function baixarEvidencias(
     ...l.registro,
     timestampServidor: l.recebido_em,
     revisao: l.revisao,
+    familiaId: l.familia_id ?? null,
   }));
+}
+
+/** Famílias com autorização ativa: número e código. A base nunca tem o nome. */
+export async function baixarFamilias(cfg: ConfigSupabase, buscar?: typeof fetch): Promise<FamiliaDaLista[]> {
+  const r = await chamar(cfg, 'familias?select=id,codigo&order=codigo.asc', { method: 'GET' }, buscar);
+  if (r.status !== 200) throw new Error(`a base recusou a lista de famílias: ${mensagemDoBanco(r.corpo)}`);
+  return (r.corpo as Array<{ id: number; codigo: string }>).map(f => ({ id: Number(f.id), codigo: f.codigo }));
 }
 
 /** Grava a decisão. Lança se a base não aceitou, para a tela não fingir que gravou. */

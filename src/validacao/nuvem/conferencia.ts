@@ -50,13 +50,15 @@ export async function juntarEvidenciasDaBase(
        neste navegador antes de alguém entrar, e apagar seria perder o trabalho
        de quem revisou. */
     const revisao = registro.revisao ?? local.registro.revisao;
+    const familiaId = registro.familiaId ?? local.registro.familiaId ?? null;
     const mudou =
-      JSON.stringify(local.registro.revisao) !== JSON.stringify(revisao)
+      (local.registro.familiaId ?? null) !== familiaId
+      ||      JSON.stringify(local.registro.revisao) !== JSON.stringify(revisao)
       || local.registro.timestampServidor !== registro.timestampServidor;
     if (mudou) {
       await banco.atualizarRegistro({
         ...local,
-        registro: { ...local.registro, revisao, timestampServidor: registro.timestampServidor },
+        registro: { ...local.registro, revisao, familiaId, timestampServidor: registro.timestampServidor },
       });
       atualizados++;
     }

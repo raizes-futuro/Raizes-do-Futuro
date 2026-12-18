@@ -3,7 +3,7 @@
 --------------------------------------------------------------------------- */
 import { describe, expect, it } from 'vitest';
 import {
-  decidir, ErroDecisao, montarFilaRevisao, resumoRevisao,
+  APROVADA_SEM_RESSALVA, decidir, ErroDecisao, montarFilaRevisao, resumoRevisao,
   TAMANHO_MINIMO_JUSTIFICATIVA, validarPedido,
 } from '../../src/validacao/revisao/decisoes.js';
 import { montarRegistro } from '../../src/validacao/dominio/registro.js';
@@ -163,5 +163,20 @@ describe('efeito da revisão no lote do dia', () => {
     const lote = montarLote('2026-09-14', [pendente]);
     expect(lote.payload.quantidadeRegistros).toBe(1);
     expect(lote.payload.quantidadeSinalizados).toBe(1);
+  });
+});
+
+describe('coleta de família', () => {
+  it('espera decisão mesmo sem alerta, depois das que têm alerta', () => {
+    const comum = registro({ sem: true });
+    const daFamilia = { ...registro({ sem: true, quando: '2026-09-13T12:00:00.000Z' }), familiaId: 1001 };
+    const comAlerta = registro();
+    const fila = montarFilaRevisao([comum, daFamilia, comAlerta]);
+    expect(fila.map(i => i.registro)).toEqual([comAlerta, daFamilia]);
+    expect(resumoRevisao([comum, daFamilia, comAlerta])).toMatchObject({ pendentes: 2, sinalizados: 1 });
+  });
+
+  it('a frase pronta de aprovação sem ressalva passa pela regra da justificativa', () => {
+    expect(APROVADA_SEM_RESSALVA.length).toBeGreaterThanOrEqual(TAMANHO_MINIMO_JUSTIFICATIVA);
   });
 });
