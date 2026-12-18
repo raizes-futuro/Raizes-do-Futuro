@@ -32,7 +32,7 @@
     }
   },
   "$defs": {
-    "classeMaterial": { "enum": ["PET", "aluminio", "vidro", "papelao", "outros"] },
+    "classeMaterial": { "enum": ["PET", "plastico", "aluminio", "vidro", "papelao", "outros"] },
     "conteudo": {
       "type": "object",
       "required": [

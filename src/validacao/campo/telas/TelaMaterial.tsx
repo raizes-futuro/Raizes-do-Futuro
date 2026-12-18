@@ -61,7 +61,7 @@ export default function TelaMaterial({
         )}
 
         <div className="material-lista">
-          {MATERIAIS.map(({ classe, rotulo }) => (
+          {MATERIAIS.map(({ classe, rotulo, exemplo }) => (
             <button
               key={classe}
               className="material-item"
@@ -70,6 +70,7 @@ export default function TelaMaterial({
             >
               <IconeMaterial classe={classe} tamanho={40} className="icone" />
               {rotulo}
+              {exemplo && <span className="material-exemplo">{exemplo}</span>}
             </button>
           ))}
         </div>

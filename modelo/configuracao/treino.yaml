@@ -11,7 +11,7 @@ semente: 42
 
 # Ordem importa: é a ordem dos neurônios de saída, e vai igual para o ONNX,
 # para o JSON do modelo e para a interface do app.
-classes: [PET, aluminio, vidro, papelao, outros]
+classes: [PET, plastico, aluminio, vidro, papelao, outros]
 
 dados:
   diretorio: dados           # relativo a modelo/

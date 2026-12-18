@@ -7,7 +7,7 @@ em silêncio.
 """
 from __future__ import annotations
 
-CLASSES: tuple[str, ...] = ("PET", "aluminio", "vidro", "papelao", "outros")
+CLASSES: tuple[str, ...] = ("PET", "plastico", "aluminio", "vidro", "papelao", "outros")
 
 INDICE_POR_CLASSE: dict[str, int] = {nome: i for i, nome in enumerate(CLASSES)}
 
@@ -15,6 +15,8 @@ INDICE_POR_CLASSE: dict[str, int] = {nome: i for i, nome in enumerate(CLASSES)}
 # para o rótulo humano e o rótulo do modelo nunca saírem de sincronia.
 ROTULOS: dict[str, str] = {
     "PET": "Plástico PET",
+    # Todo plástico que não é garrafa PET: sacola, filme, pote, tampa, copo.
+    "plastico": "Plástico",
     "aluminio": "Alumínio",
     "vidro": "Vidro",
     "papelao": "Papelão",

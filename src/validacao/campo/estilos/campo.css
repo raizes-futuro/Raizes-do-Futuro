@@ -312,6 +312,14 @@ svg { flex-shrink: 0; }
 
 .material-item .icone { color: var(--mata); }
 
+.material-exemplo {
+  margin-top: -4px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-align: center;
+}
+
 .material-item:active { background: var(--broto-fundo); }
 
 .material-item[aria-pressed='true'] {

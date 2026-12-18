@@ -127,7 +127,7 @@ describe('fronteira do dado pessoal', () => {
       merkleRoot: '0x' + '11'.repeat(32),
       quantidadeRegistros: 12,
       pesoTotalKg: 148.5,
-      pesoPorMaterial: { PET: 60, aluminio: 12, vidro: 40, papelao: 30, outros: 6.5 },
+      pesoPorMaterial: { PET: 60, plastico: 0, aluminio: 12, vidro: 40, papelao: 30, outros: 6.5 },
       quantidadeSinalizados: 2,
     })).not.toThrow();
   });
