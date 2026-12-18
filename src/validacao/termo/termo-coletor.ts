@@ -7,8 +7,8 @@
    O aceite é da PESSOA, e não do aparelho. Se outra conta entrar no mesmo
    celular, o termo aparece de novo.
 
-   TERMO_APROVADO = false enquanto a revisão jurídica não termina. E, mesmo com
-   true, o termo não libera se houver campo entre colchetes ou organização de
+   TERMO_APROVADO = true: o jurídico aprovou o texto em dezembro de 2026. Mesmo
+   assim, o termo não libera se houver campo entre colchetes ou organização de
    teste no texto. Enquanto não libera:
      · o app não pede aceite a ninguém
      · nenhuma foto sobe, nem com VITE_ENVIAR_FOTOS=sim
@@ -22,7 +22,7 @@
 import type { ConfigSupabase } from '../../lib/auth.js';
 import { enviarAceite, enviarRetirada } from '../nuvem/supabase.js';
 
-export const TERMO_APROVADO: boolean = false;
+export const TERMO_APROVADO: boolean = true;
 export const VERSAO_TERMO_COLETOR = 'termo-coletor-v1';
 
 export const ABERTURA_TERMO =
