@@ -24,7 +24,7 @@ import { verificarAssinatura } from '../identidade/chave-dispositivo.js';
 import { salConfigurado } from '../identidade/pseudonimo.js';
 import { montarLotes } from '../ancoragem/lote-diario.js';
 import { AncoradoraMock } from '../ancoragem/ancoradora-mock.js';
-import { decidir, ErroDecisao, montarFilaRevisao, resumoRevisao } from './decisoes.js';
+import { decidir, APROVADA_SEM_RESSALVA, ErroDecisao, montarFilaRevisao, resumoRevisao } from './decisoes.js';
 import {
   limparDemonstracao, O_QUE_O_EXEMPLO_MOSTRA, semearDemonstracao, temDemonstracao,
 } from './dados-de-demonstracao.js';
@@ -34,7 +34,7 @@ import { carregarMunicipios, descreverLocal } from '../local/descrever-local.js'
 import type { Municipio } from '../local/descrever-local.js';
 import { TelaCabecalho } from '../../painel/ui/TelaCabecalho.jsx';
 import type { RegistroEvidencia } from '../dominio/tipos.js';
-import { baixarEvidencias, baixarFoto, enviarRevisao, lerConfigNuvem } from '../nuvem/supabase.js';
+import { baixarEvidencias, baixarFamilias, baixarFoto, enviarRevisao, lerConfigNuvem } from '../nuvem/supabase.js';
 import type { ConfigNuvem } from '../nuvem/supabase.js';
 import { exportarColetas } from '../exportacao/exportar-coletas.js';
 import { salvarArquivo } from '../exportacao/foto-para-treino.js';
@@ -128,6 +128,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
 
   /* Revisar na base exige papel de validador ou gestor. Quem coleta, se abrir
      esta tela, vê o que tem no aparelho, como antes. */
+  const [familias, setFamilias] = useState<Map<number, string> | null>(null);
   const revisaNaBase = Boolean(nuvem && sessao?.refresh_token && sessao.papel && PODE_REVISAR.has(sessao.papel.papel));
 
   const ancoradora = useMemo(() => new AncoradoraMock({ rede: 'devnet (simulada)' }), []);
@@ -169,6 +170,9 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
     setEstadoBase({ tipo: 'carregando' });
     try {
       const vindos = await baixarEvidencias(nuvem);
+      // Só para mostrar o código no cartão: sem a lista, aparece o número.
+      const lista = await baixarFamilias(nuvem).catch(() => null);
+      setFamilias(lista && new Map(lista.map(f => [f.id, f.codigo])));
       const { total } = await juntarEvidenciasDaBase(banco, vindos);
       await recarregar(banco);
       setEstadoBase({ tipo: 'ok', total, quando: new Date().toISOString() });
@@ -205,10 +209,20 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
     setErro(null);
     try {
       const atualizado = decidir(registro, {
-        decisao, autor, justificativa,
+        decisao, autor,
+        justificativa: !justificativa.trim() && decisao === 'aprovado' && registro.sinalizacoes.length === 0
+          ? APROVADA_SEM_RESSALVA : justificativa,
+        local: registro.familiaId
+          ? descreverLocal(registro.conteudo.geohash, municipios, registro.conteudo.timestampDispositivo).texto
+          : undefined,
         substituindo: registro.revisao !== null,
       });
       const anterior = guardados.find(g => g.id === registro.conteudo.id)!;
+      /* Decisão só neste navegador tiraria a coleta da lista sem nunca chegar à
+         família, e ninguém perceberia. */
+      if (registro.familiaId && !revisaNaBase && !anterior.demonstracao) {
+        throw new ErroDecisao('Esta coleta é de uma família. Para decidir, entre com um usuário de validador ou gestor.');
+      }
       /* Na base primeiro, e só depois na tela: decisão que aparece aqui e não
          chegou à base seria uma decisão que mais ninguém vê. A demonstração
          nunca esteve na base, e fica só local. */
@@ -220,7 +234,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
     } catch (e) {
       setErro(e instanceof ErroDecisao || e instanceof Error ? e.message : String(e));
     }
-  }, [banco, autor, guardados, recarregar, revisaNaBase, nuvem]);
+  }, [banco, autor, guardados, recarregar, revisaNaBase, nuvem, municipios]);
 
   /* ------------------------------------------------------- exemplo ---------
      A tela le o banco do aparelho, que numa maquina de demonstracao esta vazio.
@@ -405,7 +419,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
         {fila.length === 0 && guardados.length > 0 && (
           <p className="vazio">
             {filtro === 'pendentes'
-              ? 'Nada esperando conferência. Todas as coletas passaram nas checagens.'
+              ? 'Nada esperando conferência.'
               : 'Nenhum registro neste filtro.'}
           </p>
         )}
@@ -415,6 +429,10 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
             item={item}
             municipios={municipios}
             assinaturaConfere={assinaturas.get(item.registro.conteudo.id) ?? null}
+            familia={item.registro.familiaId
+              ? familias?.get(item.registro.familiaId)
+                ?? `nº ${item.registro.familiaId}${familias ? ' (sem autorização ativa)' : ''}`
+              : null}
             aoDecidir={aplicarDecisao}
             verFoto={verFotos && nuvem && !guardados.find(g => g.id === item.registro.conteudo.id)?.demonstracao
               ? () => baixarFoto(nuvem, item.registro.conteudo.id)
@@ -423,7 +441,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
         ))}
       </main>
 
-      {/* A fila de cima só tem coleta com alerta. Aqui entram todas, porque a
+      {/* A fila de cima só tem coleta com alerta ou de família. Aqui entram todas, porque a
           pergunta "onde isso foi coletado?" vale para qualquer uma. */}
       <section className="revisao-lotes revisao-locais">
         <h2>Onde as coletas foram feitas</h2>
@@ -518,12 +536,14 @@ interface PropsCartao {
   item: ItemRevisao;
   municipios: Municipio[] | null;
   assinaturaConfere: boolean | null;
+  /** Código da família dona da coleta, ou null. */
+  familia: string | null;
   aoDecidir: (r: RegistroEvidencia, d: 'aprovado' | 'rejeitado', j: string) => void | Promise<void>;
   /** Presente só com o envio de fotos ligado e papel de quem confere. */
   verFoto?: () => Promise<Blob | null>;
 }
 
-function CartaoRevisao({ item, municipios, assinaturaConfere, aoDecidir, verFoto }: PropsCartao) {
+function CartaoRevisao({ item, municipios, assinaturaConfere, familia, aoDecidir, verFoto }: PropsCartao) {
   const [justificativa, setJustificativa] = useState('');
   const { conteudo, sinalizacoes, revisao } = item.registro;
   const grave = sinalizacoes.some(s => s.gravidade === 'alta');
@@ -541,6 +561,7 @@ function CartaoRevisao({ item, municipios, assinaturaConfere, aoDecidir, verFoto
       </header>
 
       <dl className="dados">
+        {familia && <div><dt>família</dt><dd><b>{familia}</b></dd></div>}
         <div><dt>ponto</dt><dd>{conteudo.pontoColetaId}</dd></div>
         <div>
           <dt>local da coleta</dt>
@@ -568,6 +589,14 @@ function CartaoRevisao({ item, municipios, assinaturaConfere, aoDecidir, verFoto
       </dl>
 
       {verFoto && <FotoDaColeta baixar={verFoto} />}
+
+      {familia && !revisao && (
+        <p className="campo-dica">
+          {sinalizacoes.length === 0 && 'Sem alertas do sistema. '}
+          Ao aprovar, esta coleta aparece no app da família {familia} e conta na divisão da renda
+          da próxima venda.
+        </p>
+      )}
 
       <section className="sinais">
         {sinalizacoes.map(sinal => (
@@ -608,7 +637,9 @@ function CartaoRevisao({ item, municipios, assinaturaConfere, aoDecidir, verFoto
         <textarea
           value={justificativa}
           onChange={e => setJustificativa(e.target.value)}
-          placeholder="O que você verificou? (fica registrado com seu nome e vale como prestação de contas)"
+          placeholder={sinalizacoes.length === 0
+            ? 'Quer anotar algo? (para aprovar, é opcional; para rejeitar, diga o motivo)'
+            : 'O que você verificou? (fica registrado com seu nome e vale como prestação de contas)'}
           rows={2}
         />
         <div className="acoes">
@@ -685,7 +716,7 @@ function FotoDaColeta({ baixar }: { baixar: () => Promise<Blob | null> }) {
 
 const TEXTO_BASE: Record<Exclude<EstadoBase['tipo'], 'ok' | 'erro' | 'carregando'>, string> = {
   'sem-projeto': 'Este site não tem a base compartilhada configurada: a tela mostra só o que está neste navegador.',
-  'sem-sessao': 'Entre no painel do projeto (#/painel) para ver as coletas que os celulares enviaram.',
+  'sem-sessao': 'Entre no painel do projeto (/painel) para ver as coletas que os celulares enviaram.',
   'sem-permissao': 'Seu usuário não tem papel de validador ou gestor: a tela mostra só o que está neste navegador.',
 };
 

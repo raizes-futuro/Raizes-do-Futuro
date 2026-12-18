@@ -13,6 +13,7 @@ import type { ClasseMaterial } from '../dominio/tipos.js';
 
 export const ROTULOS_MATERIAL: Record<ClasseMaterial, string> = {
   PET: 'Plástico PET',
+  plastico: 'Plástico',
   aluminio: 'Alumínio',
   vidro: 'Vidro',
   papelao: 'Papelão',
@@ -20,18 +21,27 @@ export const ROTULOS_MATERIAL: Record<ClasseMaterial, string> = {
 };
 
 /** Nome do desenho de cada material, em icones.tsx (traço da marca, sem emoji). */
-export type NomeIconeMaterial = 'garrafa' | 'lata' | 'vidro' | 'caixa' | 'saco';
+export type NomeIconeMaterial = 'garrafa' | 'pote' | 'lata' | 'vidro' | 'caixa' | 'saco';
 
 export const ICONES_MATERIAL: Record<ClasseMaterial, NomeIconeMaterial> = {
   PET: 'garrafa',
+  plastico: 'pote',
   aluminio: 'lata',
   vidro: 'vidro',
   papelao: 'caixa',
   outros: 'saco',
 };
 
+/** Exemplo curto embaixo do nome, só onde o nome sozinho deixa dúvida: "Plástico
+ *  PET" e "Plástico" ficam lado a lado, e a garrafa é dos dois no senso comum. */
+export const EXEMPLOS_MATERIAL: Partial<Record<ClasseMaterial, string>> = {
+  PET: 'garrafa de bebida',
+  plastico: 'sacola, pote, tampa',
+};
+
 export const MATERIAIS = CLASSES_MATERIAL.map(classe => ({
   classe,
   rotulo: ROTULOS_MATERIAL[classe],
   icone: ICONES_MATERIAL[classe],
+  exemplo: EXEMPLOS_MATERIAL[classe],
 }));

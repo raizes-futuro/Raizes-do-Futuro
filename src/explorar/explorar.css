@@ -135,7 +135,7 @@
   }
   & .ex-top > * { pointer-events: auto; }
   & .logo { justify-self: start; display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  & .logo img { width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .4)); }
+  & .logo img { width: 32px; height: 32px; object-fit: contain; }
   & .logo-txt { display: flex; flex-direction: column; gap: 4px; }
   & .logo b { font-family: var(--rf-fonte-capa); font-weight: 400; font-size: 20px; letter-spacing: .01em; line-height: 1; white-space: nowrap; }
   & .logo small { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; opacity: .85; white-space: nowrap; }

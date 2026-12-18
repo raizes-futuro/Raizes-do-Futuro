@@ -1,0 +1,67 @@
+/* ---------------------------------------------------------------------------
+   Estilos da identidade nova: tokens que mudam com o tema + Tailwind.
+
+   Importe UMA vez, no ponto de entrada da página nova (hoje só a vitrine).
+   Com o preflight desligado, `@tailwind base` só declara as variáveis internas
+   `--tw-*` que as utilidades de transform, ring e sombra usam: não reseta nada
+   das telas antigas.
+
+   Os valores vêm da skill de design (assets/tokens.css) e do protótipo.
+--------------------------------------------------------------------------- */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Medidas com borda e espaço interno incluídos, como no protótipo. Sem o
+     reset do Tailwind, o navegador soma o padding à largura e à altura: um
+     botão de 46px virava 58px. Vale só dentro das páginas novas (a raiz delas
+     leva `data-identidade-nova`), para não mexer nas telas antigas. */
+  [data-identidade-nova],
+  [data-identidade-nova] *,
+  [data-identidade-nova] *::before,
+  [data-identidade-nova] *::after {
+    box-sizing: border-box;
+  }
+
+  :root,
+  [data-theme='light'] {
+    --rf-bg: #ffffff;
+    --rf-soft: #f3f5f0;
+    --rf-ink: #14231a;
+    --rf-mut: #5f6b63;
+    --rf-line: rgba(20, 35, 26, 0.12);
+    --rf-campo: #ffffff;
+    --rf-campo-borda: rgba(20, 35, 26, 0.18);
+    --rf-erro: #b3261e;
+    color-scheme: light;
+  }
+
+  [data-theme='dark'] {
+    --rf-bg: #0d1812;
+    --rf-soft: #15241b;
+    --rf-ink: #eef2ea;
+    --rf-mut: #a9b7ad;
+    --rf-line: rgba(238, 242, 234, 0.14);
+    --rf-campo: #11221a;
+    --rf-campo-borda: rgba(238, 242, 234, 0.24);
+    --rf-erro: #ff9b8f;
+    color-scheme: dark;
+  }
+
+  /* Quem ainda não escolheu segue o sistema (ver darkMode no tailwind.config). */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --rf-bg: #0d1812;
+      --rf-soft: #15241b;
+      --rf-ink: #eef2ea;
+      --rf-mut: #a9b7ad;
+      --rf-line: rgba(238, 242, 234, 0.14);
+      --rf-campo: #11221a;
+      --rf-campo-borda: rgba(238, 242, 234, 0.24);
+      --rf-erro: #ff9b8f;
+      color-scheme: dark;
+    }
+  }
+}

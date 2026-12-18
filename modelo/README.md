@@ -1,8 +1,8 @@
 # Modelo de classificação de material reciclável
 
 Pipeline de treino do classificador que roda dentro do app de campo, offline, no
-celular do catador. Cinco classes: `PET`, `aluminio`, `vidro`, `papelao`,
-`outros`.
+celular do catador. Seis classes: `PET`, `plastico` (o que não é PET),
+`aluminio`, `vidro`, `papelao`, `outros`.
 
 O que este modelo faz e o que não faz:
 

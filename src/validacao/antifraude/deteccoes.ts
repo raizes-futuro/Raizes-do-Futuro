@@ -62,7 +62,7 @@ export const CONFIG_PADRAO: ConfigDeteccao = {
      precisão no que passa sem conferência. Com o modelo carregado, o app de
      campo usa o valor do manifesto; este é o fallback, e um teste falha se os
      dois divergirem. */
-  confiancaMinima: 0.87,
+  confiancaMinima: 0.85,
   limiarHamming: LIMIAR_HAMMING_PADRAO,
   janelaPilhaMin: 45,
   raioPilhaMetros: 200,
@@ -72,6 +72,7 @@ export const CONFIG_PADRAO: ConfigDeteccao = {
   velocidadeMaximaKmh: 30,
   faixaKgPorQuadro: {
     PET: [0.3, 30],
+    plastico: [0.1, 30],
     aluminio: [0.2, 25],
     vidro: [1.5, 90],
     papelao: [0.5, 45],
@@ -87,6 +88,7 @@ export const CONFIG_PADRAO: ConfigDeteccao = {
  *  não o código interno da classe ("papelao"). */
 const NOME_NO_TEXTO: Record<ClasseMaterial, string> = {
   PET: 'PET',
+  plastico: 'plástico',
   aluminio: 'alumínio',
   vidro: 'vidro',
   papelao: 'papelão',

@@ -26,13 +26,17 @@
       "oneOf": [{ "type": "null" }, { "type": "string", "format": "date-time" }],
       "description": "Preenchido quando a fila sobe. Fora do hash, porque no momento da coleta não existe."
     },
+    "familiaId": {
+      "type": ["integer", "null"],
+      "description": "De qual família é a coleta, só o número. Fora do hash, e nunca vai para a cadeia. Opcional."
+    },
     "revisao": {
       "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/revisao" }],
       "description": "Decisão humana. Fora do hash: o sistema sinaliza, a pessoa decide, e a decisão vem depois."
     }
   },
   "$defs": {
-    "classeMaterial": { "enum": ["PET", "aluminio", "vidro", "papelao", "outros"] },
+    "classeMaterial": { "enum": ["PET", "plastico", "aluminio", "vidro", "papelao", "outros"] },
     "conteudo": {
       "type": "object",
       "required": [

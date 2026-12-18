@@ -12,7 +12,7 @@ Entram só os arquivos que a página carrega: `index.html`, `css/`, `js/` e as
 slides ficam no repositório original.
 
 Única diferença em relação ao original: a marca "Raízes do Futuro" na barra
-superior é um link de volta para o site (`/#/site`).
+superior é um link de volta para o site (`/`).
 
 Para atualizar, copie de novo os mesmos arquivos do repositório original e
 refaça o link da marca.

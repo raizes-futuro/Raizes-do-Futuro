@@ -107,6 +107,29 @@ A migração troca a regra (CHECK) de `papeis.signatario` e `assinaturas.signata
 
 Para conferir: `npm test -- autorizacao` tenta assinar em nome de cada signatário pelo id novo.
 
+## Material "plástico" nas coletas (migração 11)
+
+Migração: [`supabase/migracoes/11-material-plastico.sql`](../supabase/migracoes/11-material-plastico.sql).
+
+O app de campo tem seis materiais: PET, plástico (o que não é PET), alumínio, vidro, papelão e outros. A migração acrescenta `plastico` à lista que a tabela `evidencias_coleta` aceita. Nenhuma coleta já gravada muda.
+
+**Rode antes de publicar o app novo**, no SQL Editor, depois da 07. Sem ela, a base recusa toda coleta de plástico. Não depende da 08, 09 nem 10. A consulta no fim do arquivo deve voltar uma linha com `plastico` na lista.
+
+## A coleta do celular chega na família (migração 12)
+
+Migração: [`supabase/migracoes/12-coleta-chega-na-familia.sql`](../supabase/migracoes/12-coleta-chega-na-familia.sql).
+
+1. No app de campo, quem coleta escolhe de qual família é a coleta, pelo código. A lista desce com internet e vale sem ela.
+2. A coleta com família aparece na **Conferência** mesmo sem alerta.
+3. Ao aprovar, o banco cria a entrega em `coletas`, já validada, uma única vez. É dela que saem a lista de entregas no app da família e a divisão da renda.
+4. O valor continua vindo da **venda**: 60%, divididos pelos quilos validados. A aprovação não cria dinheiro, e não existe preço por quilo no sistema.
+
+Trocar a decisão para "rejeitado" retira a entrega, desde que ela ainda não tenha gerado renda. Família sem autorização ativa não pode ter coleta aprovada.
+
+**Cuidado com contagem dupla:** a mesma entrega não pode ser registrada pelo app de campo e também pela tela Coleta do painel ou pelo app da família. O sistema não tem como saber que são a mesma.
+
+**Rode antes de publicar o app novo**, depois da 06, 07 e 11. Sem ela, a coleta com família espera no celular; a coleta sem família sobe normalmente.
+
 ## O canal da família, sem conta
 
 Migração: [`supabase/migracoes/04-contestacoes.sql`](../supabase/migracoes/04-contestacoes.sql).
@@ -158,7 +181,7 @@ As 18 regras foram conferidas num Postgres de verdade, com papéis simulados: gr
 
 ### Como ligar
 
-1. **Aplique as migrações** no SQL Editor, na ordem: `schema.sql`, depois `migracoes/01` a `07`. Num projeto que já tinha as seis primeiras, basta a `07`.
+1. **Aplique as migrações** no SQL Editor, na ordem: `schema.sql`, depois `migracoes/01` a `07`. Num projeto que já tinha as seis primeiras, basta a `07`. Depois, a `11` (material plástico).
 2. **Crie os usuários** em *Authentication → Users → Add user* (marque **Auto Confirm User**): um por catador, e os da coordenação.
 3. **Dê o papel** a cada um, com o UUID da mesma tela:
 

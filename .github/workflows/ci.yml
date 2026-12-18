@@ -51,3 +51,19 @@ jobs:
       # desenvolvimento). Falha com vulnerabilidade alta ou crítica.
       - name: Dependências do app
         run: npm audit --omit=dev --audit-level=high
+
+  # Olha só o que o PR muda no package-lock: barra dependência NOVA (ou nova
+  # versão) com falha alta ou crítica. Complementa o npm audit, que olha tudo
+  # o que já existe.
+  revisao-dependencias:
+    name: Revisão de dependências
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

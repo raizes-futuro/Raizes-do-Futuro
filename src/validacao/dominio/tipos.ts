@@ -14,8 +14,9 @@
    sobre registros antigos, e a prova de inclusão de ontem quebraria hoje.
 --------------------------------------------------------------------------- */
 
-/** Classes que o projeto opera hoje. A ordem é a ordem de saída do modelo. */
-export const CLASSES_MATERIAL = ['PET', 'aluminio', 'vidro', 'papelao', 'outros'] as const;
+/** Classes que o projeto opera hoje, na ordem em que aparecem na tela.
+ *  `plastico` é todo plástico que não é garrafa PET: sacola, filme, pote, tampa. */
+export const CLASSES_MATERIAL = ['PET', 'plastico', 'aluminio', 'vidro', 'papelao', 'outros'] as const;
 export type ClasseMaterial = (typeof CLASSES_MATERIAL)[number];
 
 /** Versão do esquema. Sobe quando o formato do CONTEÚDO muda, porque isso muda o hash. */
@@ -69,6 +70,8 @@ export interface DecisaoRevisao {
   autor: string;
   justificativa: string;
   timestamp: string;
+  /** Nome aproximado do lugar, para a entrega que a família vê. */
+  local?: string;
 }
 
 /**
@@ -125,8 +128,14 @@ export interface RegistroEvidencia {
   sinalizacoes: Sinalizacao[];
   /** Carimbo do servidor, preenchido quando a fila sobe. Fora do hash. */
   timestampServidor: string | null;
-  /** Decisão humana, quando houve sinalização. Fora do hash. */
+  /** Decisão humana: com sinalização, ou com família à espera. Fora do hash. */
   revisao: DecisaoRevisao | null;
+  /**
+   * De qual família é a coleta (só o número). Fora do hash: o conteúdo assinado
+   * vai para a árvore de Merkle e não carrega nada que aponte para uma família.
+   * Ausente ou null = não é de família cadastrada.
+   */
+  familiaId?: number | null;
 }
 
 /** Situação do registro na fila local. */

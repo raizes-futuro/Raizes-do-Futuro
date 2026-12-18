@@ -53,7 +53,7 @@ export default function Rastreio({ codigo }) {
           <EstadoVazio icone="🔍"
             titulo={`${t('Código')} ${codigo || '—'} ${t('não encontrado')}`}
             dica={t('Confira o código impresso na etiqueta. Cada produto tem o seu, no formato RF-XXXX.')} />
-          <a className="voltar-painel" href="#/">{t('ver o projeto')}</a>
+          <a className="voltar-painel" href="/">{t('ver o projeto')}</a>
         </div>
       </div>
     );
@@ -181,7 +181,7 @@ export default function Rastreio({ codigo }) {
           <div className="mini">{t('Mostre para outra pessoa escanear — a história é pública e verificável.')}</div>
         </div>
 
-        <a className="voltar-painel" href="#/">{t('conhecer o projeto Raízes do Futuro')}</a>
+        <a className="voltar-painel" href="/">{t('conhecer o projeto Raízes do Futuro')}</a>
       </div>
     </div>
   );

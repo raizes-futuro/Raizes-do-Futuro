@@ -61,7 +61,7 @@ try {
   secao('1. O celular da família, sem sessão nenhuma');
   nav = await abrirNavegador({ porta: 9355 });
   await nav.cdp('Emulation.setDeviceMetricsOverride', { width: 412, height: 1000, deviceScaleFactor: 1, mobile: true });
-  await nav.cdp('Page.navigate', { url: ALVO + '/#/familia' });
+  await nav.cdp('Page.navigate', { url: ALVO + '/familia' });
   await espera(1200);
   await nav.ev("localStorage.clear(); localStorage.setItem('raizes-tour-v1','visto'); return 1;");
   await nav.cdp('Page.reload', {});
@@ -161,7 +161,7 @@ try {
   } else {
     const op = await abrirNavegador({ porta: 9356 });
     try {
-      await op.cdp('Page.navigate', { url: ALVO + '/#/painel' });
+      await op.cdp('Page.navigate', { url: ALVO + '/painel' });
       await espera(900);
       await op.ev(`
         localStorage.clear();

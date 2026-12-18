@@ -281,6 +281,25 @@ svg { flex-shrink: 0; }
   color: var(--mata);
 }
 
+/* Família da coleta, na tela de conferir */
+.campo-familia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.campo-familia select {
+  min-height: 56px;
+  padding: 0 14px;
+  border: 2px solid var(--mata);
+  border-radius: var(--raio);
+  background: var(--branco);
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--tinta);
+}
+
 /* ------------------------------------------------------------- material --- */
 
 .material-lista {
@@ -311,6 +330,14 @@ svg { flex-shrink: 0; }
 }
 
 .material-item .icone { color: var(--mata); }
+
+.material-exemplo {
+  margin-top: -4px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-align: center;
+}
 
 .material-item:active { background: var(--broto-fundo); }
 

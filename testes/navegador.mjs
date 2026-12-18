@@ -203,7 +203,7 @@ try {
 
   /* ---------- 0. tour de primeira visita ---------- */
   secao('0. Tour de primeira visita do painel');
-  await irParaPrimeiraVisita(ALVO + '/#/painel');
+  await irParaPrimeiraVisita(ALVO + '/painel');
   ok(await ev('return __t.conta(".tour") === 1'), 'tour abre sozinho na primeira visita');
   ok(await ev('return __t.tem("Bem-vindo ao Raízes do Futuro")'), 'passo 1 dá boas-vindas e explica o ciclo');
   ok(await ev('return __t.tem("1 de 11")'), 'contador mostra 1 de 11');
@@ -312,13 +312,13 @@ try {
   await ev('return __t.clicar(".demo-parar")');
   await espera(400);
 
-  await irParaPrimeiraVisita(ALVO + '/#/familia');
+  await irParaPrimeiraVisita(ALVO + '/familia');
   ok(await ev('return __t.conta(".fam-tela.standalone") === 1'), 'rota da família carrega');
   ok(await ev('return __t.conta(".tour") === 0'), 'tour do painel NÃO aparece no app da família');
 
   /* ---------- 1. carga inicial e dashboard ---------- */
   secao('1. Carga inicial · Dashboard');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   ok(await ev('return __t.conta(".tour") === 0'), 'visitante que já viu o tour entra direto no painel');
   ok(await ev('return __t.tem("Para onde foi cada real de setembro")'), 'Dashboard renderiza');
   ok(await ev('return __t.tem("Raízes do Futuro")'), 'cabeçalho presente');
@@ -475,7 +475,7 @@ try {
   /* ---------- 7. app da família ---------- */
   secao('7. App da Família — entrada, saldo, compromissos, extrato');
   // seção autocontida: estado limpo, para a família ainda ter um compromisso pendente
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   const cliqueAba = await ev('return __t.abrirAppFamilia()');
   await espera(500);
   ok(cliqueAba === true, 'abre a aba do App da Família');
@@ -651,7 +651,7 @@ try {
 
   /* ---------- 10. onboarding gamificado ---------- */
   secao('10. Onboarding gamificado (família sem conta)');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   await ev('return __t.abrirAppFamilia()');
   await espera(400);
   const semConta = await ev(`
@@ -742,9 +742,9 @@ try {
     : extratoNovo.renda > 0,
   `extrato novo: vazio orientado, ou já com a renda do trabalho dela (${extratoNovo.linhas} linhas)`);
 
-  /* ---------- 11. rota #/familia ---------- */
-  secao('11. Rota própria #/familia (mobile-first)');
-  await irPara(ALVO + '/#/familia', false);
+  /* ---------- 11. endereço /familia ---------- */
+  secao('11. Endereço próprio /familia (mobile-first)');
+  await irPara(ALVO + '/familia', false);
   await espera(500);
   ok(await ev('return __t.conta(".fam-tela.standalone") === 1'), 'renderiza em modo standalone');
   ok(await ev('return __t.conta("nav.pn-journey") === 0'), 'sem as abas do painel');
@@ -760,18 +760,21 @@ try {
   await ev('return __t.clicar(".voltar-painel")');
   await espera(700);
   ok(await ev('return __t.conta("nav.pn-journey") === 1'), 'o link "Voltar ao painel" abre o painel, não a landing');
-  ok(await ev('return location.hash.indexOf("painel") > -1'), 'e deixa a rota do painel na barra de endereço');
+  ok(await ev('return location.pathname === "/painel"'), 'e deixa /painel na barra de endereço');
 
-  /* A raiz abre o mapa ("Explorar a ilha"), carregado sob demanda com o
-     Leaflet. Espera o mapa montar em vez de um tempo fixo: em máquina lenta,
-     600 ms não bastavam e a asserção lia a tela no meio da troca. */
+  /* O link antigo da raiz (`#/`) abria o mapa e continua abrindo, agora em
+     /mapa. Os `location.hash = '#/…'` deste arquivo são de propósito: provam
+     que link antigo ainda leva ao lugar certo (ver docs/ROTAS.md). Espera o
+     mapa montar em vez de um tempo fixo: em máquina lenta, 600 ms não bastavam
+     e a asserção lia a tela no meio da troca. */
   await ev('window.location.hash = "#/"; return 1;');
   await ev('return new Promise(r => { const t0 = Date.now(); (function f(){ if (document.querySelector(".ex") || Date.now() - t0 > 8000) r(1); else setTimeout(f, 100); })(); })');
-  ok(await ev('return __t.conta("nav.pn-journey") === 0 && __t.conta(".ex") === 1'), 'a raiz não é mais o painel (abre o mapa)');
+  ok(await ev('return __t.conta("nav.pn-journey") === 0 && __t.conta(".ex") === 1'), 'o link antigo da raiz abre o mapa, não o painel');
+  ok(await ev('return location.pathname === "/mapa" && location.hash === ""'), 'e o endereço vira /mapa');
 
   /* ---------- 12. modo demo guiado ---------- */
   secao('12. Modo demo guiado (▶ Ver o ciclo completo)');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   await espera(300);
   await ev('return __t.clicar(".pn-btn", "Ver o ciclo completo")');
   await espera(900);
@@ -844,7 +847,7 @@ try {
 
   /* ---------- 14a. ancoragem do relatório na Solana devnet ---------- */
   secao('14a. Ancoragem do relatório na Solana devnet');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   await ev('return __t.clicar("nav.pn-journey button", "Validação")');
   await espera(900);
   ok(await ev('return __t.tem("não ancorado")'), 'relatório da seed aparece como não ancorado');
@@ -898,7 +901,7 @@ try {
 
   /* ---------- 14b. QR de rastreio do produto ---------- */
   secao('14b. QR de rastreio do produto (jornada da peça)');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   await ev('return __t.clicar("nav.pn-journey button", "Mercado")');
   await espera(600);
 
@@ -942,7 +945,7 @@ try {
         return r ? r.data : null;
       })();
     `);
-    ok(typeof lido === 'string' && lido.includes('#/rastreio/' + codigo),
+    ok(typeof lido === 'string' && lido.includes('/rastreio/' + codigo) && !lido.includes('#'),
       `QR da tela decodifica para a URL de rastreio (${lido})`);
     ok(typeof lido === 'string' && lido.startsWith('http'), 'a URL no QR é absoluta (abre do celular)');
   }
@@ -993,7 +996,7 @@ try {
 
   /* ---------- 14b2. cadastro de família ---------- */
   secao('14b2. Cadastro de família (com consentimento no mesmo formulário)');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   ok(await ev('return __t.abrirSubaba("Cadastro")'), 'abre a aba de Cadastro');
   await espera(600);
   await ev(HELPERS + ' return 1;');
@@ -1109,7 +1112,7 @@ try {
 
   /* ---------- 14b3. meta de poupança ---------- */
   secao('14b3. Meta de poupança (definida pela família, sem tutela)');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   await ev('return __t.abrirAppFamilia()');
   await espera(600);
   await ev(HELPERS + ' return 1;');
@@ -1187,7 +1190,7 @@ try {
 
   /* ---------- 14b4. a família confere e contesta ---------- */
   secao('14b4. Suas entregas e "isso está errado"');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   await ev('return __t.abrirAppFamilia()');
   await espera(600);
   await ev(HELPERS + ' return 1;');
@@ -1310,7 +1313,7 @@ try {
 
   /* ---------- 14c. voz do Tuca ---------- */
   secao('14c. Voz da Tuca (leitura em voz alta, opcional)');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   await ev('return __t.abrirAppFamilia()');
   await espera(600);
   await ev(HELPERS + ' return 1;');
@@ -1354,7 +1357,7 @@ try {
 
   /* ---------- 14d. idioma ---------- */
   secao('14d. Português, inglês e espanhol');
-  await irPara(ALVO + '/#/painel');
+  await irPara(ALVO + '/painel');
   ok(await ev('return __t.conta(".sel-idioma button") === 3'), 'seletor PT/EN/ES no cabeçalho');
   ok(await ev('return document.documentElement.lang === "pt-BR"'), 'português é o padrão');
   ok(await ev('return __t.tem("Para onde foi cada real de setembro")'), 'Dashboard em português');

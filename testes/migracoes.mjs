@@ -122,6 +122,20 @@ const MIGRACOES = [
     semEla: 'com o termo liberado, o aceite fica só no celular e nenhuma foto sobe; o retreino se recusa a rodar',
     mente: false,
   },
+  {
+    n: '11', arquivo: 'migracoes/11-material-plastico.sql',
+    sonda: null, // é troca de CHECK: a consulta no fim do próprio arquivo confere
+    cria: 'o material "plastico" (plástico que não é PET) nas coletas do celular',
+    semEla: 'a base recusa toda coleta de plástico, que fica como recusada no celular',
+    mente: false,
+  },
+  {
+    n: '12', arquivo: 'migracoes/12-coleta-chega-na-familia.sql',
+    sonda: 'evidencias_coleta?select=familia_id&limit=1',
+    cria: 'a ligação: coleta do celular, aprovada, vira entrega da família',
+    semEla: 'coleta com família fica "a enviar" no celular (o app tolera e diz qual migração falta); sem família, nada muda',
+    mente: false,
+  },
 ];
 
 const existe = async sonda => {

@@ -14,6 +14,7 @@
 --------------------------------------------------------------------------- */
 import React from 'react';
 import type { ClasseMaterial, Sinalizacao } from '../../dominio/tipos.js';
+import type { FamiliaDaLista } from '../../nuvem/familias.js';
 import { ROTULOS_MATERIAL } from '../material.js';
 import { IconeAtencao, IconeConfere } from '../icones.js';
 
@@ -23,7 +24,20 @@ export type EstadoLocal =
   | { fase: 'achou'; texto: string }
   | { fase: 'sem' };
 
+/** A escolha da família, do jeito que a tela sabe. */
+export interface EscolhaFamilia {
+  /** Com login feito. Sem login, a pergunta não aparece. */
+  pergunta: boolean;
+  /** null: o celular ainda não recebeu a lista. */
+  lista: FamiliaDaLista[] | null;
+  ultima: number | null;
+  /** undefined = ainda não escolheu; null = não é de família cadastrada. */
+  valor: number | null | undefined;
+  aoEscolher: (id: number | null | undefined) => void;
+}
+
 interface PropsConfirmacao {
+  familia: EscolhaFamilia;
   material: ClasseMaterial;
   pesoTexto: string;
   /** Ponto fixo configurado para o aparelho, ou null quando não há. */
@@ -38,8 +52,10 @@ interface PropsConfirmacao {
 }
 
 export function TelaConfirmacao({
-  material, pesoTexto, pontoColetaId, local, aoBuscarLocal, fotoVaiParaBase, salvando, aoSalvar, aoVoltar,
+  material, pesoTexto, pontoColetaId, local, aoBuscarLocal, familia, fotoVaiParaBase, salvando, aoSalvar, aoVoltar,
 }: PropsConfirmacao) {
+  const falta = familia.pergunta && Boolean(familia.lista?.length) && familia.valor === undefined;
+  const ultima = familia.lista?.find(f => f.id === familia.ultima);
   return (
     <>
       <div className="campo-corpo">
@@ -58,6 +74,28 @@ export function TelaConfirmacao({
           </div>
         </div>
 
+        {familia.pergunta && familia.lista && familia.lista.length > 0 && (
+          <label className="campo-familia">
+            De qual família é esta coleta?
+            <select
+              value={familia.valor === undefined ? '' : String(familia.valor ?? 'nenhuma')}
+              onChange={e => familia.aoEscolher(
+                e.target.value === '' ? undefined : e.target.value === 'nenhuma' ? null : Number(e.target.value))}
+            >
+              <option value="">Escolha a família</option>
+              {ultima && <option value={ultima.id}>{ultima.codigo} (a última)</option>}
+              {familia.lista.filter(f => f !== ultima).map(f => <option key={f.id} value={f.id}>{f.codigo}</option>)}
+              <option value="nenhuma">Não é de família cadastrada</option>
+            </select>
+          </label>
+        )}
+        {familia.pergunta && familia.lista === null && (
+          <p className="campo-dica">
+            Este celular ainda não recebeu a lista de famílias. Se a coleta for de uma família,
+            ligue a internet e espere a lista aparecer aqui antes de guardar.
+          </p>
+        )}
+
         {local.fase === 'sem' && (
           <div className="aviso">
             <b className="aviso-titulo"><IconeAtencao tamanho={24} /> O celular não informou o local.</b>
@@ -74,8 +112,8 @@ export function TelaConfirmacao({
       </div>
 
       <div className="campo-rodape">
-        <button className="botao botao-principal" disabled={salvando} onClick={aoSalvar}>
-          {salvando ? 'Guardando…' : <><IconeConfere tamanho={26} /> Guardar coleta</>}
+        <button className="botao botao-principal" disabled={salvando || falta} onClick={aoSalvar}>
+          {falta ? 'Escolha a família' : salvando ? 'Guardando…' : <><IconeConfere tamanho={26} /> Guardar coleta</>}
         </button>
       </div>
     </>
@@ -87,13 +125,15 @@ interface PropsSucesso {
   /** Onde ficou registrada: "Perto de Salvador, BA" ou "Sem localização". */
   local: string;
   material: ClasseMaterial;
+  /** Código da família, quando a coleta é de uma. */
+  familia: string | null;
   sinalizacoes: Sinalizacao[];
   aoNovaColeta: () => void;
   aoVerFila: () => void;
 }
 
 export function TelaSucesso({
-  pesoTexto, local, material, sinalizacoes, aoNovaColeta, aoVerFila,
+  pesoTexto, local, material, familia, sinalizacoes, aoNovaColeta, aoVerFila,
 }: PropsSucesso) {
   return (
     <>
@@ -105,6 +145,11 @@ export function TelaSucesso({
             {pesoTexto} kg de {ROTULOS_MATERIAL[material]}. Vai subir sozinha quando pegar internet.
           </p>
           <p className="campo-dica"><b>Local:</b> {local}</p>
+          {familia && (
+            <p className="campo-dica">
+              <b>Família:</b> {familia}. A coleta aparece no app dela depois que a coordenação aprovar.
+            </p>
+          )}
         </div>
 
         {sinalizacoes.length > 0 && (

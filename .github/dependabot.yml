@@ -1,0 +1,44 @@
+# Atualizações de dependências, uma vez por semana.
+# Os PRs chegam agrupados (um para as de desenvolvimento, um para as do site)
+# para não encher a lista; cada um passa pelo CI antes de qualquer merge.
+# Correção de segurança não espera a semana: o GitHub abre na hora, se os
+# "Dependabot security updates" estiverem ligados nas configurações.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      desenvolvimento:
+        dependency-type: development
+        update-types: [minor, patch]
+      site:
+        dependency-type: production
+        update-types: [minor, patch]
+    ignore:
+      # Saltos de versão grande mudam a stack e são decididos pela equipe:
+      # Tailwind 4 exige navegador novo, e o app de campo roda em celular antigo.
+      - dependency-name: tailwindcss
+        update-types: [version-update:semver-major]
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+      - dependency-name: vite
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'

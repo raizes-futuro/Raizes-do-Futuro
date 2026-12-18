@@ -50,6 +50,14 @@ const DESENHOS: Record<NomeIconeMaterial, React.ReactNode> = {
       <path d="M9.5 17h13M9.5 22h13" />
     </>
   ),
+  /* plástico que não é PET: pote com tampa larga */
+  pote: (
+    <>
+      <rect x="6" y="6" width="20" height="5" rx="2" />
+      <path d="M8 11l1.6 14.4A3 3 0 0 0 12.6 28h6.8a3 3 0 0 0 3-2.6L24 11" />
+      <path d="M9.1 17.5h13.8" />
+    </>
+  ),
   /* lata de alumínio: cilindro com aro e o anel de abrir */
   lata: (
     <>

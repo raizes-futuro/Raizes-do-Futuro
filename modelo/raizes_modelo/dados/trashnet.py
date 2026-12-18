@@ -13,6 +13,7 @@ import requests
 from tqdm import tqdm
 
 from .mapeamento import da_trashnet
+from .trashnet_plastico import classe_da_foto
 
 NOME_ZIP = "trashnet.zip"
 
@@ -63,9 +64,14 @@ def organizar(extraido: Path, saida: Path, papel_como_papelao: bool = True) -> d
         if classe is None:
             print(f"[trashnet] pasta ignorada: {pasta.name}")
             continue
-        alvo = saida / classe
-        alvo.mkdir(parents=True, exist_ok=True)
         for foto in sorted(pasta.glob("*.jpg")):
+            if pasta.name == "plastic":
+                # a pasta mistura PET com outros plásticos: foto a foto
+                classe = classe_da_foto(int(foto.stem.removeprefix("plastic")))
+                if classe is None:
+                    continue
+            alvo = saida / classe
+            alvo.mkdir(parents=True, exist_ok=True)
             destino = alvo / f"trashnet-{pasta.name}-{foto.name}"
             if not destino.exists():
                 shutil.copy2(foto, destino)

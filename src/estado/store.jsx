@@ -410,7 +410,7 @@ export const vendaPorRastreio = (state, codigo) =>
 
 /** URL absoluta que vai dentro do QR — precisa ser absoluta para o celular abrir. */
 export const urlRastreio = codigo =>
-  `${location.origin}${location.pathname}#/rastreio/${codigo}`;
+  `${location.origin}/rastreio/${encodeURIComponent(codigo)}`;
 
 /** "Vacinação em dia (2 crianças)" → "vacinação em dia" (extrato lido pela família). */
 function simplificar(tipo) {

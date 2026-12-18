@@ -5,6 +5,7 @@
    rede": nenhuma das funções exercitadas aqui toca em `fetch`, e o transporte
    nem é construído.
 --------------------------------------------------------------------------- */
+import { readFileSync } from 'node:fs';
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BancoLocal } from '../../src/validacao/armazenamento/bd.js';
@@ -15,6 +16,9 @@ import type { RascunhoColeta } from '../../src/validacao/campo/registro-de-campo
 import { aplicarTecla, pesoValido, textoParaPeso } from '../../src/validacao/campo/telas/TelaPeso.js';
 import { ROTULOS_MATERIAL, MATERIAIS } from '../../src/validacao/campo/material.js';
 import { CLASSES_MATERIAL } from '../../src/validacao/dominio/tipos.js';
+import type { ClasseMaterial } from '../../src/validacao/dominio/tipos.js';
+import { conferirManifesto, conferirSaidas } from '../../src/validacao/ia/classificador.js';
+import type { ManifestoModelo } from '../../src/validacao/ia/classificador.js';
 import { hashConfere } from '../../src/validacao/dominio/registro.js';
 import { validarRegistro } from '../../src/validacao/dominio/esquema-evidencia.js';
 import { montarLote } from '../../src/validacao/ancoragem/lote-diario.js';
@@ -196,7 +200,39 @@ describe('teclado do peso', () => {
   });
 });
 
+describe('classes do modelo publicado', () => {
+  const publicado = JSON.parse(readFileSync(
+    new URL('../../public/modelo/classificador.json', import.meta.url), 'utf8')) as ManifestoModelo;
+  const com = (classes: string[]) => ({ ...publicado, classes: classes as ClasseMaterial[] });
+
+  it('o modelo que está no ar carrega neste app', () => {
+    expect(() => conferirManifesto(publicado)).not.toThrow();
+  });
+
+  it('aceita o modelo anterior à classe plástico e o atual', () => {
+    expect(() => conferirManifesto(com(['PET', 'aluminio', 'vidro', 'papelao', 'outros']))).not.toThrow();
+    expect(() => conferirManifesto(com([...CLASSES_MATERIAL]))).not.toThrow();
+  });
+
+  it('recusa modelo de uma versão com a lista de outra', () => {
+    expect(() => conferirSaidas(5, com([...CLASSES_MATERIAL]))).toThrow(/versões diferentes/);
+    expect(() => conferirSaidas(6, com([...CLASSES_MATERIAL]))).not.toThrow();
+  });
+
+  it('recusa ordem trocada, classe faltando e classe desconhecida', () => {
+    expect(() => conferirManifesto(com(['aluminio', 'PET', 'vidro', 'papelao', 'outros']))).toThrow();
+    expect(() => conferirManifesto(com(['PET', 'aluminio', 'vidro', 'papelao']))).toThrow();
+    expect(() => conferirManifesto(com(['PET', 'aluminio', 'vidro', 'papelao', 'outros', 'isopor']))).toThrow();
+  });
+});
+
 describe('rótulos de material', () => {
+  it('a base aceita os mesmos materiais que o app oferece (migração 11)', () => {
+    const sql = readFileSync(new URL('../../supabase/migracoes/11-material-plastico.sql', import.meta.url), 'utf8');
+    const lista = /check \(material in \(([^)]+)\)\)/.exec(sql)![1]!;
+    expect(lista.split(',').map(c => c.trim().replace(/'/g, ''))).toEqual([...CLASSES_MATERIAL]);
+  });
+
   it('cobrem todas as classes do modelo, sem sobrar nem faltar', () => {
     expect(Object.keys(ROTULOS_MATERIAL).sort()).toEqual([...CLASSES_MATERIAL].sort());
     expect(MATERIAIS).toHaveLength(CLASSES_MATERIAL.length);
