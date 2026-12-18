@@ -116,8 +116,11 @@ try {
   await espera(4000);
 
   ok(await ev(`return !!document.querySelector('.campo-topo h1')`), 'cabeçalho renderizou');
-  ok(await ev(`return document.querySelector('.botao-gigante')?.textContent.includes('Nova coleta')`),
-    'botão principal presente');
+  ok(await ev(`return document.querySelector('.botao-gigante')?.textContent.includes('Raízes Família')
+    && /^https?:/.test(document.querySelector('.botao-gigante').href)`),
+    'o botão principal leva ao app Raízes Família, onde a coleta é feita agora');
+  ok(await ev(`return ![...document.querySelectorAll('button')].some(b => b.textContent.includes('Nova coleta'))`),
+    'não se registra mais coleta por aqui');
   ok(await ev(`return document.querySelectorAll('.fila-caixa').length === 3`),
     'resumo da fila presente');
   ok(await ev(`
@@ -139,13 +142,6 @@ try {
     console.log('  ⏭  modelo não exportado, checagem do manifesto pulada');
   }
 
-  const passo = await ev(`
-    [...document.querySelectorAll('button')]
-      .find(b => b.textContent.includes('Nova coleta')).click();
-    await new Promise(r => setTimeout(r, 400));
-    return document.querySelector('.campo-pergunta')?.textContent ?? '(nada)';
-  `);
-  ok(passo.includes('Fotografe'), `o fluxo começa pela foto: "${passo}"`);
 
   console.log('\n--- painel de revisão (revisao.html) ---');
   await cdp('Page.navigate', { url: `${ALVO}/revisao.html` });

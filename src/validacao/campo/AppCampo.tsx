@@ -525,7 +525,6 @@ export default function AppCampo() {
             contagem={contagem}
             online={online}
             sincronizando={sincronizando}
-            aoRegistrar={() => { limpar(); setPasso('foto'); }}
             aoSincronizar={() => { void sincronizar({ manual: true }); }}
             aoVerFila={() => setPasso('fila')}
             diasAteApagar={diasAteApagar(fotosGuardadas.maisAntiga)}

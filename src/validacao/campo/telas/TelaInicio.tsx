@@ -11,7 +11,9 @@
 import React from 'react';
 import type { SituacaoFila } from '../../dominio/tipos.js';
 import { ROTULOS_MATERIAL } from '../material.js';
-import { IconeAtencao, IconeCamera } from '../icones.js';
+import { IconeAtencao } from '../icones.js';
+/** O app Raízes Família, onde a coleta é feita agora. O mesmo endereço de src/config.js (URL_APP). */
+const URL_APP: string = import.meta.env['VITE_URL_APP'] || 'https://raizesfamilia-uniwork.vercel.app';
 import type { RegistroGuardado } from '../../armazenamento/bd.js';
 import { descreverLocal } from '../../local/descrever-local.js';
 import type { Municipio } from '../../local/descrever-local.js';
@@ -20,7 +22,6 @@ interface PropsInicio {
   contagem: Record<SituacaoFila, number>;
   online: boolean;
   sincronizando: boolean;
-  aoRegistrar: () => void;
   aoSincronizar: () => void;
   aoVerFila: () => void;
   /** Dias até a foto mais antiga ser apagada, quando isso está perto. */
@@ -40,7 +41,7 @@ interface PropsInicio {
 export const DIAS_DE_AVISO = 7;
 
 export function TelaInicio({
-  contagem, online, sincronizando, aoRegistrar, aoSincronizar, aoVerFila, diasAteApagar, aoExportar,
+  contagem, online, sincronizando, aoSincronizar, aoVerFila, diasAteApagar, aoExportar,
   conta, aoEntrar, aoSair,
 }: PropsInicio) {
   const pendentes = contagem.pendente + contagem.enviando;
@@ -50,9 +51,13 @@ export function TelaInicio({
   return (
     <>
       <div className="campo-corpo">
-        <h2 className="campo-pergunta">Registrar coleta</h2>
+        {/* A coleta agora é feita no app Raízes Família, pela família ou pela equipe
+            (modo agente), com a mesma foto, a mesma IA e a mesma Conferência. Este app
+            só termina de enviar o que ficou guardado no celular. */}
+        <h2 className="campo-pergunta">A coleta mudou para o app Raízes Família</h2>
         <p className="campo-dica">
-          Funciona sem internet. O aplicativo guarda e envia sozinho depois.
+          Lá você registra com a mesma foto e a mesma IA. A família registra a dela; a equipe
+          registra pelo modo agente, escolhendo a família. Aqui só termina de enviar o que ficou guardado.
         </p>
 
         <div className="fila-resumo">
@@ -107,10 +112,9 @@ export function TelaInicio({
       </div>
 
       <div className="campo-rodape">
-        <button className="botao botao-principal botao-gigante" onClick={aoRegistrar}>
-          <IconeCamera tamanho={44} />
-          Nova coleta
-        </button>
+        <a className="botao botao-principal botao-gigante" href={URL_APP}>
+          Abrir o app Raízes Família
+        </a>
         {podeEnviar && aEnviar > 0 && (
           <button
             className="botao botao-secundario"
