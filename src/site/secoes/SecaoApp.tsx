@@ -17,6 +17,52 @@ function Confere() {
   );
 }
 
+/** A tela do app com o saldo da família e o bônus dos filhos (valores de
+    exemplo). Aparece aqui e no último passo da demonstração, na página do app.
+    Lá ela é pequena e vai sem a nota "valores de exemplo", que esbarrava nos
+    botões; a nota embaixo da demonstração já diz que os dados são de exemplo. */
+export function CelularDaFamilia({ className, pequeno }: { className?: string; pequeno?: boolean }) {
+  return (
+    <Celular
+      rotulo="Tela do app Raízes Família: o dinheiro das entregas e o bônus dos filhos, com valores de exemplo"
+      canto={
+        <span className="rounded-xs border border-solid border-line px-1.5 py-0.5 text-rotulo font-semibold tracking-normal">
+          A+
+        </span>
+      }
+      pequeno={pequeno}
+      nota={pequeno ? null : undefined}
+      className={className}
+    >
+      <p className="m-0 text-saudacao">Oi, família da Maria</p>
+      <div className="flex flex-col gap-0.5 rounded-lg bg-mata p-3.5 text-white">
+        <small className="text-celular-mini text-sobre-mata">Dinheiro das entregas</small>
+        <b className="text-saldo">R$ 1.548</b>
+        <span className="text-celular-nota text-broto-claro">pago pelo trabalho, sem condição</span>
+      </div>
+      <div className="flex flex-col gap-1.75 rounded-lg bg-white px-3.5 py-3 shadow-contorno">
+        <small className="text-celular-mini text-mut">Bônus dos filhos</small>
+        {['Vacina', 'Matrícula', 'Frequência'].map(item => (
+          <div key={item} className="flex items-center justify-between">
+            <span>{item}</span>
+            <Confere />
+          </div>
+        ))}
+        <b className="text-pequeno font-semibold text-mata">R$ 30 liberados</b>
+      </div>
+      <div className="mt-auto grid grid-cols-2 gap-2">
+        <span className="flex h-10.5 items-center justify-center gap-1.5 rounded-full bg-tinta text-botao-celular text-white">
+          <Icone nome="ouvir" className="size-4" />
+          Ouvir
+        </span>
+        <span className="flex h-10.5 items-center justify-center gap-1.5 rounded-full bg-botao-celular text-botao-celular text-tinta">
+          Sacar via Pix
+        </span>
+      </div>
+    </Celular>
+  );
+}
+
 export function SecaoApp() {
   return (
     <section id="oapp" className="pt-secao">
@@ -37,41 +83,7 @@ export function SecaoApp() {
 
         <div className="relative flex justify-center max-menu:order-first">
           <span aria-hidden="true" className="halo-app" />
-          <Celular
-            rotulo="Tela do app Raízes Família: o dinheiro das entregas e o bônus dos filhos, com valores de exemplo"
-            canto={
-              <span className="rounded-xs border border-solid border-line px-1.5 py-0.5 text-rotulo font-semibold tracking-normal">
-                A+
-              </span>
-            }
-            className="relative -rotate-3"
-          >
-            <p className="m-0 text-saudacao">Oi, família da Maria</p>
-            <div className="flex flex-col gap-0.5 rounded-lg bg-mata p-3.5 text-white">
-              <small className="text-celular-mini text-sobre-mata">Dinheiro das entregas</small>
-              <b className="text-saldo">R$ 1.548</b>
-              <span className="text-celular-nota text-broto-claro">pago pelo trabalho, sem condição</span>
-            </div>
-            <div className="flex flex-col gap-1.75 rounded-lg bg-white px-3.5 py-3 shadow-contorno">
-              <small className="text-celular-mini text-mut">Bônus dos filhos</small>
-              {['Vacina', 'Matrícula', 'Frequência'].map(item => (
-                <div key={item} className="flex items-center justify-between">
-                  <span>{item}</span>
-                  <Confere />
-                </div>
-              ))}
-              <b className="text-pequeno font-semibold text-mata">R$ 30 liberados</b>
-            </div>
-            <div className="mt-auto grid grid-cols-2 gap-2">
-              <span className="flex h-10.5 items-center justify-center gap-1.5 rounded-full bg-tinta text-botao-celular text-white">
-                <Icone nome="ouvir" className="size-4" />
-                Ouvir
-              </span>
-              <span className="flex h-10.5 items-center justify-center gap-1.5 rounded-full bg-botao-celular text-botao-celular text-tinta">
-                Sacar via Pix
-              </span>
-            </div>
-          </Celular>
+          <CelularDaFamilia className="relative -rotate-3" />
         </div>
       </Largura>
     </section>

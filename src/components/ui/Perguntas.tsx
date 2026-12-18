@@ -11,6 +11,8 @@ type Props = {
   itens: Pergunta[];
   /** O primeiro item já vem aberto (padrão do protótipo). */
   primeiraAberta?: boolean;
+  /** Ocupa a largura toda (página do app), em vez de no máximo 780px. */
+  cheia?: boolean;
   className?: string;
 };
 
@@ -19,9 +21,9 @@ type Props = {
  * pelo leitor de tela sem JavaScript nenhum. O ícone de mais vira menos e a
  * resposta desliza (grid 0fr → 1fr); com menos movimento, abre direto.
  */
-export function Perguntas({ itens, primeiraAberta = true, className }: Props) {
+export function Perguntas({ itens, primeiraAberta = true, cheia, className }: Props) {
   return (
-    <div className={juntar('w-full max-w-perguntas font-sans', className)}>
+    <div className={juntar('w-full font-sans', !cheia && 'max-w-perguntas', className)}>
       {itens.map((item, i) => (
         <details
           key={item.pergunta}

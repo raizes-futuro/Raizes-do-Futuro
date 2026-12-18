@@ -333,7 +333,8 @@ src/
     brand/               símbolo 3D da logo (three.js)
   site/                o site novo: página inicial (em /) e marcos (em /marcos), menu, capa em vídeo e rodapé
     secoes/            problema, compromissos, ciclo, cofre, app, metas, próximo passo, equipe, perguntas
-    contato/           a página de contato (em /contato) e as perguntas do formulário
+    contato/           a página de contato (em /contato), com o formulário simples
+    app/               a página do app (em /app), com a demonstração em seis passos
   vitrine/             página de conferência dos componentes (só no npm run dev)
   marca/
     variaveis.css        cores, letra, espaço, raio e sombra das telas antigas (ver docs/DESIGN-SYSTEM.md)
