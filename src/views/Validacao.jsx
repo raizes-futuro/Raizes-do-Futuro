@@ -163,11 +163,7 @@ function Contestacoes() {
               : <Pill tom="ok">nenhuma aberta</Pill>
           }
         />
-        <CardNota>
-          A família pode discordar de qualquer registro no app dela. Num programa que
-          condiciona dinheiro a comprovação, quem é avaliado precisa poder contestar a
-          avaliação, e alguém tem de responder.
-        </CardNota>
+        <CardNota>A família pode contestar qualquer registro pelo app, e a equipe precisa responder.</CardNota>
 
         {lista.length === 0 && (
           <Vazio
@@ -317,9 +313,8 @@ export default function Validacao() {
 
   return (
     <div className="pn-screen">
-      <TelaCabecalho area="Operação · Equipe de território" titulo="A comprovação é presencial. O painel só guarda o resultado.">
-        A equipe de território é quem transforma uma coleta em evidência e uma comprovação em dinheiro
-        proposto. <b>Nada é liberado por uma pessoa sozinha.</b>
+      <TelaCabecalho area="Operação · Equipe de território" titulo="A comprovação é presencial. O painel só guarda o resultado">
+        A equipe de território confere as coletas e as comprovações das crianças. Nada é liberado por uma pessoa sozinha.
       </TelaCabecalho>
 
       {/* O que está esperando a equipe, numa linha só: é o que se lê primeiro. */}
@@ -344,10 +339,7 @@ export default function Validacao() {
                 perceptual, assinatura do aparelho e conferência humana, está na aba
                 Conferência (módulo de Validação de Coleta, ver docs/VALIDACAO.md). */}
             <Nota tipo="w" icone="alert">
-              <b>Validação por confiança.</b> Este botão marca a coleta como validada sem
-              evidência anexada. As coletas registradas pelo app de campo trazem foto,
-              hash perceptual e assinatura do aparelho, e são conferidas na etapa{' '}
-              <b>Conferência</b>.
+              Este botão valida sem evidência anexada. As coletas do app de campo, com foto e assinatura, são conferidas na Conferência da IA.
             </Nota>
 
             <div className="pn-val-lista">
@@ -380,9 +372,7 @@ export default function Validacao() {
               acessorio={comprovadas.length > 0 && <Pill tom="wait">{comprovadas.length} aguardando</Pill>}
             />
             <CardNota>
-              O comprovante nunca sai do aparelho da família: o app calcula o SHA-256 e só o
-              hash é registrado. Ao validar, o cofre multisig <b>cria uma proposta</b> de
-              transferência, que ainda precisa de 2 das 3 assinaturas para executar.
+              O comprovante não sai do celular da família: só o hash é registrado. Validar cria uma proposta no cofre, que precisa de 2 de 3 assinaturas.
             </CardNota>
 
             <div className="pn-val-lista">
@@ -433,10 +423,7 @@ export default function Validacao() {
             <p className="pn-val-rodape">
               <Icon name="shield" className="sm" />
               <span>
-                <b>Governança.</b> Cada comprovação passa por dois agentes da equipe de território; a
-                liberação do dinheiro exige <b>2 de 3 assinaturas</b> no cofre (equipe de território,
-                verificação ambiental e Representante Comunitário); auditoria trimestral por parceiro externo; a
-                família tem canal de recurso com resposta em até 15 dias.
+                Cada comprovação passa por dois agentes. Auditoria trimestral externa, e a família pode recorrer com resposta em até 15 dias.
               </span>
             </p>
           </Card>

@@ -363,10 +363,9 @@ export default function Carteira() {
   const cabecalho = (
     <TelaCabecalho
       area={`Famílias · Carteira ${PROVIDER_CARTEIRA} (${REDE})`}
-      titulo="A conta é da família. A equipe acompanha, nunca gasta."
+      titulo="A conta é da família. A equipe acompanha, nunca gasta"
     >
-      A conta é da família e o PIN fica no celular dela. <b>A operação acompanha, registra o
-      consentimento e destrava, nunca gasta.</b>
+      O PIN fica no celular da família. A equipe registra o consentimento e acompanha o saldo e os compromissos.
     </TelaCabecalho>
   );
 
@@ -411,30 +410,34 @@ export default function Carteira() {
             <RotuloSecao>Saldo</RotuloSecao>
             <Card>
               <div className="pn-saldo">
-                <ValorAnimado valor={f.saldo} className="v" prefixo="" />
+                <ValorAnimado valor={f.saldo} className="v" prefixo="R$ " />
                 <div className="pn-hint">
-                  {MOEDA} · = {fmt(f.saldo)} · 1 {MOEDA.split('/')[0]} = R$ 1,00 (moeda estável)
+                  {MOEDA} · 1 {MOEDA.split('/')[0]} = R$ 1,00
                 </div>
               </div>
 
-              <Ledger style={{ marginTop: 18 }}>
-                <LedgerLinha>
-                  <div>
-                    <span className="k">endereço {REDE}</span>
-                    <div style={{ marginTop: 6 }}>
-                      <HashChip texto={f.carteira.end} rotulo="Copiar endereço" className="pn-chip-largo" />
+              {/* Etapa 8c: os dados técnicos da carteira ficam fechados; abrem com um clique. */}
+              <details className="pn-dados-carteira">
+                <summary>Dados da carteira</summary>
+                <Ledger style={{ marginTop: 12 }}>
+                  <LedgerLinha>
+                    <div>
+                      <span className="k">endereço {REDE}</span>
+                      <div style={{ marginTop: 6 }}>
+                        <HashChip texto={f.carteira.end} rotulo="Copiar endereço" className="pn-chip-largo" />
+                      </div>
                     </div>
-                  </div>
-                </LedgerLinha>
-                <LedgerLinha chave="rede" valor={<Mono>{f.carteira.rede || REDE}</Mono>} />
-                <LedgerLinha chave="provider" valor={<Mono>{f.carteira.provider || PROVIDER_CARTEIRA}</Mono>} />
-                <LedgerLinha
-                  chave="criada em"
-                  valor={<Mono>
-                    {f.carteira.criadaEm}{f.carteira.celular ? ` · recuperação: ${f.carteira.celular}` : ''}
-                  </Mono>}
-                />
-              </Ledger>
+                  </LedgerLinha>
+                  <LedgerLinha chave="rede" valor={<Mono>{f.carteira.rede || REDE}</Mono>} />
+                  <LedgerLinha chave="provider" valor={<Mono>{f.carteira.provider || PROVIDER_CARTEIRA}</Mono>} />
+                  <LedgerLinha
+                    chave="criada em"
+                    valor={<Mono>
+                      {f.carteira.criadaEm}{f.carteira.celular ? ` · recuperação: ${f.carteira.celular}` : ''}
+                    </Mono>}
+                  />
+                </Ledger>
+              </details>
 
               <DestravarPin familia={f} />
 
@@ -467,8 +470,7 @@ export default function Carteira() {
             <RotuloSecao>Compromissos de saúde e educação</RotuloSecao>
             <Card>
               <CardNota>
-                Envie a comprovação (foto da carteira de vacinação, declaração da escola…). O documento fica em ambiente
-                seguro, <b>nunca na rede</b>. Se ainda não der para comprovar, o bônus fica reservado, não é perdido.
+                O documento fica em ambiente seguro, nunca na rede. Sem comprovação, o bônus fica reservado, não se perde.
               </CardNota>
 
               {f.condicoes.length === 0 ? (
@@ -481,7 +483,7 @@ export default function Carteira() {
                       <div>
                         <b>{c.tipo}</b>
                         <Mono style={{ color: 'var(--t4)' }}> {c.mes}</Mono>
-                        <div style={{ marginTop: 7 }}><Pill tom={tom}>{rot}</Pill></div>
+                        {c.status !== 'pendente' && <div style={{ marginTop: 7 }}><Pill tom={tom}>{rot}</Pill></div>}
                       </div>
                       {c.status === 'pendente' && (
                         <Botao tom="ghost" pequeno onClick={() => enviar(c)}>
@@ -493,14 +495,9 @@ export default function Carteira() {
                 })
               )}
 
-              <Nota tipo="i" icone="lamp">
-                <b>Lembrete:</b> a renda do trabalho de coleta é paga por fora e <b>não depende</b> destes compromissos.
-                Aqui é só o bônus adicional do Fundo Infância ({fmt(BONUS_POR_CRIANCA)}/criança/mês).
-              </Nota>
-
-              <p className="pn-hint" style={{ marginTop: 12 }}>
-                Para ver a tela que a família usa no celular, abra a aba <b>App da Família</b> ou acesse
-                <b> {location.origin}/familia</b>.
+              <p className="pn-hint" style={{ marginTop: 16 }}>
+                A renda da coleta não depende destes compromissos. Eles valem só para o bônus do Fundo Infância (
+                {fmt(BONUS_POR_CRIANCA)} por criança por mês).
               </p>
             </Card>
           </Secao>

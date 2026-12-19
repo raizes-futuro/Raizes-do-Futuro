@@ -58,7 +58,7 @@ export const MES = {
   ],
 };
 
-/** Últimas provas na cadeia (modo Apresentação da Visão geral). */
+/** Últimas provas na cadeia. A Visão geral não usa mais (etapa 8c); sai na limpeza. */
 export const PROVAS_RECENTES = [
   ['Bônus liberado · 51 crianças', '3Hy8…pLq2', 'há 2 h'],
   ['Divisão 60/25/15 · venda ESG', '5KxQ…9Qe1', 'ontem'],

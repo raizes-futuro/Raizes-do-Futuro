@@ -23,7 +23,7 @@ export const PASSOS_TOUR = [
   },
   {
     tab: 'dashboard', titulo: 'Visão geral',
-    texto: 'O relatório do mês: de onde veio cada real e para onde foi, do quilo validado até a conta das famílias. No modo Apresentação, cada número mostra a sua fonte; no modo Operação, aparece a fila do dia. Aqui também fica o botão Ver o ciclo completo, que executa a jornada inteira sozinho, narrando cada passo.',
+    texto: 'O relatório do mês: de onde veio cada real e para onde foi, do quilo validado até a conta das famílias. Embaixo fica a fila do dia, com o que espera alguém da equipe. Aqui também fica o botão Ver o ciclo completo, que executa a jornada inteira sozinho, narrando cada passo.',
   },
   {
     tab: 'trilha', titulo: 'Trilha de prova',

@@ -19,14 +19,29 @@
 .pn-onchain-topo .pn-card-n { margin: 0; }
 
 /* ------------------------------------------------------------ regras ------ */
-/* As quatro regras do cofre, numeradas. É a mesma nota do resto do painel, com o
-   número no lugar do ícone: aqui a ordem é conteúdo, não decoração. */
-.pn-regras { display: grid; gap: 8px; }
-.pn-regras .ni {
+/* As quatro regras do cofre, numeradas: o número fica porque a tela cita a
+   "regra 4". Lista com filetes, sem caixas, como o site. */
+.pn-regras { list-style: none; margin: 0; padding: 0; }
+.pn-regras li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--t2);
+}
+.pn-regras li:first-child { border-top: 0; padding-top: 4px; }
+.pn-regras .n {
   font-family: var(--fm);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+  color: var(--t4);
+  padding-top: 2px;
 }
+.pn-regras .t { display: block; }
+.pn-regras .t::first-letter { text-transform: uppercase; }
 
 /* ----------------------------------------------------------- proposta ----- */
 .pn-proposta { margin-bottom: 14px; }
@@ -35,8 +50,7 @@
 /* O verde da marca não entra aqui: a execução é um estado, e estado tem tom
    semântico próprio. O que marca o momento é o contorno, por 2,6s. */
 .pn-proposta.executando {
-  border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
-  box-shadow: inset 2px 0 0 var(--ok);
+  border-top-color: var(--ok);
 }
 
 .pn-proposta-topo {
@@ -77,21 +91,16 @@
 
 .pn-signatarios {
   display: grid;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: var(--rm);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
 }
 .pn-signatario {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  padding: 11px 13px;
-  background: var(--deep);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
 }
-.pn-signatario.assinou { background: var(--tide); }
 
 /* Iniciais enquanto não assinou, traço de confirmação depois: a mudança é de
    desenho, não só de cor, e continua legível em preto e branco. */
@@ -182,11 +191,7 @@
 /* ------------------------------------------------------------ transação --- */
 .pn-tx-lista {
   display: grid;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: var(--rm);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
 }
 .pn-tx {
   display: grid;
@@ -194,18 +199,15 @@
   gap: 13px;
   align-items: center;
   width: 100%;
-  padding: 12px 14px;
+  padding: 12px 8px;
   border: 0;
-  background: var(--deep);
+  border-bottom: 1px solid var(--line);
+  background: none;
   text-align: left;
   font: inherit;
   cursor: pointer;
 }
 .pn-tx:hover { background: var(--tide); }
-.pn-tx.ok { box-shadow: inset 2px 0 0 var(--ok); }
-.pn-tx.warn { box-shadow: inset 2px 0 0 var(--warn); }
-.pn-tx.crit { box-shadow: inset 2px 0 0 var(--crit); }
-.pn-tx.wait { box-shadow: inset 2px 0 0 var(--line-3); }
 
 .pn-tx-slot { display: grid; gap: 1px; text-align: center; }
 .pn-tx-slot b {

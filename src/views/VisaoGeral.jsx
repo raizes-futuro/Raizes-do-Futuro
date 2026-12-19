@@ -1,8 +1,8 @@
-import { useStore, fmt, trunc, tipoTx } from '../estado/store.jsx';
+import { useStore, fmt } from '../estado/store.jsx';
 import { useIdioma } from '../lib/i18n.jsx';
 import { useDemo, useDestaque } from '../componentes/demo.jsx';
 import { Icon } from '../painel/ui/Icones.jsx';
-import { MES as D, PROVAS_RECENTES, TOTAIS } from '../painel/demo/setembro.js';
+import { MES as D, TOTAIS } from '../painel/demo/setembro.js';
 import './visao-geral.css';
 
 /* ---------------------------------------------------------------------------
@@ -10,66 +10,44 @@ import './visao-geral.css';
 
    Os números do mês (quilos, receita, divisão) vêm de
    `painel/demo/setembro.js`, que é DEMONSTRAÇÃO até a equipe decidir a base.
-   A tela diz isso no (?) ao lado do título. A fila de hoje e as provas
-   na cadeia, ao contrário, leem o store: é o que já existe de verdade no
-   painel.
+   A tela diz isso no (?) ao lado do título. A fila de hoje, ao contrário,
+   lê o store: é o que já existe de verdade no painel.
+
+   Etapa 8c: a tela ficou enxuta. Cada número aparece uma vez só (a receita
+   no topo, a divisão embaixo) e as provas na cadeia saíram, porque são a
+   tela seguinte, a Trilha de prova.
 --------------------------------------------------------------------------- */
 
 const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const kg = (v) => v.toLocaleString('pt-BR');
 
-function Kpi({ rotulo, valor, unidade, delta, fonte, chave }) {
+function Kpi({ rotulo, valor, unidade, delta }) {
   return (
-    <div className={`pn-card vg-kpi${chave ? ' key' : ''}`}>
+    <div className="vg-kpi">
       <div className="vg-cap">{rotulo}</div>
       <div className="v">
         {valor}
         {unidade && <small>{unidade}</small>}
       </div>
       {delta && <div className="d">{delta}</div>}
-      <div className="src mode-pr">
-        <Icon name="shield" className="sm" />
-        {fonte}
-      </div>
     </div>
   );
 }
 
 /* ------------------------------------------------- divisão do dinheiro -- */
 /**
- * Para onde foi cada real: duas barras na mesma escala. Em cima, o que entrou
- * no cofre (e de onde veio); embaixo, como o contrato dividiu na entrada.
+ * Para onde foi cada real: uma barra com as três fatias do contrato e, embaixo,
+ * uma coluna por destino com o valor e a regra. A receita total já está no
+ * indicador do topo, então a barra não repete o total nem a origem.
  *
- * Substitui um diagrama de fluxo (Sankey) que começava em quilos e terminava
- * em reais: a largura das faixas cinza não queria dizer nada, e o nó do cofre,
- * sozinho no meio, não acrescentava informação. As duas barras somam o mesmo
- * total, então o olho compara direto.
- *
- * Cada bloco mostra a sua fatia (%) e tem `data-tip` (a camada de dicas do
- * shell mostra o detalhe); a legenda embaixo dá nome e valor. Quando o bloco
- * leva a uma tela, é um botão: clique ou Enter abre a etapa.
+ * Cada bloco leva à tela da etapa: clique ou Enter abre.
  */
 function DivisaoDoMes({ irPara, t }) {
   const T = D.receita;
-  const detalheInfancia = `25% · ${brl(D.bonusLiberado)} ${t('liberados')}, ${brl(D.reservado)} ${t('reservados')}`;
-  const linhas = [
-    {
-      rotulo: t('Receita do mês'),
-      nota: t('De onde veio'),
-      partes: [
-        { nome: t('Empresas (ESG)'), valor: D.esg, cor: 'orig-1', go: 'mercado', tip: `<b>${t('Relatórios para empresas')}</b>${t('Evidência validada vendida como relatório ESG')}: ${brl(D.esg)}` },
-        { nome: t('Turismo'), valor: D.turismo, cor: 'orig-2', go: 'mercado', tip: `<b>${t('Peças para turistas')}</b>${t('Material validado transformado em peças')}: ${brl(D.turismo)}` },
-      ],
-    },
-    {
-      rotulo: t('Divisão automática no contrato'),
-      nota: t('Cofre 2-de-3, antes de qualquer decisão humana'),
-      partes: [
-        { nome: t('Renda das famílias'), valor: D.renda, cor: 'renda', go: 'carteira', tip: `<b>${t('Renda das famílias')}: ${brl(D.renda)}</b>${t('60% · incondicional · 30 famílias')}` },
-        { nome: t('Fundo Infância'), valor: D.infancia, cor: 'inf', go: 'validacao', tip: `<b>${t('Fundo Infância')}: ${brl(D.infancia)}</b>${detalheInfancia}` },
-        { nome: t('Operação'), valor: D.operacao, cor: 'op', go: 'fundo', tip: `<b>${t('Operação')}: ${brl(D.operacao)}</b>${t('15% · validação, logística, infraestrutura')}` },
-      ],
-    },
+  const partes = [
+    { nome: t('Renda das famílias'), valor: D.renda, cor: 'renda', go: 'carteira', nota: t('60% · incondicional · 30 famílias') },
+    { nome: t('Fundo Infância'), valor: D.infancia, cor: 'inf', go: 'validacao', nota: `25% · ${brl(D.bonusLiberado)} ${t('liberados')}, ${brl(D.reservado)} ${t('reservados')}` },
+    { nome: t('Operação'), valor: D.operacao, cor: 'op', go: 'fundo', nota: t('15% · validação, logística, infraestrutura') },
   ];
 
   const clicavel = (go) => ({
@@ -86,43 +64,34 @@ function DivisaoDoMes({ irPara, t }) {
 
   return (
     <div className="vg-div" role="group" aria-label={`${t('Para onde foi cada real de setembro')}: ${brl(T)}`}>
-      {linhas.map((linha) => (
-        <div className="vg-div-linha" key={linha.rotulo}>
-          <div className="vg-div-cab">
-            <span>
-              {linha.rotulo}
-              <small>{linha.nota}</small>
+      <div className="vg-div-barra">
+        {partes.map((p) => {
+          const pct = Math.round((p.valor / T) * 100);
+          return (
+            <div
+              key={p.nome}
+              className="band vg-div-seg"
+              style={{ flexGrow: p.valor, background: `var(--c-${p.cor})`, color: `var(--c-${p.cor}-on)` }}
+              aria-label={`${p.nome}: ${brl(p.valor)} (${pct}%)`}
+              {...clicavel(p.go)}
+            >
+              <span aria-hidden="true">{pct}%</span>
+            </div>
+          );
+        })}
+      </div>
+      <ul className="vg-div-leg">
+        {partes.map((p) => (
+          <li key={p.nome}>
+            <span className="vg-div-nome">
+              <i style={{ background: `var(--c-${p.cor})` }} aria-hidden="true" />
+              {p.nome}
             </span>
-            <b>{brl(T)}</b>
-          </div>
-          <div className="vg-div-barra">
-            {linha.partes.map((p) => {
-              const pct = Math.round((p.valor / T) * 100);
-              return (
-                <div
-                  key={p.nome}
-                  className="band vg-div-seg"
-                  style={{ flexGrow: p.valor, background: `var(--c-${p.cor})`, color: `var(--c-${p.cor}-on)` }}
-                  data-tip={p.tip}
-                  aria-label={`${p.nome}: ${brl(p.valor)} (${pct}%)`}
-                  {...clicavel(p.go)}
-                >
-                  <span aria-hidden="true">{pct}%</span>
-                </div>
-              );
-            })}
-          </div>
-          <ul className="vg-div-leg">
-            {linha.partes.map((p) => (
-              <li key={p.nome}>
-                <i style={{ background: `var(--c-${p.cor})` }} aria-hidden="true" />
-                {p.nome}
-                <b>{brl(p.valor)}</b>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+            <b>{brl(p.valor)}</b>
+            <small>{p.nota}</small>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -176,7 +145,7 @@ function FilaDeHoje({ irPara, t }) {
     [coletasHoje.length, `${coletasHoje.length} ${t('coleta(s) registrada(s) hoje')}`, t('Todas com foto e peso'), 'coleta', ['ok', t('Em dia')]],
   ];
   return (
-    <div className="pn-card pad mode-op">
+    <div className="pn-card pad">
       <h2 className="vg-t">{t('Fila de hoje')}</h2>
       <p className="vg-sub">{t('O que depende de uma pessoa da equipe.')}</p>
       <div className="vg-list">
@@ -191,31 +160,6 @@ function FilaDeHoje({ irPara, t }) {
               {chip}
             </span>
           </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ProvasNaCadeia({ t }) {
-  const { state } = useStore();
-  /* O real primeiro: as últimas transações do store. Sem nenhuma ainda, as
-     da demonstração. */
-  const reais = [...state.transacoes].reverse().slice(0, 4).map((tx) => [tx.desc || tipoTx(tx.tipo).rot, trunc(tx.signature, 8), `slot ${tx.slot}`]);
-  const linhas = reais.length ? reais : PROVAS_RECENTES;
-  return (
-    <div className="pn-card pad mode-pr">
-      <h2 className="vg-t">{t('Últimas provas na cadeia')}</h2>
-      <p className="vg-sub">{t('Registros públicos na Solana devnet. Ninguém consegue apagar ou alterar.')}</p>
-      <div className="vg-list">
-        {linhas.map((r, i) => (
-          <div className="vg-det" key={i}>
-            <span>
-              {r[0]}
-              <small className="mono">{r[1]}</small>
-            </span>
-            <span className="vg-slot">{r[2]}</span>
-          </div>
         ))}
       </div>
     </div>
@@ -259,16 +203,15 @@ export default function VisaoGeral({ irPara }) {
         )}
       </header>
 
-      <div className="vg-g4">
-        <Kpi rotulo={t('Resíduo validado')} valor={TOTAIS.toneladas} unidade="t" delta={<>{kg(D.kg)} kg {t('em setembro')}, <b className="up">+{pctKg}%</b> {t('sobre agosto')}</>} fonte={t('Validado na verificação ambiental')} />
-        <Kpi rotulo={t('Receita do mês')} valor={brl(D.receita)} delta={t('Peças para turistas e relatórios para empresas')} fonte={t('Vendas registradas no Mercado')} />
-        <Kpi rotulo={t('Renda para as famílias')} valor={brl(D.renda)} delta={`${TOTAIS.familias} ${t('famílias')} · ${t('60% da receita, sem condições')}`} fonte={t('Pago pelo contrato na Solana')} chave />
-        <Kpi rotulo={t('Crianças com bônus')} valor={`${TOTAIS.emDia} ${t('de')} ${TOTAIS.criancas}`} delta={`${Math.round((TOTAIS.emDia / TOTAIS.criancas) * 100)}% ${t('com saúde e escola em dia')}`} fonte={t('Comprovado pela equipe de território')} />
+      <div className="vg-kpis">
+        <Kpi rotulo={t('Resíduo validado')} valor={TOTAIS.toneladas} unidade="t" delta={<>{kg(D.kg)} kg {t('em setembro')}, <b className="up">+{pctKg}%</b> {t('sobre agosto')}</>} />
+        <Kpi rotulo={t('Receita do mês')} valor={brl(D.receita)} delta={`${t('Empresas (ESG)')} ${brl(D.esg)} · ${t('Turismo')} ${brl(D.turismo)}`} />
+        <Kpi rotulo={t('Crianças com bônus')} valor={`${TOTAIS.emDia} ${t('de')} ${TOTAIS.criancas}`} delta={`${Math.round((TOTAIS.emDia / TOTAIS.criancas) * 100)}% ${t('com saúde e escola em dia')}`} />
       </div>
 
       <div className={`pn-card pad pn-flow${focoFluxo ? ' ' + focoFluxo : ''}`}>
         <h2 className="vg-t">{t('Para onde foi cada real de setembro')}</h2>
-        <p className="vg-sub">{t('O que entrou no cofre e como o contrato dividiu. Passe o mouse ou toque num bloco para ver o detalhe.')}</p>
+        <p className="vg-sub">{t('O contrato divide sozinho, antes de qualquer decisão humana.')}</p>
         <DivisaoDoMes irPara={irPara} t={t} />
       </div>
 
@@ -283,7 +226,6 @@ export default function VisaoGeral({ irPara }) {
           </div>
         </div>
         <FilaDeHoje irPara={irPara} t={t} />
-        <ProvasNaCadeia t={t} />
       </div>
 
     </div>

@@ -324,14 +324,12 @@ try {
   ok(await ev('return __t.tem("Raízes do Futuro")'), 'cabeçalho presente');
   ok(await ev('return !__t.tem("Boipeba")'), 'cabeçalho não amarra o projeto a um lugar');
   ok(await ev('return __t.tem("Solana")'), 'menciona Solana');
-  /* O donut virou barra horizontal: comparar fatias de pizza é mais difícil
-     do que comparar comprimentos, e a legenda ao lado obrigava a ir e voltar
-     entre cor e nome. O que se afirma continua sendo o mesmo: há um gráfico de
-     quilos por semana e um de receita por fonte, cada um com mais de uma
-     série. */
-  ok(await ev('return __t.conta(".pn-flow .vg-div-seg") === 5'), 'divisão do dinheiro: origem (2 blocos) e destino (3 blocos)');
+  /* Etapa 8c: a Visão geral mostra cada número uma vez só. Três indicadores no
+     topo, uma barra com os 3 destinos do contrato e o gráfico de quilos por
+     semana, agosto e setembro. */
+  ok(await ev('return __t.conta(".pn-flow .vg-div-seg") === 3'), 'divisão do dinheiro: os 3 destinos do contrato');
   ok(await ev('return __t.conta(".vg-bars .vg-bar") === 8'), 'barras: uma por semana, agosto e setembro');
-  ok(await ev('return __t.conta(".vg-kpi") === 4'), 'quatro indicadores, cada um com a sua fonte');
+  ok(await ev('return __t.conta(".vg-kpi") === 3'), 'três indicadores, sem repetir a divisão');
   ok(await ev('return __t.tem("Ver o ciclo completo")'), 'botão do modo demo presente');
   ok(await ev('return __t.conta("nav.pn-journey button") === 8'), '8 telas no menu (Cadastro e App da Família viram subabas)');
 
@@ -843,7 +841,7 @@ try {
   await espera(2200);
   await ev(HELPERS + ' return 1;');
   ok(await ev('return __t.tem("Para onde foi cada real de setembro")'), 'estado inválido é descartado e a seed é recriada');
-  ok(await ev('return __t.conta(".pn-flow .vg-div-seg") === 5 && __t.conta(".vg-bars .vg-bar") === 8'), 'gráficos voltam a renderizar');
+  ok(await ev('return __t.conta(".pn-flow .vg-div-seg") === 3 && __t.conta(".vg-bars .vg-bar") === 8'), 'gráficos voltam a renderizar');
 
   /* ---------- 14a. ancoragem do relatório na Solana devnet ---------- */
   secao('14a. Ancoragem do relatório na Solana devnet');
@@ -1378,7 +1376,7 @@ try {
   await espera(500);
   await ev(HELPERS + ' return 1;');
   console.log('    largura da janela: ' + await ev('return window.innerWidth'));
-  ok(await ev('return __t.tem("No one touches the money alone.")'),
+  ok(await ev('return __t.tem("No one touches the money alone")'),
     'tela de dentro do painel também abre em inglês');
   ok(await ev('return !__t.tem("available in Portuguese only")'),
     'e sem aviso de "só em português"');

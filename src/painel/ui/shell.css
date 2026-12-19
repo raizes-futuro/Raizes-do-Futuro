@@ -155,32 +155,6 @@
   color: var(--gold);
 }
 
-/* Os dois modos. As telas marcam o que é de um modo só; o shell decide. */
-.painel-raizes.modo-pr .mode-op,
-.painel-raizes.modo-op .mode-pr { display: none !important; }
-
-/* Apresentação / Operação: a pílula das abas do site (fundo tinta na escolhida). */
-.pn-seg {
-  display: flex;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--tide);
-  border: 0;
-  flex: none;
-}
-.pn-seg button {
-  padding: 8px 15px;
-  border-radius: 999px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--t3);
-  cursor: pointer;
-}
-.pn-seg button[aria-pressed="true"] { background: var(--t1); color: var(--ink); }
-
 .pn-crumb { margin: 0; font-size: 13px; color: var(--t3); white-space: nowrap; }
 .pn-crumb b { color: var(--t1); font-weight: 600; }
 
@@ -255,7 +229,7 @@
   padding: 12px 28px;
   background: var(--topbar-bg);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  /* sem filete embaixo (etapa 8c): a busca já fecha o topo */
 }
 .pn-ctx { min-width: 0; }
 .pn-ctx .eyebrow {
@@ -438,7 +412,6 @@
 
 @media (max-width: 620px) {
   .pn-crumb-g { display: none; }
-  .pn-seg button { padding: 7px 9px; font-size: 12px; }
   .pn-tbtn .rotulo-longo { display: none; }
 }
 
@@ -520,11 +493,37 @@
 
 /* O tour e o avatar do perfil também vinham com cores fixas do MVP: no tema
    escuro, o texto do tour (que segue o tema) ficava claro sobre cartão branco. */
+/* Etapa 8c: o card fica PARADO. Antes ele crescia ou encolhia a cada passo,
+   conforme o tamanho do texto, e como é preso embaixo o topo pulava. Com
+   altura mínima fixa e os botões sempre no pé, só o texto muda. Sem a faixa
+   colorida em cima, raio 18 e botões em pílula, como no resto da marca. */
 .painel-raizes .tour {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  padding: 20px 22px 14px;
   background: var(--deep);
-  border: 1px solid var(--line-2);
-  border-top: 3px solid var(--accent-ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(13, 24, 18, 0.16);
   color: var(--t1);
+  animation: none;
+}
+.painel-raizes .tour p { flex: 1; font-size: 15px; line-height: 1.6; margin: 12px 0 16px; }
+.painel-raizes .tour-topo b { font-family: var(--fu); font-size: 18px; font-weight: var(--rf-peso-medio); letter-spacing: -0.02em; }
+.painel-raizes .tour-contador { font-family: var(--fm); font-size: 11px; font-weight: var(--rf-peso-medio); letter-spacing: 0.06em; }
+.painel-raizes .tour .acao {
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--accent);
+  color: var(--accent-on);
+  border: 0;
+  box-shadow: none;
+  font-weight: var(--rf-peso-forte);
+}
+.painel-raizes .tour .acao.sec { background: none; color: var(--t1); border: 1px solid var(--line-2); }
+@media (max-width: 620px) {
+  .painel-raizes .tour { min-height: 380px; }
 }
 .painel-raizes .tour-topo b { color: var(--t1); }
 .painel-raizes .tour p { color: var(--t2); }
@@ -534,7 +533,176 @@
 .painel-raizes .tour-pontos i { background: var(--line-2); }
 .painel-raizes .tour-pontos i.feito { background: var(--line-3); }
 .painel-raizes .tour-pontos i.on { background: var(--accent-ink); }
-.painel-raizes .perfil-av.anon { background: var(--tide); border-color: var(--line-2); color: var(--t3); }
 /* Identidade nova: o botão de menu (celular) e o avatar do perfil também são redondos. */
 .painel-raizes .pn-menu-btn,
 .painel-raizes .perfil-av { border-radius: 999px; }
+/* Menu do celular: só o ícone, sem a borda e o fundo da regra antiga
+   `.menu-hamb` (estilos/styles.css). O círculo aparece só no toque. */
+.painel-raizes .pn-menu-btn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  margin-left: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t1);
+  transition: background 0.25s cubic-bezier(.2,.7,.2,1);
+}
+.painel-raizes .pn-menu-btn:hover,
+.painel-raizes .pn-menu-btn:active { background: var(--tide); }
+.painel-raizes .pn-menu-btn svg { width: 22px; height: 22px; }
+
+/* -------------------------------------------- narrador do ciclo completo --- */
+/* Etapa 8c: a barra do "Ver o ciclo completo" no padrão da marca. Mata liso
+   (sem degradê nem azul), rótulo em mono, botão em pílula e progresso em
+   broto. O bloco em foco ganha um anel verde, não mais azul. */
+.painel-raizes .demo-narrador {
+  background: #1f4d33;
+  color: #fff;
+  border: 0;
+  border-radius: 18px;
+  padding: 18px 20px 14px;
+  box-shadow: 0 12px 32px rgba(13, 24, 18, 0.22);
+}
+.painel-raizes .demo-narrador-topo { gap: 14px; }
+.painel-raizes .demo-chip {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--fm);
+  font-size: 11px;
+  font-weight: var(--rf-peso-medio);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b9dba0;
+}
+.painel-raizes .demo-narrador-topo b { font-family: var(--fu); font-size: 17px; font-weight: var(--rf-peso-medio); letter-spacing: -0.02em; color: #fff; }
+.painel-raizes .demo-parar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f4d33;
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--rf-peso-forte);
+  cursor: pointer;
+}
+.painel-raizes .demo-parar:hover { background: #eaefe6; }
+.painel-raizes .demo-narrador p { font-size: 15px; line-height: 1.55; margin: 10px 0 4px; color: rgba(255, 255, 255, 0.86); }
+.painel-raizes .demo-narrador .progresso-trilha { height: 4px; background: rgba(255, 255, 255, 0.18); }
+.painel-raizes .demo-narrador .progresso-fill { background: #b9dba0; }
+/* O véu desfoca a página atrás do bloco em destaque; o bloco fica por cima,
+   com fundo da página até o anel, para ler nítido. A barra sobe para o topo
+   quando o bloco está embaixo (classe em-cima, decidida no demo.jsx). */
+.painel-raizes .demo-veu {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--abyss) 40%, transparent);
+  backdrop-filter: blur(3px);
+}
+.painel-raizes .demo-narrador.em-cima { top: 16px; bottom: auto; }
+.painel-raizes .demo-foco {
+  position: relative;
+  z-index: 70;
+  scroll-margin-top: 150px;
+  background: var(--abyss);
+  animation: foco-marca 1.6s ease-in-out infinite;
+  box-shadow: 0 0 0 20px var(--abyss);
+  outline: 2px solid rgba(127, 176, 105, 0.9);
+  outline-offset: 20px;
+  /* as seções sem cartão zeram o raio; o anel do destaque precisa dele */
+  border-radius: 18px !important;
+}
+@keyframes foco-marca {
+  0%, to { outline-color: rgba(127, 176, 105, 0.45); }
+  50% { outline-color: rgba(127, 176, 105, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .painel-raizes .demo-foco { animation: none; }
+}
+
+/* ------------------------------------------------ menu "⋯" do topo (celular) --- */
+/* No computador os controles ficam soltos na barra, como antes (display:
+   contents faz o invólucro sumir do layout). Até 900px, idioma, tema e "Como
+   funciona" vão para um menu que abre no "⋯": o topo cabe numa linha só, com
+   menu, nome da tela, "⋯" e sino. */
+.pn-mais { display: none; }
+.pn-mais-wrap,
+.pn-top-extra,
+.pn-extra-linha { display: contents; }
+.pn-extra-rot { display: none; }
+
+@media (max-width: 900px) {
+  .painel-raizes .pn-topbar { flex-wrap: wrap; gap: 8px; }
+  .painel-raizes .pn-ctx { flex: 1 1 0; min-width: 0; }
+  .painel-raizes .pn-crumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .painel-raizes .top-acoes { gap: 4px; margin-left: 0; }
+  .painel-raizes .pn-mais-wrap { display: block; position: relative; }
+  .painel-raizes .pn-mais {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: 999px;
+    color: var(--t1);
+  }
+  .painel-raizes .pn-mais:hover,
+  .painel-raizes .pn-mais[aria-expanded='true'] { background: var(--tide); }
+  .painel-raizes .pn-mais svg { width: 22px; height: 22px; }
+  /* o sino perde a borda também: no celular os ícones do topo são só ícones */
+  .painel-raizes .top-acoes .sino { border: 0; background: none; color: var(--t1); }
+  .painel-raizes .top-acoes .sino:hover { background: var(--tide); }
+
+  .painel-raizes .pn-top-extra { display: none; }
+  .painel-raizes .pn-top-extra.aberto {
+    display: grid;
+    gap: 4px;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    width: 240px;
+    padding: 10px;
+    background: var(--deep);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(13, 24, 18, 0.16);
+    animation: pn-extra-entra 0.25s cubic-bezier(.2,.7,.2,1);
+  }
+  .painel-raizes .pn-extra-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 6px 6px 10px;
+  }
+  .painel-raizes .pn-extra-rot { display: inline; font-size: 14px; color: var(--t2); }
+  .painel-raizes .pn-extra-ajuda {
+    justify-content: flex-start;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 10px 10px;
+    padding: 12px 10px 6px;
+    background: none;
+  }
+  .painel-raizes .pn-extra-ajuda .rotulo-longo { display: inline; }
+}
+@keyframes pn-extra-entra {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .painel-raizes .pn-top-extra.aberto { animation: none; }
+}

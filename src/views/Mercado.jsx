@@ -3,7 +3,7 @@ import { useStore, fmt, trunc, SPLIT, urlRastreio } from '../estado/store.jsx';
 import { useToast, ValorAnimado, Modal, QrCode } from '../componentes/ui.jsx';
 import { Icon } from '../painel/ui/Icones.jsx';
 import {
-  Card, CardCabecalho, CardNota, Campo, Botao, Grade, Pill, Vazio,
+  Card, CardCabecalho, CardNota, Campo, Botao, Grade, Vazio,
   Secao, RotuloSecao, Tabela, Nota,
 } from '../painel/ui/primitivos.jsx';
 import { TelaCabecalho } from '../painel/ui/TelaCabecalho.jsx';
@@ -211,17 +211,14 @@ export default function Mercado() {
 
   return (
     <div className="pn-screen">
-      <TelaCabecalho area="Operação · Mercado" titulo="Duas fontes de receita sobre o mesmo resíduo validado.">
+      <TelaCabecalho area="Operação · Mercado" titulo="Duas fontes de receita sobre o mesmo resíduo validado">
         O turista leva a peça, a empresa leva a evidência. <b>A divisão 60/25/15 acontece no
         momento da venda, não no fim do mês.</b>
       </TelaCabecalho>
 
       <Grade colunas={2}>
         <Card>
-          <CardCabecalho
-            titulo="Turismo responsável"
-            acessorio={<Pill tom="wait">{PRODUTOS.length} peças</Pill>}
-          />
+          <CardCabecalho titulo="Turismo responsável" />
           <CardNota>
             Peças feitas com material recuperado no território. Cada compra alimenta o ciclo.
           </CardNota>
@@ -294,10 +291,7 @@ export default function Mercado() {
           </Card>
 
           <Card>
-            <CardCabecalho
-              titulo="Divisão automática da receita"
-              acessorio={<Pill tom="ok">por contrato</Pill>}
-            />
+            <CardCabecalho titulo="Divisão automática da receita" />
             <CardNota>Acumulado do piloto sobre {fmt(state.vendas.reduce((a, v) => a + v.valor, 0))} de receita.</CardNota>
             <Grade colunas={4} style={{ marginTop: 16, gap: 18 }}>
               <div className="pn-kpi">
@@ -316,7 +310,7 @@ export default function Mercado() {
                 <ValorAnimado valor={state.caixas.operacao} className="m" />
               </div>
               <div className="pn-kpi">
-                <div className="l">vendas no piloto</div>
+                <div className="l">Vendas no piloto</div>
                 <div className="v">{state.vendas.length}</div>
               </div>
             </Grade>
