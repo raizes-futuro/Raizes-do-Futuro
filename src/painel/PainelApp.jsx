@@ -534,7 +534,7 @@ function Painel({ tab, setTab }) {
             <div className="pn-mais-wrap" ref={maisRef}>
               <button
                 type="button"
-                className="pn-tbtn pn-mais"
+                className="pn-mais"
                 aria-label={t('Mais opções')}
                 aria-expanded={maisAberto}
                 aria-controls="pn-top-extra"

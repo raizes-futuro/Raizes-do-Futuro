@@ -86,7 +86,7 @@
 
 .capa__hud code {
   font-family: var(--capa-mono);
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0;
 }
 
@@ -138,7 +138,7 @@
   border-radius: 0 10px 10px 0;
   background: linear-gradient(90deg, rgba(9, 22, 14, 0.66), rgba(9, 22, 14, 0.45) 65%, rgba(9, 22, 14, 0));
   color: var(--hm);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
@@ -149,14 +149,14 @@
 
 .capa-marcador span b {
   color: #fff;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: -0.02em;
 }
 
 .capa-marcador span code {
   color: rgba(255, 255, 255, 0.62);
-  font-size: 10.5px;
+  font-size: 0.65625rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -264,7 +264,7 @@
   gap: 2px;
   white-space: nowrap;
   color: #fff;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
@@ -285,12 +285,12 @@
   border-radius: 6px;
   background: rgba(9, 17, 12, 0.86);
   color: #cfe0d3;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .capa-divisao small {
   color: #fff;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
@@ -306,7 +306,7 @@
   margin: 0;
   padding: 6px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .capa-divisao dt {
@@ -356,7 +356,7 @@
 
 .capa__titulo {
   margin: 0;
-  font-size: clamp(48px, 8vw, 112px);
+  font-size: clamp(3rem, 8vw, 7rem);
   font-weight: 400;
   letter-spacing: -0.06em;
   line-height: 0.94;
@@ -365,7 +365,7 @@
 
 .capa__subtitulo {
   margin: 0;
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: rgba(255, 255, 255, 0.9);
 }
 
@@ -385,7 +385,7 @@
 
 .capa__fim h2 {
   margin: 0;
-  font-size: clamp(38px, 5.4vw, 72px);
+  font-size: clamp(2.375rem, 5.4vw, 4.5rem);
   font-weight: 400;
   letter-spacing: -0.055em;
   line-height: 1.04;
@@ -398,7 +398,7 @@
   align-items: center;
   gap: 10px;
   color: #fff;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .capa__dica i {
@@ -466,7 +466,7 @@
   grid-row: span 2;
   padding-top: 4px;
   font-family: var(--capa-mono);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .capa__etapas li::after {
@@ -495,7 +495,7 @@
 }
 
 .capa__etapas b {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   letter-spacing: -0.02em;
 }
@@ -525,11 +525,11 @@
 @media (max-width: 700px) {
   .capa-marcador span {
     padding: 0 0 0 9px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .capa-marcador span b {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .capa-divisao {
