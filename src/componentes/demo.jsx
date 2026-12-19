@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useStore, fmt, BONUS_POR_CRIANCA, PROVIDER_CARTEIRA, REDE } from '../estado/store.jsx';
 import { useToast, BarraProgresso } from './ui.jsx';
+import { Icon } from '../painel/ui/Icones.jsx';
 
 /* ---------------------------------------------------------------------------
    Modo demo guiado: executa o ciclo completo do projeto em passos automáticos,
@@ -171,19 +172,58 @@ export function useDestaque(chave) {
 }
 
 /** Card fixo que narra o passo atual — visível em qualquer aba. */
+/**
+ * A barra que narra o ciclo completo.
+ *
+ * Etapa 8c: ela não cobre mais o que está narrando. A cada passo, a página
+ * rola até o bloco em destaque e a barra vai para o lado (em cima ou embaixo)
+ * em que sobra mais espaço. Um véu desfoca o resto da página, e o bloco em
+ * destaque fica por cima dele, nítido.
+ */
 export function DemoNarrador() {
-  const { rodando, indice, total, passo, parar } = useDemo();
+  const { rodando, indice, total, passo, parar, foco } = useDemo();
+  const [emCima, setEmCima] = useState(false);
+
+  useEffect(() => {
+    if (!rodando) return undefined;
+    let tentativas = 0;
+    let timer;
+    const posicionar = () => {
+      const el = document.querySelector('.demo-foco');
+      /* a tela do passo pode ainda estar carregando: tenta de novo por ~2s */
+      if (!el) {
+        if (tentativas++ < 8) timer = setTimeout(posicionar, 250);
+        else setEmCima(false);
+        return;
+      }
+      const alto = el.getBoundingClientRect().height > window.innerHeight * 0.55;
+      el.scrollIntoView({ block: alto ? 'start' : 'center', behavior: 'smooth' });
+      timer = setTimeout(() => {
+        const r = el.getBoundingClientRect();
+        setEmCima(r.top > window.innerHeight - r.bottom);
+      }, 450);
+    };
+    timer = setTimeout(posicionar, 300);
+    return () => clearTimeout(timer);
+  }, [rodando, indice, foco]);
+
   if (!rodando || !passo) return null;
 
   return (
-    <div className="demo-narrador" role="status" aria-live="polite">
+    <>
+    <div className="demo-veu" aria-hidden="true" />
+    <div className={'demo-narrador' + (emCima ? ' em-cima' : '')} role="status" aria-live="polite">
       <div className="demo-narrador-topo">
-        <span className="demo-chip">▶ Passo {Math.min(indice + 1, total)} de {total}</span>
+        <span className="demo-chip">Passo {Math.min(indice + 1, total)} de {total}</span>
         <b>{passo.rot}</b>
-        <button className="acao sec demo-parar" onClick={parar}>■ Parar</button>
+        <button type="button" className="demo-parar" onClick={parar}>
+          <Icon name="close" className="sm" />
+          Parar
+        </button>
       </div>
       <p key={indice}>{passo.narracao}</p>
       <BarraProgresso pct={(indice + 1) / total * 100} />
     </div>
+    </>
   );
 }

@@ -11,72 +11,61 @@ import './visao-geral.css';
    são transações do cofre (a divisão da venda, a liberação do bônus) trocam o
    código de exemplo pela assinatura real da última transação do mesmo tipo no
    store, quando houver uma, e dizem que o código é real.
+
+   Etapa 8c: sem cartões. À esquerda, o valor e a lista de valores com linhas
+   finas; à direita, a linha do tempo com pontos discretos e o código de cada
+   prova numa linha só.
 --------------------------------------------------------------------------- */
 export default function Trilha() {
   const { state } = useStore();
   const [id, setId] = useState(TRILHAS[0].id);
-  const trilha = TRILHAS.find((x) => x.id === id);
+  const trilha = TRILHAS.find(x => x.id === id);
 
-  const ultimaDoTipo = (tipo) => [...state.transacoes].reverse().find((tx) => tx.tipo === tipo);
+  const ultimaDoTipo = tipo => [...state.transacoes].reverse().find(tx => tx.tipo === tipo);
 
   return (
     <div className="pn-screen tr">
       <header className="tr-head">
-        <span className="vg-cap">Trilha de prova</span>
-        <h1>Um real, do resíduo na praia até a criança.</h1>
-        <p className="lead">
-          Escolha qualquer valor pago e veja todas as provas que ele atravessou. É a resposta para a pergunta que todo
-          investidor faz: como eu sei que o dinheiro chegou?
-        </p>
+        <h1>Um real, do resíduo na praia até a criança</h1>
+        <p className="lead">Escolha um valor pago e veja cada prova que ele atravessou.</p>
       </header>
 
       <div className="tr-grid">
-        <div className="pn-card pad tr-lado">
-          <div className="vg-cap">Rastreando</div>
+        <aside className="tr-lado">
+          <span className="vg-cap">Rastreando</span>
           <div className="tr-valor">{trilha.valor}</div>
-          <p className="vg-sub" style={{ fontSize: 14 }}>
-            {trilha.contexto}
-          </p>
-          <div className="tr-div" />
-          <div className="vg-cap" id="tr-outros">
-            Outros valores para rastrear
+          <p className="tr-contexto">{trilha.contexto}</p>
+
+          <div className="vg-cap tr-cap-lista" id="tr-outros">
+            Valores para rastrear
           </div>
           <div className="tr-outros" role="group" aria-labelledby="tr-outros">
-            {TRILHAS.map((x) => (
-              <button
-                key={x.id}
-                type="button"
-                className="vg-det"
-                aria-pressed={x.id === id}
-                onClick={() => setId(x.id)}
-              >
+            {TRILHAS.map(x => (
+              <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)}>
                 {x.rotulo}
+                {x.id === id && <Icon name="check" className="sm" />}
               </button>
             ))}
           </div>
-          <div className="vg-hint" style={{ marginTop: 16 }}>
-            <Icon name="shield" className="sm" />
-            <div>
-              Os dados das crianças não aparecem aqui. O painel mostra que a comprovação foi feita e por quem, nunca o
-              conteúdo.
-            </div>
-          </div>
-        </div>
 
-        <div className="pn-card pad">
+          <p className="tr-privado">
+            <Icon name="shield" className="sm" />
+            Os dados das crianças não aparecem aqui. O painel mostra que a comprovação foi feita e por quem, nunca o
+            conteúdo.
+          </p>
+        </aside>
+
+        <div>
           <ol className="tr-tl" key={id}>
             {trilha.etapas.map(([titulo, quando, texto, [tipo, codigo, nota], tipoTx], i) => {
               const real = tipoTx ? ultimaDoTipo(tipoTx) : null;
               return (
                 <li key={titulo} style={{ animationDelay: `${i * 0.08}s` }}>
-                  <span className="dot" aria-hidden="true">
-                    {i + 1}
-                  </span>
+                  <span className="dot" aria-hidden="true" />
                   <h3>{titulo}</h3>
                   <div className="when">{quando}</div>
                   <p>{texto}</p>
                   <div className="tr-proof" data-tip={`<b>${tipo}</b>${real ? 'transação real no painel' : nota}`}>
-                    <Icon name="guide" className="sm" />
                     {tipo} <span className="mono">{real ? trunc(real.signature, 6, 4) : codigo}</span>
                     {real && <span className="real">registro real · slot {real.slot}</span>}
                   </div>
@@ -84,7 +73,7 @@ export default function Trilha() {
               );
             })}
           </ol>
-          <p className="vg-demo" style={{ marginTop: 18 }}>
+          <p className="vg-demo">
             Trilhas de demonstração. Os códigos marcados como registro real vêm das transações do cofre neste painel.
           </p>
         </div>

@@ -1,0 +1,99 @@
+/* ============================================================================
+   Conferência da IA dentro do painel, no estilo do site (etapa 8c).
+
+   O módulo de validação tem o próprio estilo (src/validacao/revisao/estilos/
+   revisao.css), mantido por outra frente do projeto. Para não mexer nele, os
+   ajustes de identidade moram aqui e valem só quando a tela aparece dentro do
+   painel (.painel-raizes .revisao.embutido). A página própria (revisao.html)
+   continua como está.
+
+   O que muda: título grande como nas outras telas; os avisos de configuração
+   (base compartilhada, sal de pseudonimização) viram linhas discretas, porque
+   são para quem configura o sistema, não para quem confere; números grandes
+   separados por linhas finas; filtros em pílula; vazio, cartões e tabelas sem
+   moldura; botões em pílula.
+   ========================================================================= */
+.painel-raizes .revisao.embutido .pn-shead h1 {
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: var(--rf-peso-medio);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+/* avisos de configuração: uma linha pequena, sem caixa */
+.painel-raizes .revisao.embutido .revisao-base,
+.painel-raizes .revisao.embutido .revisao-alerta {
+  margin-bottom: var(--rf-espaco-2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: var(--rf-tamanho-legenda);
+  line-height: 1.55;
+  color: var(--t3);
+}
+.painel-raizes .revisao.embutido .revisao-alerta code { font-size: 1em; }
+.painel-raizes .revisao.embutido .revisao-exemplo { border: 0; border-radius: var(--rl); background: var(--tide); }
+
+/* números */
+.painel-raizes .revisao.embutido .revisao-numeros {
+  margin-top: var(--rf-espaco-6);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+.painel-raizes .revisao.embutido .numero-caixa { padding: 20px 20px 8px 0; }
+.painel-raizes .revisao.embutido .numero-caixa + .numero-caixa { padding-left: 20px; }
+.painel-raizes .revisao.embutido .numero-caixa .rotulo {
+  font-family: var(--fm);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+.painel-raizes .revisao.embutido .numero-caixa .numero {
+  margin-top: 6px;
+  font-size: clamp(28px, 2.8vw, 40px);
+  font-weight: var(--rf-peso-medio);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+/* filtros em pílula, como as subabas do painel */
+.painel-raizes .revisao.embutido .revisao-filtros { padding: 4px; border: 0; border-radius: 999px; background: var(--tide); }
+.painel-raizes .revisao.embutido .filtro { padding: 8px 16px; border-radius: 999px; background: none; box-shadow: none; }
+.painel-raizes .revisao.embutido .filtro.ativo { background: var(--t1); color: var(--ink); box-shadow: none; }
+.painel-raizes .revisao.embutido .revisao-autor input { border-radius: var(--rm); }
+
+/* vazio e cartões: seções abertas com filete */
+.painel-raizes .revisao.embutido .vazio,
+.painel-raizes .revisao.embutido .cartao {
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+
+/* títulos das seções e tabelas sem moldura */
+.painel-raizes .revisao.embutido .revisao-lotes { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+.painel-raizes .revisao.embutido .revisao-lotes h2 { font-size: 22px; font-weight: var(--rf-peso-medio); letter-spacing: -0.03em; }
+.painel-raizes .revisao.embutido .revisao-lotes .rolagem { border: 0; border-radius: 0; background: none; }
+.painel-raizes .revisao.embutido .revisao-lotes th {
+  padding-left: 0;
+  font-family: var(--fm);
+  font-size: 11px;
+  font-weight: var(--rf-peso-medio);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t3);
+  background: none;
+}
+.painel-raizes .revisao.embutido .revisao-lotes td { padding-left: 0; }
+
+/* botões em pílula */
+.painel-raizes .revisao.embutido .botao-aprovar,
+.painel-raizes .revisao.embutido .botao-rejeitar,
+.painel-raizes .revisao.embutido .botao-pequeno,
+.painel-raizes .revisao.embutido .vazio-acao button { border-radius: 999px; padding: 9px 18px; }

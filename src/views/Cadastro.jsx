@@ -299,9 +299,8 @@ export default function Cadastro() {
     <div className="pn-screen">
       <TelaCabecalho area="Famílias · Cadastro" titulo="Cadastro de famílias">
         Inclui uma família no piloto. O <b>nome fica só neste aparelho</b>; para a base
-        compartilhada vai apenas o código ({proximoCodigo}). O consentimento é parte
-        deste formulário porque é na frente da família que o termo é lido, e porque
-        sem ele o banco recusa o cadastro.
+        compartilhada vai apenas o código ({proximoCodigo}). Sem o consentimento, o
+        cadastro não é aceito.
       </TelaCabecalho>
 
       {criada && (

@@ -10,10 +10,18 @@
 .pn-simular { max-width: 340px; }
 
 /* ------------------------------------------------------- consentimento ---- */
-/* A faixa na borda é o que diz o estado de longe, junto da pílula, que é o que
-   diz de perto. Cor sozinha nunca carrega o estado. */
-.pn-consent.ok { box-shadow: inset 2px 0 0 var(--ok); }
-.pn-consent.atencao { box-shadow: inset 2px 0 0 var(--warn); }
+/* Etapa 8c: o consentimento é um bloco suave (névoa), com espaço por dentro.
+   A pílula diz o estado; o fundo levemente âmbar avisa de longe quando falta
+   ou vence. Cor sozinha nunca carrega o estado. */
+.pn-card.pn-consent {
+  background: var(--tide);
+  border: 0;
+  border-radius: var(--rl);
+  padding: 20px 22px;
+}
+.pn-card.pn-consent.atencao { background: color-mix(in srgb, var(--warn) 9%, var(--abyss)); }
+.pn-consent .pn-card-n { margin-top: 10px; }
+.pn-consent .pn-btn { margin-top: 16px; }
 
 .pn-consent-topo {
   display: flex;
@@ -172,4 +180,14 @@
 
 @media (max-width: 620px) {
   .pn-pin input { width: 44px; height: 52px; font-size: 20px; }
+}
+
+/* Etapa 8c: endereço, rede, provider e data ficam fechados num "Dados da carteira". */
+.pn-dados-carteira { margin-top: 18px; }
+.pn-dados-carteira summary {
+  cursor: pointer;
+  font-size: var(--rf-tamanho-corpo-pequeno);
+  font-weight: var(--rf-peso-medio);
+  color: var(--accent-ink);
+  list-style-position: inside;
 }

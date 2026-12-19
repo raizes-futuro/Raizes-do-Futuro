@@ -67,10 +67,16 @@ export default function Coleta() {
 
   return (
     <div className="pn-screen">
-      <TelaCabecalho area="Operação · Coleta" titulo="Registrar uma entrega leva menos de um minuto.">
-        O que o coletor faz no celular, na praia, com a sacola ainda na mão: peso, material,
-        local e foto. <b>Menos de um minuto por entrega.</b>
+      <TelaCabecalho area="Operação · Coleta" titulo="Registrar uma entrega leva menos de um minuto">
+        O que o coletor faz no celular, na praia, com a sacola ainda na mão: peso, material, local e foto.
       </TelaCabecalho>
+
+      {/* Etapa 8c: os números da coleta abrem a tela, como resumo. */}
+      <FigRow colunas={3}>
+        <div><Fig valor={`${registradas} kg`} rotulo="registrados" /></div>
+        <div><Fig valor={`${kgValidados} kg`} rotulo="validados" /></div>
+        <div><Fig valor={coletores} rotulo="coletores ativos" /></div>
+      </FigRow>
 
       <Nota tipo="i" icone="coin">
         <b>A renda da coleta é incondicional.</b> Os 60% da receita vão direto ao coletor pelo
@@ -128,7 +134,7 @@ export default function Coleta() {
             <Campo
               id="col-familia"
               rotulo="Família do coletor"
-              dica={<>Vincular é o que faz os <b>60% da renda chegarem à conta dela</b>, e o que permite à família conferir esta entrega no app.</>}
+              dica="Vincular leva a renda à conta da família e deixa ela conferir a entrega no app."
             >
               <select
                 id="col-familia"
@@ -235,11 +241,6 @@ export default function Coleta() {
             </Tabela>
           )}
 
-          <FigRow colunas={3} style={{ marginTop: 16 }}>
-            <div><Fig valor={`${registradas} kg`} rotulo="registrados" /></div>
-            <div><Fig valor={`${kgValidados} kg`} rotulo="validados" /></div>
-            <div><Fig valor={coletores} rotulo="coletores ativos" /></div>
-          </FigRow>
         </Card>
       </Grade>
     </div>

@@ -702,3 +702,101 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
   .pn-g2 { grid-template-columns: minmax(0, 1fr); }
   .pn-card { padding: 16px; }
 }
+
+/* ==========================================================================
+   Identidade nova nas telas (etapa 8c)
+
+   As peças comuns ficam no estilo do site: o cabeçalho sem a etiqueta "Área ·
+   Tela" (o topo já diz onde se está) e com título grande; o cartão vira seção
+   aberta, só com um filete em cima; os números ficam grandes e separados por
+   linhas finas; avisos e tabelas sem moldura. Vem no fim do arquivo para valer
+   sobre as regras antigas, inclusive as do celular.
+   ======================================================================== */
+.pn-stepchip { display: none; }
+.pn-shead { gap: 12px; }
+.pn-shead h1 {
+  font-family: var(--fu);
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: var(--rf-peso-medio);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+.pn-purpose { font-size: var(--rf-tamanho-corpo); color: var(--t3); max-width: 64ch; line-height: 1.55; }
+.pn-purpose b { color: var(--t1); font-weight: var(--rf-peso-medio); }
+
+.pn-card,
+.pn-card.pad-s {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 28px 0 0;
+}
+.pn-card-t { font-size: 22px; font-weight: var(--rf-peso-medio); letter-spacing: -0.03em; line-height: 1.2; }
+.pn-card-h { margin-bottom: 8px; align-items: center; }
+.pn-card-n { font-size: var(--rf-tamanho-corpo-pequeno); }
+
+.pn-grid { gap: 32px 44px; }
+
+.pn-figrow { gap: 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.pn-figrow > div { background: none; padding: 20px 20px 4px 0; }
+.pn-figrow > div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+.pn-fig .l { font-family: var(--fm); font-size: 11px; font-weight: var(--rf-peso-medio); letter-spacing: 0.06em; text-transform: uppercase; color: var(--t3); }
+.pn-fig .v { font-size: clamp(28px, 2.8vw, 40px); font-weight: var(--rf-peso-medio); letter-spacing: -0.05em; line-height: 1; margin-top: 6px; }
+
+.pn-note { border: 0; border-radius: var(--rl); padding: 14px 16px; font-size: var(--rf-tamanho-corpo-pequeno); }
+.pn-note.i { background: var(--tide); }
+.pn-note b { color: var(--t1); }
+
+.pn-tbl-wrap { border: 0; border-radius: 0; box-shadow: none; }
+.pn-tbl-wrap thead th {
+  background: none;
+  font-family: var(--fm);
+  font-size: 11px;
+  font-weight: var(--rf-peso-medio);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t3);
+  padding: 10px 14px 10px 0;
+}
+.pn-tbl-wrap tbody td { padding: 14px 14px 14px 0; font-size: var(--rf-tamanho-corpo-pequeno); }
+.pn-tbl-wrap tbody tr { background: none; }
+.pn-tbl-wrap td strong { color: var(--t1); font-weight: var(--rf-peso-medio); }
+/* sem a faixa de cor na primeira coluna: a etiqueta de situação já diz o estado */
+.pn-tbl-wrap tr.needs td:first-child,
+.pn-tbl-wrap tr.blocked td:first-child,
+.pn-tbl-wrap tr.done td:first-child { box-shadow: none; }
+
+@media (max-width: 620px) {
+  .pn-figrow > div + div { padding-left: 12px; }
+}
+
+/* Dentro de uma seção com rótulo, o rótulo já tem a linha: o cartão não repete. */
+.pn-sect-lab + .pn-card { border-top: 0; padding-top: 0; }
+/* "nada aqui" alinhado à esquerda, como o resto da tela */
+.pn-empty { place-items: start; text-align: left; padding: 16px 0; }
+.pn-sect-lab { font-family: var(--fm); font-size: 11px; font-weight: var(--rf-peso-medio); letter-spacing: 0.06em; text-transform: uppercase; color: var(--t3); }
+/* a seção não estica as linhas quando a coluna ao lado é mais alta */
+.pn-sect { align-content: start; }
+/* razão (endereço, rede, data): linhas finas, sem caixa */
+.pn-ledger { gap: 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.pn-ledger-row { background: none; padding: 12px 0; border-bottom: 1px solid var(--line); }
+
+/* Caixas de marcar: a regra antiga de `label` (estilos/styles.css) punha caixa
+   alta e espaçamento, e cada opção era uma caixa cinza. Agora é linha simples. */
+.painel-raizes .pn-check {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 8px 0;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--t1);
+}
+.painel-raizes .pn-check .cl { font-size: 14px; }
+.painel-raizes .pn-check input:checked + .cl { color: var(--t1); font-weight: 500; }

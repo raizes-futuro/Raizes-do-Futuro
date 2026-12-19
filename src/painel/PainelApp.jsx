@@ -11,7 +11,6 @@ import { DemoProvider, DemoNarrador } from '../componentes/demo.jsx';
 import { TourPainel, tourVisto, encerrarTour, alvoDoPasso } from '../componentes/tour.jsx';
 import { Icon, SpriteIcones } from './ui/Icones';
 import { SeletorTema } from './ui/SeletorTema';
-import { ModoProvider, SeletorModo, useModo } from './ui/modo';
 import { CamadaDeDicas } from './ui/Dica';
 import { NavEtapa } from './ui/TelaCabecalho';
 import '../estilos/styles.css';
@@ -23,6 +22,7 @@ import '../estilos/estilos-rastreio.css'; // rastreio do produto, em arquivo pro
    migracao, esta linha pode subir para o topo. */
 import '../styles/tokens.css';
 import './ui/painel.css'; // os primitivos: as telas novas não passam por primitivos.jsx
+import './ui/conferencia.css'; // a Conferência da IA no estilo do site, só dentro do painel
 import './ui/shell.css';
 
 /* ---------------------------------------------------------------------------
@@ -96,8 +96,7 @@ const ehSubaba = tab => SUBABAS.some(([id]) => id === tab);
 const telaDe = tab => (ehSubaba(tab) ? 'familias' : tab);
 
 /**
- * O que está parado esperando alguém, por tela. Só aparece no modo Operação,
- * e só com número que o store sabe contar: contador inventado seria ruído.
+ * O que está parado esperando alguém, por tela. Só com número que o store sabe contar: contador inventado seria ruído.
  */
 function usePendencias() {
   const { state } = useStore();
@@ -272,19 +271,17 @@ function Notificacoes({ setTab }) {
 /**
  * Perfil e sessão da operação.
  *
- * Duas situações honestas, e a tela diz qual é:
- *  · sem sessão → o app roda LOCAL. Nada é lido nem enviado à nuvem, e está
- *    escrito assim. Este é o modo da demonstração e do júri.
- *  · com sessão → sincroniza sob o papel da pessoa (coletor, validador, gestor).
+ * Só aparece com sessão: aí o painel sincroniza sob o papel da pessoa
+ * (coletor, validador, gestor) e o perfil mostra quem é e o botão de sair.
+ * Sem sessão o painel roda local e o topo não mostra nada (etapa 8c): a
+ * entrada da equipe é a página /login do site, que guarda a sessão que o
+ * painel lê aqui.
  *
  * Não existe login de família aqui: a família usa o app dela com PIN e não tem
  * conta. Ver src/lib/auth.js.
  */
 function Perfil() {
   const [aberto, setAberto] = useState(false);
-  const [form, setForm] = useState({ email: '', senha: '' });
-  const [erro, setErro] = useState('');
-  const [ocupado, setOcupado] = useState(false);
   const [sessao, setSessao] = useState(() => auth.atual());
   const toast = useToast();
 
@@ -294,83 +291,39 @@ function Perfil() {
   const iniciais = (papel?.nome || sessao?.usuario?.email || 'operação')
     .split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
 
-  const submeter = async e => {
-    e.preventDefault();
-    setErro('');
-    setOcupado(true);
-    try {
-      const cfg = await nuvem.configurar();
-      if (!cfg) throw new Error('Este aparelho não tem projeto de nuvem configurado (public/supabase.json). O app segue funcionando local.');
-      const s = await auth.entrar(cfg, form.email.trim(), form.senha);
-      toast(`Sessão aberta: ${s.papel.nome} (${s.papel.papel})`, 'info');
-      setForm({ email: '', senha: '' });
-      setAberto(false);
-    } catch (e2) {
-      setErro(e2.message);
-      if (e2.semPapel) toast('Login válido, mas sem papel definido', 'alerta', 6000);
-    } finally {
-      setOcupado(false);
-    }
-  };
-
   const sair = async () => {
     await auth.sair(await nuvem.configurar());
     toast('Sessão encerrada. O app continua funcionando local.', 'info');
     setAberto(false);
   };
 
+  if (!papel) return null;
+
   return (
     <div className="perfil-wrap">
       <button className="perfil" onClick={() => setAberto(a => !a)}>
-        <span className={'perfil-av' + (papel ? '' : ' anon')}>{papel ? iniciais : <Icon name="lock" />}</span>
+        <span className="perfil-av">{iniciais}</span>
         <span className="perfil-txt">
-          <b>{papel?.nome || 'Modo local'}</b>
-          <small>{papel ? `${papel.papel} · ${papel.organizacao || 'operação'}` : 'sem sincronização'}</small>
+          <b>{papel.nome}</b>
+          <small>{`${papel.papel} · ${papel.organizacao || 'operação'}`}</small>
         </span>
         <Icon name="right" className="perfil-seta sm" />
       </button>
       {aberto && (
         <div className="perfil-painel">
-          {papel ? (
-            <>
-              <div className="perfil-linha"><span>Pessoa</span><b>{papel.nome}</b></div>
-              <div className="perfil-linha"><span>E-mail</span><b className="hash">{sessao.usuario?.email}</b></div>
-              <div className="perfil-linha"><span>Papel</span><b>{papel.papel}</b></div>
-              <div className="perfil-linha"><span>Organização</span><b>{papel.organizacao || 'não informada'}</b></div>
-              <div className="perfil-linha">
-                <span>Assina no cofre</span>
-                <b>{papel.signatario ? `sim, como ${signatarioPor(papel.signatario)?.nome || papel.signatario}` : 'não'}</b>
-              </div>
-              <p className="perfil-nota" style={{ marginTop: 11 }}>
-                A base só aceita a sua assinatura em nome de <b>{signatarioPor(papel.signatario)?.nome || papel.signatario || 'nenhum signatário'}</b>.
-                Por isso o 2-de-3 exige duas pessoas de verdade.
-              </p>
-              <button className="acao sec bloco" onClick={sair}>Sair da sessão</button>
-            </>
-          ) : (
-            <>
-              <p className="perfil-nota">
-                <b>O app está rodando local.</b> Sem sessão ele não lê nem envia nada
-                para a base compartilhada, e funciona inteiro assim, inclusive offline.
-                Entrar serve para sincronizar entre os aparelhos da operação.
-              </p>
-              <form onSubmit={submeter}>
-                <label htmlFor="op-email">E-mail da operação</label>
-                <input id="op-email" type="email" autoComplete="username" required
-                  value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
-                <label htmlFor="op-senha">Senha</label>
-                <input id="op-senha" type="password" autoComplete="current-password" required
-                  value={form.senha} onChange={e => setForm({ ...form, senha: e.target.value })} />
-                {erro && <p className="mini alerta-txt" style={{ marginTop: 9 }}>{erro}</p>}
-                <button className="acao bloco" type="submit" disabled={ocupado}>
-                  {ocupado ? 'Entrando…' : 'Entrar e sincronizar'}
-                </button>
-              </form>
-              <p className="mini" style={{ marginTop: 10 }}>
-                A família <b>não</b> usa senha: ela entra no app dela com PIN, no celular.
-              </p>
-            </>
-          )}
+            <div className="perfil-linha"><span>Pessoa</span><b>{papel.nome}</b></div>
+            <div className="perfil-linha"><span>E-mail</span><b className="hash">{sessao.usuario?.email}</b></div>
+            <div className="perfil-linha"><span>Papel</span><b>{papel.papel}</b></div>
+            <div className="perfil-linha"><span>Organização</span><b>{papel.organizacao || 'não informada'}</b></div>
+            <div className="perfil-linha">
+              <span>Assina no cofre</span>
+              <b>{papel.signatario ? `sim, como ${signatarioPor(papel.signatario)?.nome || papel.signatario}` : 'não'}</b>
+            </div>
+            <p className="perfil-nota" style={{ marginTop: 11 }}>
+              A base só aceita a sua assinatura em nome de <b>{signatarioPor(papel.signatario)?.nome || papel.signatario || 'nenhum signatário'}</b>.
+              Por isso o 2-de-3 exige duas pessoas de verdade.
+            </p>
+            <button className="acao sec bloco" onClick={sair}>Sair da sessão</button>
         </div>
       )}
     </div>
@@ -406,6 +359,21 @@ function Painel({ tab, setTab }) {
   const [tourIdx, setTourIdx] = useState(0);
   const [gravando, setGravando] = useState(false);
   const [menuAberto, setMenuAberto] = useState(false);
+  /* No celular, idioma, tema e "Como funciona" ficam num menu "⋯" para o topo
+     caber numa linha só. Fecha ao tocar fora, com Esc e ao trocar de tela. */
+  const [maisAberto, setMaisAberto] = useState(false);
+  const maisRef = useRef(null);
+  useEffect(() => {
+    if (!maisAberto) return undefined;
+    const fora = e => { if (maisRef.current && !maisRef.current.contains(e.target)) setMaisAberto(false); };
+    const esc = e => { if (e.key === 'Escape') setMaisAberto(false); };
+    document.addEventListener('pointerdown', fora);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', fora);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [maisAberto]);
   /* Menu lateral recolhido (só ícones), lembrado entre visitas. Vale no
      computador; no celular o menu já é uma gaveta. */
   const [recolhido, setRecolhido] = useState(() => {
@@ -416,7 +384,7 @@ function Painel({ tab, setTab }) {
   }, [recolhido]);
 
   // trocar de etapa sempre começa do topo da tela
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setMenuAberto(false); }, [tab]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setMenuAberto(false); setMaisAberto(false); }, [tab]);
 
   // modo gravação: esconde tudo que denuncia a simulação (para gravar o pitch)
   useEffect(() => {
@@ -457,7 +425,6 @@ function Painel({ tab, setTab }) {
     toast('Dados exportados em JSON', 'info');
   };
 
-  const { modo } = useModo();
   const pendencias = usePendencias();
   const irPara = id => setTab(id === 'familias' ? 'cadastro' : id);
 
@@ -469,7 +436,7 @@ function Painel({ tab, setTab }) {
   const telaAtual = TELAS.find(x => x.id === telaDe(tab)) || TELAS[0];
 
   return (
-    <div className={'painel-raizes pn-app modo-' + modo + (menuAberto ? ' menu-aberto' : '') + (recolhido ? ' menu-recolhido' : '')}>
+    <div className={'painel-raizes pn-app' + (menuAberto ? ' menu-aberto' : '') + (recolhido ? ' menu-recolhido' : '')}>
       <SpriteIcones />
       <aside className="pn-rail">
         <div className="pn-brand">
@@ -494,7 +461,9 @@ function Painel({ tab, setTab }) {
         <nav className="pn-journey" aria-label={t('Telas do painel')}>
           {grupos.map(g => (
             <div className="pn-jgrupo" key={g.nome}>
-              <div className="pn-jgroup">{t(g.nome)}</div>
+              {/* O primeiro grupo tem o mesmo nome da primeira tela ("Visão geral"):
+                  o rótulo só repetiria, então sai (etapa 8c). */}
+              {g.nome !== g.itens[0].rotulo && <div className="pn-jgroup">{t(g.nome)}</div>}
               <ul className="pn-jlist">
                 {g.itens.map(tela => {
                   const n = pendencias[tela.id];
@@ -511,7 +480,7 @@ function Painel({ tab, setTab }) {
                         <Icon name={tela.icone} />
                         <span className="pn-jlabel">{t(tela.rotulo)}</span>
                         {n > 0 && (
-                          <span className="pn-jbadge mode-op" aria-label={`${n} ${t('pendências')}`}>{n}</span>
+                          <span className="pn-jbadge" aria-label={`${n} ${t('pendências')}`}>{n}</span>
                         )}
                       </button>
                     </li>
@@ -560,19 +529,38 @@ function Painel({ tab, setTab }) {
               <b>{t(telaAtual.rotulo)}</b>
             </p>
           </div>
-          <SeletorModo />
           <BuscaGlobal setTab={setTab} />
           <div className="top-acoes">
-            <SeletorIdioma />
-            <SeletorTema />
-            <button
-              type="button"
-              className="pn-tbtn"
-              onClick={() => { setTourIdx(0); setTourAberto(true); }}
-            >
-              <Icon name="help" />
-              <span className="rotulo-longo">{t('Como funciona')}</span>
-            </button>
+            <div className="pn-mais-wrap" ref={maisRef}>
+              <button
+                type="button"
+                className="pn-tbtn pn-mais"
+                aria-label={t('Mais opções')}
+                aria-expanded={maisAberto}
+                aria-controls="pn-top-extra"
+                onClick={() => setMaisAberto(a => !a)}
+              >
+                <Icon name="mais" />
+              </button>
+              <div id="pn-top-extra" className={'pn-top-extra' + (maisAberto ? ' aberto' : '')}>
+                <div className="pn-extra-linha">
+                  <span className="pn-extra-rot">{t('Idioma')}</span>
+                  <SeletorIdioma />
+                </div>
+                <div className="pn-extra-linha">
+                  <span className="pn-extra-rot">{t('Tema')}</span>
+                  <SeletorTema />
+                </div>
+                <button
+                  type="button"
+                  className="pn-tbtn pn-extra-ajuda"
+                  onClick={() => { setMaisAberto(false); setTourIdx(0); setTourAberto(true); }}
+                >
+                  <Icon name="help" />
+                  <span className="rotulo-longo">{t('Como funciona')}</span>
+                </button>
+              </div>
+            </div>
             <Notificacoes setTab={setTab} />
             <Perfil />
           </div>
@@ -729,10 +717,8 @@ export default function PainelApp({ rota }) {
       <IdiomaProvider>
         <ToastProvider>
           <DemoProvider setTab={setTab}>
-            <ModoProvider>
-              <AvisosDeRede />
-              <Painel tab={tab} setTab={setTab} />
-            </ModoProvider>
+            <AvisosDeRede />
+            <Painel tab={tab} setTab={setTab} />
           </DemoProvider>
         </ToastProvider>
       </IdiomaProvider>

@@ -45,6 +45,7 @@ export function SpriteIcones() {
         <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" /><path d="M10.6 10.6 14 14" /></symbol>
         <symbol id="i-bell" viewBox="0 0 16 16"><path d="M8 2a3.6 3.6 0 0 0-3.6 3.6v2.1L3.2 10h9.6l-1.2-2.3V5.6A3.6 3.6 0 0 0 8 2Z" /><path d="M6.4 12a1.6 1.6 0 0 0 3.2 0" /></symbol>
         <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.6 4.4h10.8M2.6 8h10.8M2.6 11.6h10.8" /></symbol>
+        <symbol id="i-mais" viewBox="0 0 16 16"><path d="M3.4 8h.01M8 8h.01M12.6 8h.01" strokeWidth="2.4" /></symbol>
         <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.6 3.2 12.4 8l-7.8 4.8V3.2Z" /></symbol>
 
         {/* Produtos do turismo responsável. Caixa 20 porque vêm da referência

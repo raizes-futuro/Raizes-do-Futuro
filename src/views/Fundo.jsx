@@ -425,7 +425,6 @@ function FechamentoCiclo() {
     <Secao>
       <RotuloSecao>Fechamento de ciclo (regra 4)</RotuloSecao>
       <Card>
-        <Pill tom="wait">{ciclos.length} registrado{ciclos.length === 1 ? '' : 's'}</Pill>
         <CardNota>
           Saldo residual disponível: <b>{fmt(residual)}</b>. Pela regra 4, ele vai para ações
           coletivas de saúde e educação <b>definidas com a comunidade</b>: a decisão é da
@@ -573,7 +572,7 @@ export default function Fundo() {
 
   return (
     <div className="pn-screen">
-      <TelaCabecalho area={`Governança · Cofre 2-de-3 · ${REDE}`} titulo="Ninguém mexe no dinheiro sozinho.">
+      <TelaCabecalho area={`Governança · Cofre 2-de-3 · ${REDE}`} titulo="Ninguém mexe no dinheiro sozinho">
         Toda liberação do Fundo Infância exige duas de três assinaturas. A comunidade tem uma
         delas. <b>Isso está no contrato, não numa promessa.</b>
       </TelaCabecalho>
@@ -583,26 +582,26 @@ export default function Fundo() {
       <Grade colunas={4}>
         <Card>
           <div className="pn-kpi">
-            <div className="l">saldo do cofre</div>
+            <div className="l">Saldo no app (simulado)</div>
             <ValorAnimado valor={state.caixas.fundo} className="v" />
             <div className="m">livre para novas propostas: {fmt(disponivel)}</div>
           </div>
         </Card>
         <Card>
           <div className="pn-kpi">
-            <div className="l">já liberado às famílias</div>
+            <div className="l">Já liberado às famílias</div>
             <ValorAnimado valor={state.caixas.fundoLiberado} className="v" />
           </div>
         </Card>
         <Card>
           <div className="pn-kpi">
-            <div className="l">assinaturas exigidas por transferência</div>
+            <div className="l">Assinaturas exigidas por transferência</div>
             <div className="v">{state.cofre.limiar}/3</div>
           </div>
         </Card>
         <Card>
           <div className="pn-kpi">
-            <div className="l">transações na {REDE}</div>
+            <div className="l">Transações na {REDE}</div>
             <div className="v">{state.transacoes.length}</div>
             <div className="m">slot atual: {state.slot}</div>
           </div>
@@ -634,11 +633,14 @@ export default function Fundo() {
 
         <Secao>
           <RotuloSecao>Regras do cofre</RotuloSecao>
-          <div className="pn-regras">
+          <ol className="pn-regras">
             {REGRAS.map((r, i) => (
-              <Nota key={i} tipo="i" icone={<span>{i + 1}</span>}>{r}</Nota>
+              <li key={i}>
+                <span className="n" aria-hidden="true">{i + 1}</span>
+                <span className="t">{r}</span>
+              </li>
             ))}
-          </div>
+          </ol>
         </Secao>
       </Grade>
 
