@@ -388,6 +388,24 @@ export async function escoarFila() {
  * Junta o estado remoto ao local. Regra: entidade e dinheiro vêm da nuvem;
  * NOME DA FAMÍLIA vem do cadastro local, porque nome não sobe (LGPD).
  */
+/**
+ * União dos consentimentos de uma família, pelo id.
+ *
+ * Do aparelho fica o que só ele sabe (o registro ainda não enviado). Da nuvem
+ * vem a revogação feita em outro aparelho: uma vez revogado, continua revogado,
+ * venha a informação de onde vier.
+ */
+export function juntarConsentimentos(locais, remotos) {
+  const juntos = new Map((locais || []).map(c => [c.id, c]));
+  for (const r of remotos || []) {
+    const l = juntos.get(r.id);
+    juntos.set(r.id, l
+      ? { ...l, ...r, revogadoEm: r.revogadoEm || l.revogadoEm || null, revogadoMotivo: r.revogadoMotivo || l.revogadoMotivo || '' }
+      : r);
+  }
+  return [...juntos.values()].sort((a, b) => String(a.coletadoEm).localeCompare(String(b.coletadoEm)));
+}
+
 export function mesclar(local, remoto) {
   if (!remoto) return local;
   /* segunda barreira, no lugar onde o dano aconteceria: mesmo que alguém chame
@@ -397,9 +415,11 @@ export function mesclar(local, remoto) {
      · resp  — nome da pessoa, que nunca sobe (LGPD)
      · pin   — segredo da família; se subisse, vazamento da base viraria
                vazamento de acesso às contas
-     · consentimentos — a nuvem os guarda, mas `carregar()` não os traz de volta;
-               perdê-los aqui faria o app concluir "sem consentimento" e parar de
-               sincronizar os dados daquela família, em silêncio.
+     · consentimentos — os da nuvem e os do aparelho se JUNTAM (ver
+               juntarConsentimentos): o que foi colhido aqui e ainda não subiu
+               não pode sumir, e o que outro aparelho colheu tem de aparecer.
+               Perder um deles faria o app concluir "sem consentimento" e parar
+               de sincronizar os dados daquela família, em silêncio.
      · meta   — texto livre da família ("guardar para o remédio da minha filha"),
                que pode conter dado de saúde e por isso não sobe.
      · avisarWhatsapp — preferência do aparelho, não assunto da operação.
@@ -459,7 +479,7 @@ export function mesclar(local, remoto) {
       ...f,
       resp: nomes.get(f.id) || f.codigo || `Família ${f.id}`,
       pin: locais.get(f.id)?.pin ?? null,
-      consentimentos: locais.get(f.id)?.consentimentos ?? [],
+      consentimentos: juntarConsentimentos(locais.get(f.id)?.consentimentos, f.consentimentos),
       meta: locais.get(f.id)?.meta ?? null,
       avisarWhatsapp: locais.get(f.id)?.avisarWhatsapp ?? false,
     })),

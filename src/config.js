@@ -20,6 +20,8 @@ const env = import.meta.env ?? {};
 
 /** Painel operacional (a jornada em si). */
 export const URL_PAINEL = env.VITE_URL_PAINEL || '/painel';
+/** O painel com dados de exemplo, para apresentar sem tocar nos dados reais. */
+export const URL_PAINEL_TESTE = env.VITE_URL_PAINEL ? `${env.VITE_URL_PAINEL.replace(/\/$/, '')}/teste` : '/painel/teste';
 
 /** Porta de entrada do painel: quem ainda não tem acesso passa por aqui. */
 export const URL_ENTRADA_PAINEL = env.VITE_URL_ENTRADA_PAINEL || '/login';

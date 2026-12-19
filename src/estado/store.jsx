@@ -543,12 +543,38 @@ function seed() {
   return state;
 }
 
+/**
+ * O ponto de partida do MODO REAL: nada inventado. Tudo o que aparecer depois
+ * veio da base (do app da família, da equipe, do cofre). Mesmo formato do
+ * seed, para as telas não precisarem saber em que modo estão para não quebrar.
+ */
+function estadoVazio() {
+  return {
+    cofre: {
+      endereco: solAddr('cofre-fundo-infancia-boipeba'),
+      programa: solAddr('programa-multisig-spl-token'),
+      limiar: 2,
+    },
+    slot: 0,
+    transacoes: [],
+    coletas: [],
+    relatorios: [],
+    vendas: [],
+    caixas: { renda: 0, fundo: 0, operacao: 0, fundoLiberado: 0 },
+    ciclos: [],
+    contestacoes: [],
+    familias: [],
+    propostas: [],
+    nextId: 100,
+  };
+}
+
 /* ---------------------------------------------------------------- reducer ---- */
 function reducer(state, action) {
   const s = structuredClone(state);
   switch (action.type) {
     case 'RESET':
-      return seed();
+      return action.vazio ? estadoVazio() : seed();
 
     case 'NOVA_COLETA': {
       /* familiaId e OPCIONAL: coletor pode nao ser de familia participante. Sem
@@ -1104,7 +1130,20 @@ function reducer(state, action) {
 
 /* seed e reducer são exportados para os testes exercitarem as regras de
    negócio sem subir a UI (ver testes/fluxo.mjs) */
-export { seed as estadoInicial, reducer };
+export { seed as estadoInicial, estadoVazio, reducer };
+
+/* ------------------------------------------------------------------ modos ----
+   O painel tem dois modos, em endereços separados (ver navegacao/rotas.ts):
+
+   · 'teste' (/painel/teste, /familia, /rastreio): os dados de exemplo, só no
+     aparelho. NUNCA fala com a base, nem com login aberto: antes, quem entrava
+     com sessão via o exemplo misturado com o real, e mexer no exemplo gravava
+     na base de verdade.
+   · 'real' (/painel): começa vazio e mostra só o que está na base. Exige login.
+
+   Cada modo guarda o estado numa chave própria, para um nunca herdar o outro.
+--------------------------------------------------------------------------- */
+const CHAVES = { teste: KEY, real: 'raizes-real-v1' };
 
 /* --------------------------------------------------------------- provider ---- */
 const Ctx = createContext(null);
@@ -1117,20 +1156,22 @@ function reducerRaiz(state, action) {
   return s;
 }
 
-export function StoreProvider({ children }) {
+export function StoreProvider({ children, modo = 'teste' }) {
+  const real = modo === 'real';
+  const chave = CHAVES[modo] || KEY;
   const [state, dispatch] = useReducer(reducerRaiz, null, () => {
     try {
-      const saved = localStorage.getItem(KEY);
+      const saved = localStorage.getItem(chave);
       if (saved) {
         const s = JSON.parse(saved);
         if (s && s.cofre && s.transacoes) return normalizarSignatariosDoEstado(s); // ignora estados de versões antigas
       }
-    } catch (e) { /* segue com o seed */ }
-    return seed();
+    } catch (e) { /* segue com o ponto de partida */ }
+    return real ? estadoVazio() : seed();
   });
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* sem persistência */ }
-  }, [state]);
+    try { localStorage.setItem(chave, JSON.stringify(state)); } catch (e) { /* sem persistência */ }
+  }, [state, chave]);
 
   /* ------------------------------------------------------------------------
      Sincronização multi-aparelho — tabelas por entidade, registro append-only.
@@ -1140,6 +1181,9 @@ export function StoreProvider({ children }) {
      é 100% offline. Ver docs/SUPABASE.md e src/lib/sincronizacao.js.
   ------------------------------------------------------------------------ */
   const [nuvemAtiva, setNuvemAtiva] = useState(false);
+  /* Modo real: em que pé está a leitura da base. 'carregando' | 'ok' |
+     'sem-projeto' | 'sem-sessao' | 'erro'. No modo teste fica 'local'. */
+  const [base, setBase] = useState(() => (real ? { situacao: 'carregando' } : { situacao: 'local' }));
   const [fila, setFila] = useState(0);
   /* recusadas pelo servidor: nao voltam a ser tentadas (o banco nunca vai
      aceitar), entao alguem TEM de ver. Silencio aqui seria pior que fila
@@ -1149,16 +1193,17 @@ export function StoreProvider({ children }) {
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  /* 1. configura e traz o que já existe na nuvem */
+  /* 1. configura e traz o que já existe na nuvem (só no modo real) */
   useEffect(() => {
     let vivo = true;
     (async () => {
-      if (!(await nuvem.configurar())) return;
+      if (!real) return;
+      if (!(await nuvem.configurar())) { if (vivo) setBase({ situacao: 'sem-projeto' }); return; }
       if (!vivo) return;
       /* SESSÃO, não só configuração. Sem sessão o PostgREST responde 200 com
          lista vazia (anon não tem policy desde a migração 02), o merge adotava
          esse vazio e o trabalho de campo era apagado. Ver remotoUtilizavel(). */
-      if (!nuvem.ativo()) { setNuvemAtiva(false); return; }
+      if (!nuvem.ativo()) { setNuvemAtiva(false); setBase({ situacao: 'sem-sessao' }); return; }
       setNuvemAtiva(true);
       try {
         const remoto = await nuvem.carregar();
@@ -1167,7 +1212,11 @@ export function StoreProvider({ children }) {
           anteriorRef.current = mesclado; // não reenviar o que veio de lá
           dispatch({ type: 'SUBSTITUIR_ESTADO', estado: mesclado });
         }
-      } catch (e) { /* offline no boot: segue local, a fila resolve depois */ }
+        if (vivo) setBase({ situacao: 'ok', quando: new Date().toISOString() });
+      } catch (e) {
+        /* offline no boot: segue com o que este aparelho já tinha, a fila resolve depois */
+        if (vivo) setBase({ situacao: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
+      }
     })();
     return () => { vivo = false; };
   }, []);
@@ -1180,6 +1229,8 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     let vivo = true;
     const bater = async () => {
+      /* no modo teste a contestação é do exemplo: não vai para a base */
+      if (!real) return;
       if (!(await nuvem.configurar())) return;
       const cts = stateRef.current.contestacoes || [];
       for (const c of cts) {
@@ -1256,6 +1307,7 @@ export function StoreProvider({ children }) {
           anteriorRef.current = mesclado;
           dispatch({ type: 'SUBSTITUIR_ESTADO', estado: mesclado });
         }
+        setBase({ situacao: 'ok', quando: new Date().toISOString() });
       } catch (e) { /* segue local */ }
     };
     const id = setInterval(bater, 8000);
@@ -1263,7 +1315,7 @@ export function StoreProvider({ children }) {
   }, [nuvemAtiva]);
 
   return (
-    <Ctx.Provider value={{ state, dispatch, sincronizado: nuvemAtiva, pendentes: fila, recusadas, listaRecusadas: sinc.recusadas }}>
+    <Ctx.Provider value={{ state, dispatch, modo: real ? 'real' : 'teste', base, sincronizado: nuvemAtiva, pendentes: fila, recusadas, listaRecusadas: sinc.recusadas }}>
       {children}
     </Ctx.Provider>
   );

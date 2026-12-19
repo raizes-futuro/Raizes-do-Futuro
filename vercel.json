@@ -10,6 +10,7 @@
     { "source": "/app", "destination": "/index.html" },
     { "source": "/login", "destination": "/index.html" },
     { "source": "/painel", "destination": "/index.html" },
+    { "source": "/painel/teste", "destination": "/index.html" },
     { "source": "/familia", "destination": "/index.html" },
     { "source": "/rastreio/:codigo", "destination": "/index.html" },
     { "source": "/investors", "destination": "/index.html" },

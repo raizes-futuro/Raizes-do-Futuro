@@ -154,7 +154,7 @@ const atualizar = (tabela, filtro, campos) => req(`${tabela}?${filtro}`, {
 export async function carregar() {
   if (!(await configurar())) return null;
 
-  const [familias, condicoes, coletas, relatorios, vendas, propostas, transacoes, saldos, extrato, saldoFam, contestacoes, ciclos] =
+  const [familias, condicoes, coletas, relatorios, vendas, propostas, transacoes, saldos, extrato, saldoFam, contestacoes, ciclos, consentimentos] =
     await Promise.all([
       ler('familias', 'select=*&order=id'),
       ler('condicoes', 'select=*&order=id'),
@@ -175,6 +175,10 @@ export async function carregar() {
          ainda nao rodou. 404 aqui nao pode derrubar a sincronizacao toda. */
       lerOpcional('contestacoes', 'select=*&order=id'),
       lerOpcional('ciclos', 'select=*&order=id'),
+      /* as autorizações (termo) de cada família. Sem elas, o painel de um
+         aparelho que não cadastrou a família concluía "sem autorização" e
+         parava de mandar os dados dela. */
+      lerOpcional('consentimentos', 'select=*&order=id'),
     ]);
 
   const caixa = c => Number(saldos?.find(s => s.caixa === c)?.saldo ?? 0);
@@ -234,6 +238,9 @@ export async function carregar() {
         ? { end: f.carteira_end, provider: f.carteira_prov, rede: f.carteira_rede, criadaEm: f.criado_em?.slice(0, 10) }
         : null,
       saldo: Number(saldoFam?.find(s => Number(s.familia_id) === Number(f.id))?.saldo ?? 0),
+      consentimentos: (consentimentos || [])
+        .filter(c => Number(c.familia_id) === Number(f.id))
+        .map(consentimentoDaBase),
       condicoes: condicoes.filter(c => Number(c.familia_id) === Number(f.id)),
       extrato: extrato
         .filter(e => Number(e.familia_id) === Number(f.id))
@@ -241,6 +248,41 @@ export async function carregar() {
     })),
   };
 }
+
+/** Uma linha de `consentimentos` no formato do app. */
+const consentimentoDaBase = c => ({
+  id: Number(c.id),
+  versaoTermo: c.versao_termo,
+  finalidades: c.finalidades || [],
+  forma: c.forma,
+  termoHash: c.termo_hash,
+  coletadoPor: c.coletado_por,
+  coletadoEm: c.coletado_em,
+  validadeMeses: c.validade_meses ?? undefined,
+  revogadoEm: c.revogado_em,
+  revogadoMotivo: c.revogado_motivo || '',
+  renovadoDe: c.renovado_de == null ? null : Number(c.renovado_de),
+});
+
+/* ---------------------------------------------- o que vem do app da família ----
+   Pedidos e pesquisa moram em tabelas do app Raízes Família
+   (supabase/schema-complemento.sql do repositório raizes-familia). Só quem
+   valida ou gere lê. Se o complemento ainda não foi aplicado, a leitura devolve
+   `null` em vez de derrubar a tela: a tela diz o que falta.
+--------------------------------------------------------------------------- */
+
+/** Pedidos das famílias, os abertos primeiro. `null` = tabela ainda não existe. */
+export const lerPedidosDasFamilias = () =>
+  lerOpcional('app_pedidos', 'select=id,familia_id,tipo,dados,protocolo,status,criado_em,decidido_em&order=criado_em.desc&limit=200');
+
+/** A equipe encerra um pedido. Só validador e gestor podem (a função confere). */
+export async function concluirPedidoDaFamilia(id) {
+  return req('rpc/app_concluir_pedido', { method: 'POST', body: JSON.stringify({ p_id: id }) });
+}
+
+/** Respostas da pesquisa do mês, sem autor. `null` = tabela ainda não existe. */
+export const lerRespostasDaPesquisa = () =>
+  lerOpcional('app_pesquisa_respostas', 'select=id,respostas,criada_em&order=criada_em.desc&limit=500');
 
 /* --------------------------------------------------------------- escrita ---- */
 /* Cada função corresponde a uma action do reducer. A ordem importa: a

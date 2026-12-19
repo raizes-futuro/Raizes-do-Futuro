@@ -21,7 +21,7 @@ import './visao-geral.css';
 const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const kg = (v) => v.toLocaleString('pt-BR');
 
-function Kpi({ rotulo, valor, unidade, delta }) {
+export function Kpi({ rotulo, valor, unidade, delta }) {
   return (
     <div className="vg-kpi">
       <div className="vg-cap">{rotulo}</div>
@@ -124,7 +124,7 @@ function Barras({ t }) {
 }
 
 /* ------------------------------------------------- fila e provas (store) -- */
-function FilaDeHoje({ irPara, t }) {
+export function FilaDeHoje({ irPara, t }) {
   const { state } = useStore();
   const hoje = new Date().toISOString().slice(0, 10);
   const coletasPend = state.coletas.filter((c) => c.status === 'pendente').length;

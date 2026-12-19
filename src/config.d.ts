@@ -7,6 +7,7 @@ export const EMAIL_CONTATO: string;
 export const URL_APP: string;
 /** O painel da equipe. */
 export const URL_PAINEL: string;
+export const URL_PAINEL_TESTE: string;
 /** O WhatsApp da equipe, só números, com DDI e DDD. */
 export const WHATSAPP_CONTATO: string;
 /** O material para investidores (PDF). Vazio enquanto não existir. */

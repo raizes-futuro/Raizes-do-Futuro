@@ -44,6 +44,7 @@ import type { Sessao } from '../../lib/auth.js';
 
 /** Como está a ligação com a base compartilhada, em palavras para a tela. */
 type EstadoBase =
+  | { tipo: 'modo-teste' }
   | { tipo: 'sem-projeto' }
   | { tipo: 'sem-sessao' }
   | { tipo: 'sem-permissao' }
@@ -108,9 +109,19 @@ export interface PropsPainelRevisao {
    * (revisao.html) não há barra nenhuma, e aí o título é necessário.
    */
   embutido?: boolean;
+  /**
+   * Dentro do painel: 'teste' usa um banco do navegador à parte e NUNCA lê nem
+   * grava na base, para o exemplo não se misturar com coleta de verdade; 'real'
+   * esconde o botão de carregar exemplo. Sem o modo (revisao.html), tudo como antes.
+   */
+  modo?: 'teste' | 'real';
 }
 
-export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) {
+/** O banco do navegador do modo teste: separado, para o exemplo nunca encostar no real. */
+const BANCO_DO_TESTE = 'raizes-validacao-teste';
+
+export default function PainelRevisao({ embutido = false, modo }: PropsPainelRevisao) {
+  const teste = modo === 'teste';
   const [banco, setBanco] = useState<BancoLocal | null>(null);
   const [guardados, setGuardados] = useState<RegistroGuardado[]>([]);
   const [filtro, setFiltro] = useState<FiltroRevisao>('pendentes');
@@ -129,7 +140,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
   /* Revisar na base exige papel de validador ou gestor. Quem coleta, se abrir
      esta tela, vê o que tem no aparelho, como antes. */
   const [familias, setFamilias] = useState<Map<number, string> | null>(null);
-  const revisaNaBase = Boolean(nuvem && sessao?.refresh_token && sessao.papel && PODE_REVISAR.has(sessao.papel.papel));
+  const revisaNaBase = Boolean(!teste && nuvem && sessao?.refresh_token && sessao.papel && PODE_REVISAR.has(sessao.papel.papel));
 
   const ancoradora = useMemo(() => new AncoradoraMock({ rede: 'devnet (simulada)' }), []);
   const [ancoragens, setAncoragens] = useState<Map<string, string>>(new Map());
@@ -151,19 +162,20 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
   useEffect(() => {
     let vivo = true;
     (async () => {
-      const aberto = await BancoLocal.abrir();
-      const cfg = await lerConfigNuvem();
+      const aberto = await BancoLocal.abrir(teste ? BANCO_DO_TESTE : undefined);
+      const cfg = teste ? null : await lerConfigNuvem();
       if (!vivo) return;
       setBanco(aberto);
       setNuvem(cfg);
       await recarregar(aberto);
     })();
     return () => { vivo = false; };
-  }, [recarregar]);
+  }, [recarregar, teste]);
 
   /** Puxa da base o que os celulares enviaram e junta no banco desta tela. */
   const atualizarDaBase = useCallback(async () => {
     if (!banco) return;
+    if (teste) { setEstadoBase({ tipo: 'modo-teste' }); return; }
     if (!nuvem) { setEstadoBase({ tipo: 'sem-projeto' }); return; }
     if (!sessao?.refresh_token) { setEstadoBase({ tipo: 'sem-sessao' }); return; }
     if (!revisaNaBase) { setEstadoBase({ tipo: 'sem-permissao' }); return; }
@@ -179,7 +191,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
     } catch (e) {
       setEstadoBase({ tipo: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
     }
-  }, [banco, nuvem, sessao, revisaNaBase, recarregar]);
+  }, [banco, nuvem, sessao, revisaNaBase, recarregar, teste]);
 
   useEffect(() => { void atualizarDaBase(); }, [atualizarDaBase]);
 
@@ -401,19 +413,26 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
       <main className="revisao-lista">
         {fila.length === 0 && guardados.length === 0 && (
           <div className="vazio">
-            <p>
-              <b>Nenhuma coleta neste aparelho ainda.</b><br />
-              Os registros chegam do app de campo (<code>campo.html</code>), que o catador usa
-              na praia, sem internet.
-            </p>
-            <div className="vazio-acao">
+            {modo === 'real' ? (
+              <p>
+                <b>Nenhuma coleta chegou ainda.</b><br />
+                As coletas chegam do app Raízes Família, registradas pela família ou pela equipe.
+              </p>
+            ) : (
+              <p>
+                <b>Nenhuma coleta neste aparelho ainda.</b><br />
+                Os registros chegam do app de campo (<code>campo.html</code>), que o catador usa
+                na praia, sem internet.
+              </p>
+            )}
+            {modo !== 'real' && <div className="vazio-acao">
               <button className="botao-pequeno" disabled={mexendoNoExemplo} onClick={() => void carregarExemplo()}>
                 {mexendoNoExemplo ? 'carregando…' : 'Carregar um dia de exemplo'}
               </button>
               <span className="campo-dica">
                 O exemplo fica marcado como demonstração e pode ser removido a qualquer momento.
               </span>
-            </div>
+            </div>}
           </div>
         )}
         {fila.length === 0 && guardados.length > 0 && (
@@ -715,6 +734,7 @@ function FotoDaColeta({ baixar }: { baixar: () => Promise<Blob | null> }) {
 /* ---------------------------------------------------------------- base --- */
 
 const TEXTO_BASE: Record<Exclude<EstadoBase['tipo'], 'ok' | 'erro' | 'carregando'>, string> = {
+  'modo-teste': 'Modo teste: esta tela mostra só o exemplo deste navegador. As coletas reais ficam no painel real (/painel).',
   'sem-projeto': 'Este site não tem a base compartilhada configurada: a tela mostra só o que está neste navegador.',
   'sem-sessao': 'Entre no painel do projeto (/painel) para ver as coletas que os celulares enviaram.',
   'sem-permissao': 'Seu usuário não tem papel de validador ou gestor: a tela mostra só o que está neste navegador.',
