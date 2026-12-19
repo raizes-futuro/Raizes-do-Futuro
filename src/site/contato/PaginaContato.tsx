@@ -212,7 +212,7 @@ function Canal({
       onMouseEnter={aoEntrar}
       className={juntar(
         'group flex max-w-full items-center rounded-full text-email-contato text-ink no-underline',
-        'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-broto',
+        'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-foco',
         'canais:transition-colors canais:duration-rapido canais:focus-visible:bg-soft dark:canais:focus-visible:bg-formulario-escuro',
         aberto && 'canais:bg-soft dark:canais:bg-formulario-escuro',
       )}

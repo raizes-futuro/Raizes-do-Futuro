@@ -77,6 +77,7 @@ export default {
       campo: 'var(--rf-campo)',
       'campo-borda': 'var(--rf-campo-borda)',
       erro: 'var(--rf-erro)',
+      foco: 'var(--rf-anel-foco)', // (o nome --rf-foco já existe em marca/variaveis.css, das telas antigas) // contorno do foco pelo teclado: mata no claro, broto-claro no escuro e sobre fundo escuro
 
       // Fixas
       mata: '#1f4d33', // cor principal
@@ -195,6 +196,9 @@ export default {
         'trilho-demo': '280vh', // a altura que se rola com a demonstração parada; cada sexto é um passo
         'celular-pequeno': '230px',
         fora: '110%', // o que entra deslizando de fora da tela do celular
+        // Acessibilidade
+        'painel-acessibilidade': 'min(340px, calc(100vw - 32px))', // largura do painel de acessibilidade
+        'guia-leitura': '2.6em', // altura da faixa do guia de leitura
       },
       maxWidth: {
         container: '1240px',
@@ -215,6 +219,10 @@ export default {
         'descricao-demo': '560px',
       },
       minWidth: { 'valor-demo': '110px' },
+      // O painel de acessibilidade começa 5rem acima do pé da tela e para abaixo do menu fixo (14px de margem + a
+      // pílula). Em rem, porque o menu cresce junto quando a pessoa aumenta a letra. O que não cabe rola por dentro.
+      maxHeight: { 'painel-acessibilidade': 'calc(100svh - 11.5rem)' },
+      zIndex: { pular: '60' }, // o "Pular para o conteúdo" fica acima do menu fixo (z-50)
       minHeight: { botao: '46px', toque: '44px', 'cartao-pilha': '380px', proximo: '280px', 'cartao-marco': '440px', 'foto-marco': '220px', mensagem: '130px', demo: '470px', pedido: '96px' },
       gridTemplateColumns: {
         compromissos: 'minmax(0, .85fr) minmax(0, 1.15fr)',
@@ -347,6 +355,9 @@ export default {
        não são só largura: uma "screen" a mais muda a ordem que o lint pede
        para as classes no site inteiro. */
     plugin(({ addVariant }) => {
+      // Quando a pessoa aumentou a letra no botão de acessibilidade (115%, 130% ou 150%).
+      // Serve para o que tem medida fixa e não cabe com letra maior: o menu e a tela do celular desenhado.
+      addVariant('letra-grande', 'html[data-a11y-letra]:has([data-identidade-nova]) &');
       // O texto da esquerda fica parado enquanto o formulário rola, só quando ele cabe inteiro na altura da tela.
       addVariant('contato-fixo', '@media (min-width: 901px) and (min-height: 680px)');
       // Com mouse e largura para isso, o e-mail e o WhatsApp ficam lado a lado, só o ícone, e o texto abre ao passar

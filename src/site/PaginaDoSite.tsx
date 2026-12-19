@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import '../components/ui/estilos.css';
 import { useMovimentoReduzido } from '../components/ui';
 import { ENDERECOS } from '../navegacao/rotas';
+import { BotaoAcessibilidade } from './acessibilidade/BotaoAcessibilidade';
+import { VLibras } from './acessibilidade/VLibras';
 import { Menu } from './Menu';
 import { Rodape } from './Rodape';
 
@@ -78,9 +80,20 @@ export function PaginaDoSite({ idCapa, children }: Props) {
       data-identidade-nova
       className="flow-root min-h-screen overflow-x-clip bg-bg font-sans text-corpo text-ink"
     >
+      {/* Para quem navega pelo teclado: o primeiro Tab mostra este link, que pula o menu. */}
+      <a
+        href="#conteudo"
+        className="sr-only rounded-full bg-mata text-botao text-white no-underline focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-pular focus:px-4.5 focus:py-3 focus:outline focus:outline-3 focus:outline-offset-2 focus:outline-foco"
+      >
+        Pular para o conteúdo
+      </a>
       <Menu inicio={INICIO} idCapa={idCapa} />
-      <main>{children}</main>
+      <main id="conteudo" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
       <Rodape inicio={INICIO} />
+      <BotaoAcessibilidade />
+      <VLibras />
     </div>
   );
 }

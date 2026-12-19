@@ -84,7 +84,7 @@ function SeletorIdioma() {
             className={juntar(
               'm-0 h-11 cursor-pointer border-0 bg-transparent px-1.25 font-sans text-idioma text-inherit',
               'opacity-45 transition-opacity duration-rapido hover:opacity-80 aria-pressed:opacity-100',
-              'focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-broto',
+              'focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foco',
               'max-sm:px-0.75 max-sm:text-mini max-sm:font-semibold',
             )}
           >
@@ -109,7 +109,7 @@ function BotaoTema() {
       className={juntar(
         'm-0 mr-2 grid size-11 flex-none cursor-pointer place-items-center rounded-full fundo-translucido',
         'border border-solid border-line p-0 text-ink transition-colors duration-rapido hover:bg-soft',
-        'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-broto',
+        'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco',
         'max-sm:mr-1.5 max-sm:size-9.5',
       )}
     >
@@ -155,7 +155,9 @@ export function Menu({ inicio = ENDERECOS.site, idCapa }: Props) {
         <span className="max-xs:sr-only">Raízes do Futuro</span>
       </a>
 
-      <div className="mx-auto hidden gap-5 text-pequeno menu:flex menu-largo:absolute menu-largo:left-1/2 menu-largo:m-0 menu-largo:-translate-x-1/2 menu-largo:gap-6.5">
+      {/* Com a letra aumentada no botão de acessibilidade, os links não cabem na pílula (ela tem largura
+          máxima) ao lado do idioma: somem, como no celular. Continuam no rodapé. */}
+      <div className="mx-auto hidden gap-5 text-pequeno letra-grande:hidden menu:flex menu-largo:absolute menu-largo:left-1/2 menu-largo:m-0 menu-largo:-translate-x-1/2 menu-largo:gap-6.5">
         {links(inicio).map((link) => (
           <a key={link.href} href={link.href} className="text-inherit no-underline opacity-90 hover:underline hover:opacity-100">
             {link.rotulo}

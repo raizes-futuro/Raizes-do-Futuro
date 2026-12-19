@@ -76,7 +76,7 @@ export function CartaoCarrossel({ titulo, texto, imagem, rotulo, href, chamada =
         rel="noopener noreferrer"
         className={juntar(
           'group flex size-full flex-col overflow-hidden rounded-carrossel bg-soft font-sans text-ink no-underline',
-          'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-broto',
+          'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foco',
           className,
         )}
       >

@@ -33,7 +33,7 @@ export function Perguntas({ itens, primeiraAberta = true, cheia, className }: Pr
           <summary
             className={juntar(
               'flex cursor-pointer items-center justify-between gap-5 py-5.5 text-item-lista text-ink sem-marcador',
-              'focus-visible:rounded-xs focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-broto',
+              'focus-visible:rounded-xs focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-foco',
             )}
           >
             {item.pergunta}

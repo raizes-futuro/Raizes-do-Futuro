@@ -295,7 +295,7 @@ export function CelularIA() {
           onKeyDown={teclado}
           className={juntar(
             'relative mt-auto grid h-11 w-full touch-none select-none place-items-center overflow-hidden rounded-full border-0 bg-tinta p-0 font-sans text-botao-ia text-white',
-            'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-broto',
+            'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco',
             fase === 0 ? 'cursor-pointer' : 'cursor-default',
           )}
         >

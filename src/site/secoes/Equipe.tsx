@@ -62,7 +62,7 @@ export function Equipe() {
                   className={juntar(
                     'inline-flex min-h-toque items-center gap-2.5 self-start rounded-full border border-solid pl-3 pr-4',
                     'text-pequeno font-semibold no-underline fundo-realce',
-                    'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-broto',
+                    'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco',
                     escuro ? 'border-white/25 text-white' : 'border-line text-ink',
                   )}
                 >

@@ -50,7 +50,7 @@ export function Celular({
     >
       <div
         data-theme="light"
-        className="relative flex h-full flex-col gap-3 overflow-hidden rounded-tela bg-celular-tela px-4 pb-4 pt-5.5 font-sans text-celular text-tinta"
+        className="relative flex h-full flex-col gap-3 overflow-hidden rounded-tela bg-celular-tela px-4 pb-4 pt-5.5 font-sans text-celular text-tinta letra-grande:overflow-y-auto"
       >
         <div className="flex items-center justify-between">
           <b className="flex items-center gap-2 text-pequeno tracking-tight">

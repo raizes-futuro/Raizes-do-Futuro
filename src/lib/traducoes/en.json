@@ -2678,5 +2678,22 @@
  "Assinaturas exigidas por transferência": "Signatures required per transfer",
  "Transações na": "Transactions on",
  "). Sem o consentimento, o cadastro não é aceito.": "). Without consent, the registration is not accepted.",
- "Mais opções": "More options"
+ "Mais opções": "More options",
+ "Acessibilidade": "Accessibility",
+ "Tamanho da letra": "Text size",
+ "Alto contraste": "High contrast",
+ "Pausar animações": "Pause animations",
+ "Mais espaço no texto": "More text spacing",
+ "Sublinhar links": "Underline links",
+ "Letra mais fácil de ler": "Easier-to-read font",
+ "Guia de leitura": "Reading guide",
+ "Cursor grande": "Large cursor",
+ "Voltar ao padrão": "Reset to default",
+ "Texto mais escuro e linhas mais fortes": "Darker text and stronger lines",
+ "Para o vídeo da capa e os movimentos da página": "Stops the cover video and page movement",
+ "Entre linhas, letras e palavras": "Between lines, letters and words",
+ "Para achar o que é clicável": "To find what is clickable",
+ "Uma fonte feita para leitura com dificuldade": "A font made for people who find reading hard",
+ "Uma faixa que acompanha a linha": "A band that follows the line you read",
+ "No computador": "On a computer"
 }

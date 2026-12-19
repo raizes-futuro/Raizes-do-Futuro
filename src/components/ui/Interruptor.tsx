@@ -22,7 +22,7 @@ export function Interruptor({ rotulo, descricao, className, ...input }: Props) {
           aria-hidden="true"
           className={juntar(
             'block size-full rounded-full bg-interruptor transition-colors duration-rapido ease-saida',
-            'peer-checked:bg-mata peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-broto',
+            'peer-checked:bg-mata peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco',
             'peer-disabled:opacity-35 motion-reduce:transition-none',
           )}
         />

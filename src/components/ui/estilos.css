@@ -35,6 +35,7 @@
     --rf-campo: #ffffff;
     --rf-campo-borda: rgba(20, 35, 26, 0.18);
     --rf-erro: #b3261e;
+    --rf-anel-foco: #1f4d33;
     color-scheme: light;
   }
 
@@ -47,6 +48,7 @@
     --rf-campo: #11221a;
     --rf-campo-borda: rgba(238, 242, 234, 0.24);
     --rf-erro: #ff9b8f;
+    --rf-anel-foco: #b9dba0;
     color-scheme: dark;
   }
 
@@ -61,7 +63,107 @@
       --rf-campo: #11221a;
       --rf-campo-borda: rgba(238, 242, 234, 0.24);
       --rf-erro: #ff9b8f;
+      --rf-anel-foco: #b9dba0;
       color-scheme: dark;
     }
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Acessibilidade (botão no canto inferior esquerdo, ver
+   src/site/acessibilidade). Cada escolha é um atributo no <html>, e as regras
+   valem só dentro das páginas do site novo (`data-identidade-nova`): o painel e
+   o app da família não mudam.
+--------------------------------------------------------------------------- */
+
+/* Contorno do foco sobre fundo escuro, mesmo no tema claro: rodapé, cartões em
+   mata, moldura do cofre, tela do celular e o menu de vidro sobre o vídeo. Ali
+   o verde-mata sumiria. Vale para o que está DENTRO do fundo escuro: o contorno
+   do próprio botão verde é desenhado em volta dele, sobre o fundo da página. */
+[data-identidade-nova] :is(.bg-mata, .bg-rodape, .bg-moldura, .bg-vidro, .bg-celular-corpo, .bg-tinta) * {
+  --rf-anel-foco: #b9dba0;
+}
+
+/* Tamanho da letra. Toda a escala do site está em rem (etapa A1), então basta
+   mudar a letra da raiz. `:has` limita às páginas do site novo. */
+html[data-a11y-letra='115']:has([data-identidade-nova]) { font-size: 115%; }
+html[data-a11y-letra='130']:has([data-identidade-nova]) { font-size: 130%; }
+html[data-a11y-letra='150']:has([data-identidade-nova]) { font-size: 150%; }
+
+/* Alto contraste: texto de apoio quase tão escuro quanto o principal e linhas
+   mais fortes, nos dois temas. */
+html[data-a11y-contraste]:has([data-identidade-nova]) {
+  --rf-bg: #ffffff;
+  --rf-soft: #eef1ea;
+  --rf-ink: #000000;
+  --rf-mut: #26332b;
+  --rf-line: rgba(0, 0, 0, 0.55);
+  --rf-campo-borda: rgba(0, 0, 0, 0.7);
+}
+html[data-a11y-contraste][data-theme='dark']:has([data-identidade-nova]) {
+  --rf-bg: #000000;
+  --rf-soft: #0d1812;
+  --rf-ink: #ffffff;
+  --rf-mut: #dde6df;
+  --rf-line: rgba(255, 255, 255, 0.6);
+  --rf-campo-borda: rgba(255, 255, 255, 0.75);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-a11y-contraste]:not([data-theme='light']):has([data-identidade-nova]) {
+    --rf-bg: #000000;
+    --rf-soft: #0d1812;
+    --rf-ink: #ffffff;
+    --rf-mut: #dde6df;
+    --rf-line: rgba(255, 255, 255, 0.6);
+    --rf-campo-borda: rgba(255, 255, 255, 0.75);
+  }
+}
+
+/* Pausar animações. O que o JavaScript anima (capa em vídeo, carrossel,
+   cartões, entrada dos blocos) para pelo `useMovimentoReduzido`, que também lê
+   este atributo; aqui param as transições e animações de CSS. */
+html[data-a11y-movimento]:has([data-identidade-nova]) {
+  scroll-behavior: auto !important;
+}
+html[data-a11y-movimento] [data-identidade-nova] *,
+html[data-a11y-movimento] [data-identidade-nova] *::before,
+html[data-a11y-movimento] [data-identidade-nova] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* Mais espaço no texto: os valores mínimos que a WCAG pede que o site aguente
+   (1.4.12). Vale para o texto corrido, não para os títulos. */
+html[data-a11y-espacamento] [data-identidade-nova] :is(p, li, dd, dt, label, small, blockquote, figcaption, td, th) {
+  line-height: 1.8 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+
+/* Sublinhar links. */
+html[data-a11y-links] [data-identidade-nova] a {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Letra mais fácil de ler: troca a Geist pela Atkinson Hyperlegible só para
+   quem ligar a opção. */
+html[data-a11y-legivel] [data-identidade-nova],
+html[data-a11y-legivel] [data-identidade-nova] * {
+  font-family: 'Atkinson Hyperlegible', 'Geist Variable', system-ui, sans-serif !important;
+}
+
+/* Cursor grande (só faz diferença com mouse). */
+html[data-a11y-cursor] [data-identidade-nova],
+html[data-a11y-cursor] [data-identidade-nova] * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5v17l4.6-4.4 3 6.6 3-1.4-3-6.4H18z' fill='%2314231a' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 6 4, auto !important;
+}
+
+/* VLibras: o botão do gov.br aparece só nas páginas do site novo e só em
+   português (o VLibras traduz do português). */
+html:not([lang^='pt']) :is(#vlibras-access-wrapper, #vlibras-app-root),
+html:not(:has([data-identidade-nova])) :is(#vlibras-access-wrapper, #vlibras-app-root) {
+  display: none !important;
 }
