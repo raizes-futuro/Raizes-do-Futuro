@@ -10,8 +10,9 @@
    recebe a evidência (a distância entre as fotos, os minutos, os metros, os
    quilos) e o nome do que o sistema viu. Com o envio de fotos ligado
    (VITE_ENVIAR_FOTOS=sim, só depois que o termo de consentimento cobrir isso),
-   cada cartão ganha "ver foto": a foto é baixada só quando alguém pede, fica
-   só na memória desta aba e não vira link que dê para repassar.
+   a foto aparece no próprio cartão: é baixada quando o cartão chega perto da
+   tela, fica só na memória desta aba e não vira link que dê para repassar. Os
+   cartões do exemplo mostram uma ilustração que se diz ilustração.
 --------------------------------------------------------------------------- */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 /* O componente carrega o próprio estilo: ele é montado em dois lugares (a página
@@ -38,6 +39,7 @@ import { baixarEvidencias, baixarFamilias, baixarFoto, enviarRevisao, lerConfigN
 import type { ConfigNuvem } from '../nuvem/supabase.js';
 import { exportarColetas } from '../exportacao/exportar-coletas.js';
 import { salvarArquivo } from '../exportacao/foto-para-treino.js';
+import { ilustracaoDeExemplo } from './ilustracao-de-exemplo.js';
 import { juntarEvidenciasDaBase } from '../nuvem/conferencia.js';
 import * as auth from '../../lib/auth.js';
 import type { Sessao } from '../../lib/auth.js';
@@ -164,13 +166,17 @@ export default function PainelRevisao({ embutido = false, modo }: PropsPainelRev
     (async () => {
       const aberto = await BancoLocal.abrir(teste ? BANCO_DO_TESTE : undefined);
       const cfg = teste ? null : await lerConfigNuvem();
+      /* O exemplo nunca é dado real. Quem abriu a Conferência antes de existir o
+         modo teste pode ter um dia de exemplo guardado neste navegador: no modo
+         real ele sai, para ninguém conferir coleta que não aconteceu. */
+      if (modo === 'real') await limparDemonstracao(aberto);
       if (!vivo) return;
       setBanco(aberto);
       setNuvem(cfg);
       await recarregar(aberto);
     })();
     return () => { vivo = false; };
-  }, [recarregar, teste]);
+  }, [recarregar, teste, modo]);
 
   /** Puxa da base o que os celulares enviaram e junta no banco desta tela. */
   const atualizarDaBase = useCallback(async () => {
@@ -281,6 +287,21 @@ export default function PainelRevisao({ embutido = false, modo }: PropsPainelRev
   /* ------------------------------------------------------- fotos --------- */
 
   const verFotos = Boolean(revisaNaBase && nuvem?.enviarFotos);
+
+  /** O que vai no lugar da foto em cada cartão. */
+  const fotoDoCartao = (registro: RegistroEvidencia): FonteFoto => {
+    const id = registro.conteudo.id;
+    if (guardados.find(g => g.id === id)?.demonstracao) {
+      return { tipo: 'exemplo', url: ilustracaoDeExemplo(registro.conteudo.classificacao.classeFinal) };
+    }
+    if (verFotos && nuvem) return { tipo: 'base', baixar: () => baixarFoto(nuvem, id) };
+    if (teste) return { tipo: 'aviso', texto: 'No modo teste só os cartões do exemplo têm imagem.' };
+    if (!nuvem) return { tipo: 'aviso', texto: 'Sem ligação com a base, a foto não vem.' };
+    if (!nuvem.enviarFotos) {
+      return { tipo: 'aviso', texto: 'O envio de fotos está desligado (VITE_ENVIAR_FOTOS na Vercel).' };
+    }
+    return { tipo: 'aviso', texto: 'Para ver a foto, entre com um usuário de validador ou gestor.' };
+  };
 
   /** O mesmo ZIP do celular, montado com as fotos que chegaram à base. */
   const baixarFotosParaTreino = useCallback(async () => {
@@ -453,9 +474,7 @@ export default function PainelRevisao({ embutido = false, modo }: PropsPainelRev
                 ?? `nº ${item.registro.familiaId}${familias ? ' (sem autorização ativa)' : ''}`
               : null}
             aoDecidir={aplicarDecisao}
-            verFoto={verFotos && nuvem && !guardados.find(g => g.id === item.registro.conteudo.id)?.demonstracao
-              ? () => baixarFoto(nuvem, item.registro.conteudo.id)
-              : undefined}
+            foto={fotoDoCartao(item.registro)}
           />
         ))}
       </main>
@@ -558,11 +577,11 @@ interface PropsCartao {
   /** Código da família dona da coleta, ou null. */
   familia: string | null;
   aoDecidir: (r: RegistroEvidencia, d: 'aprovado' | 'rejeitado', j: string) => void | Promise<void>;
-  /** Presente só com o envio de fotos ligado e papel de quem confere. */
-  verFoto?: () => Promise<Blob | null>;
+  /** A foto da coleta, a ilustração do exemplo ou o motivo de não haver foto. */
+  foto: FonteFoto;
 }
 
-function CartaoRevisao({ item, municipios, assinaturaConfere, familia, aoDecidir, verFoto }: PropsCartao) {
+function CartaoRevisao({ item, municipios, assinaturaConfere, familia, aoDecidir, foto }: PropsCartao) {
   const [justificativa, setJustificativa] = useState('');
   const { conteudo, sinalizacoes, revisao } = item.registro;
   const grave = sinalizacoes.some(s => s.gravidade === 'alta');
@@ -579,6 +598,8 @@ function CartaoRevisao({ item, municipios, assinaturaConfere, familia, aoDecidir
         <span className="quando">{horaCurta(conteudo.timestampDispositivo)}</span>
       </header>
 
+      <div className="cartao-corpo">
+      <FotoDaColeta fonte={foto} />
       <dl className="dados">
         {familia && <div><dt>família</dt><dd><b>{familia}</b></dd></div>}
         <div><dt>ponto</dt><dd>{conteudo.pontoColetaId}</dd></div>
@@ -606,8 +627,7 @@ function CartaoRevisao({ item, municipios, assinaturaConfere, familia, aoDecidir
           </dd>
         </div>
       </dl>
-
-      {verFoto && <FotoDaColeta baixar={verFoto} />}
+      </div>
 
       {familia && !revisao && (
         <p className="campo-dica">
@@ -682,23 +702,41 @@ function CartaoRevisao({ item, municipios, assinaturaConfere, familia, aoDecidir
 
 /* ---------------------------------------------------------------- foto --- */
 
+type FonteFoto =
+  | { tipo: 'base'; baixar: () => Promise<Blob | null> }
+  | { tipo: 'exemplo'; url: string }
+  | { tipo: 'aviso'; texto: string };
+
 type EstadoFoto =
-  | { tipo: 'fechada' }
+  | { tipo: 'esperando' }
   | { tipo: 'baixando' }
   | { tipo: 'aberta'; url: string }
   | { tipo: 'ausente' }
   | { tipo: 'erro'; mensagem: string };
 
-/** Baixa só quando pedem: a lista pode ter centenas de cartões. */
-function FotoDaColeta({ baixar }: { baixar: () => Promise<Blob | null> }) {
-  const [estado, setEstado] = useState<EstadoFoto>({ tipo: 'fechada' });
+/* A foto vem junto com o cartão: conferir sem ver o material é conferir números.
+   Ela só é baixada quando o cartão chega perto da tela, porque a lista pode ter
+   centenas de cartões e cada foto é um pedido à base. */
+function FotoDaColeta({ fonte }: { fonte: FonteFoto }) {
+  const [estado, setEstado] = useState<EstadoFoto>({ tipo: 'esperando' });
+  const [ampliada, setAmpliada] = useState(false);
+  const [visivel, setVisivel] = useState(false);
+  const caixa = React.useRef<HTMLElement | null>(null);
+  const baixar = fonte.tipo === 'base' ? fonte.baixar : null;
 
-  // A foto mora num endereço de memória desta aba, e ele é liberado ao sair.
-  useEffect(() => () => {
-    if (estado.tipo === 'aberta') URL.revokeObjectURL(estado.url);
-  }, [estado]);
+  useEffect(() => {
+    const el = caixa.current;
+    if (!el || visivel) return;
+    if (typeof IntersectionObserver === 'undefined') { setVisivel(true); return; }
+    const obs = new IntersectionObserver(entradas => {
+      if (entradas.some(e => e.isIntersecting)) { setVisivel(true); obs.disconnect(); }
+    }, { rootMargin: '400px 0px' });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [visivel]);
 
-  const abrir = async () => {
+  const abrir = useCallback(async () => {
+    if (!baixar) return;
     setEstado({ tipo: 'baixando' });
     try {
       const foto = await baixar();
@@ -706,28 +744,42 @@ function FotoDaColeta({ baixar }: { baixar: () => Promise<Blob | null> }) {
     } catch (e) {
       setEstado({ tipo: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
     }
-  };
+  }, [baixar]);
 
-  if (estado.tipo === 'aberta') {
-    return (
-      <figure className="foto-coleta">
-        <img src={estado.url} alt="Foto da coleta" />
-        <button className="botao-pequeno" onClick={() => setEstado({ tipo: 'fechada' })}>fechar foto</button>
-      </figure>
-    );
-  }
+  useEffect(() => {
+    if (visivel && baixar && estado.tipo === 'esperando') void abrir();
+  }, [visivel, baixar, estado.tipo, abrir]);
+
+  // A foto mora num endereço de memória desta aba, e ele é liberado ao sair.
+  useEffect(() => () => {
+    if (estado.tipo === 'aberta') URL.revokeObjectURL(estado.url);
+  }, [estado]);
+
+  const url = fonte.tipo === 'exemplo' ? fonte.url : estado.tipo === 'aberta' ? estado.url : null;
+
   return (
-    <div className="foto-coleta">
-      <button className="botao-pequeno" disabled={estado.tipo === 'baixando'} onClick={() => void abrir()}>
-        {estado.tipo === 'baixando' ? 'baixando a foto…' : 'ver foto'}
-      </button>
-      {estado.tipo === 'ausente' && (
-        <span className="campo-dica">
-          A foto desta coleta não está na base: o celular ainda não mandou, ou o prazo de guarda passou.
-        </span>
+    <figure className={'foto-coleta' + (ampliada ? ' ampliada' : '')} ref={caixa}>
+      {url ? (
+        <button type="button" className="foto-coleta-botao" onClick={() => setAmpliada(a => !a)}
+          aria-label={ampliada ? 'Diminuir a foto' : 'Ampliar a foto'}>
+          <img src={url} alt={fonte.tipo === 'exemplo' ? 'Ilustração do exemplo, sem foto real' : 'Foto da coleta'} />
+        </button>
+      ) : (
+        <div className="foto-coleta-vazia">
+          {fonte.tipo === 'aviso' && fonte.texto}
+          {fonte.tipo === 'base' && (estado.tipo === 'esperando' || estado.tipo === 'baixando') && 'Carregando a foto…'}
+          {fonte.tipo === 'base' && estado.tipo === 'ausente'
+            && 'A foto desta coleta não está na base: o celular ainda não mandou, ou o prazo de guarda passou.'}
+          {fonte.tipo === 'base' && estado.tipo === 'erro' && (
+            <>
+              Não deu para baixar a foto: {estado.mensagem}{' '}
+              <button className="botao-pequeno" onClick={() => void abrir()}>tentar de novo</button>
+            </>
+          )}
+        </div>
       )}
-      {estado.tipo === 'erro' && <span className="campo-dica">{estado.mensagem}</span>}
-    </div>
+      {url && <figcaption className="campo-dica">{ampliada ? 'Toque para diminuir' : 'Toque para ampliar'}</figcaption>}
+    </figure>
   );
 }
 
