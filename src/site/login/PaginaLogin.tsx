@@ -350,7 +350,7 @@ export default function PaginaLogin() {
                   'relative min-h-toque cursor-pointer rounded-full border-0 bg-transparent px-4 font-sans text-apoio font-semibold',
                   'transition-colors duration-medio motion-reduce:transition-none',
                   aba === chave ? 'text-bg dark:text-mata' : 'text-mut hover:text-ink',
-                  'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-broto',
+                  'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco',
                 )}
               >
                 {nome}

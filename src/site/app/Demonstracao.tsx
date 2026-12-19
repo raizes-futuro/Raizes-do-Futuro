@@ -259,7 +259,7 @@ export function Demonstracao() {
             className={juntar(
               'min-h-10.5 cursor-pointer rounded-full border border-solid px-4 font-sans text-pequeno font-medium',
               material === m ? 'border-ink bg-ink text-bg' : 'border-line bg-bg text-ink',
-              'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-broto',
+              'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco',
             )}
           >
             {m}
@@ -363,7 +363,7 @@ export function Demonstracao() {
               caixa,
               'flex cursor-pointer flex-col gap-1 p-4 text-left font-sans text-corpo text-ink',
               venda === v.valor ? 'border-ink ring-1 ring-inset ring-ink' : '',
-              'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-broto',
+              'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco',
             )}
           >
             <small className="text-legal text-mut">{v.quem}</small>
@@ -471,7 +471,7 @@ export function Demonstracao() {
                   className={juntar(
                     'grid w-full cursor-pointer grid-cols-icone-app items-center gap-2.5 rounded-md border-0 px-3 py-2.5 text-left font-sans text-apoio font-medium',
                     k === passo ? 'bg-soft text-ink' : 'bg-transparent text-mut',
-                    'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-broto',
+                    'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco',
                   )}
                 >
                   <i

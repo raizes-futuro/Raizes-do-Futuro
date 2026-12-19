@@ -126,7 +126,7 @@ export function Carrossel({
           'relative flex snap-x snap-mandatory gap-5.5 overflow-x-auto sem-barra perspectiva-carrossel',
           inicio === 'centro' ? 'px-centro-carrossel' : 'px-gutter',
           'pb-10 pt-7.5',
-          'focus-visible:outline focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-broto',
+          'focus-visible:outline focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-foco',
         )}
       >
         {slides.map((slide, i) => (
@@ -155,7 +155,7 @@ export function Carrossel({
             onClick={() => irPara(atual - 1)}
             className={juntar(
               'm-0 grid size-13 cursor-pointer place-items-center rounded-full border border-solid border-line bg-transparent p-0 text-ink',
-              'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-broto',
+              'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foco',
               'disabled:cursor-default disabled:opacity-35',
             )}
           >
@@ -168,7 +168,7 @@ export function Carrossel({
             onClick={() => irPara(atual + 1)}
             className={juntar(
               'm-0 grid size-13 cursor-pointer place-items-center rounded-full border-0 bg-ink p-0 text-bg',
-              'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-broto',
+              'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foco',
               'disabled:cursor-default disabled:opacity-35',
             )}
           >

@@ -26,7 +26,7 @@ export type BotaoProps = ComoLink | ComoBotao;
 const base = juntar(
   'group m-0 box-border inline-flex min-h-botao cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full',
   'font-sans text-botao no-underline',
-  'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-broto',
+  'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foco',
   'disabled:pointer-events-none disabled:opacity-35',
 );
 

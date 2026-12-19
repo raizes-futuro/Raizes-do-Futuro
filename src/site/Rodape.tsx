@@ -130,7 +130,7 @@ export function Rodape({ inicio = ENDERECOS.site }: Props) {
                 href={`mailto:${EMAIL}`}
                 aria-label="Enviar e-mail"
                 title={EMAIL}
-                className={`${classeIcone} hover:bg-white/10 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-broto`}
+                className={`${classeIcone} hover:bg-white/10 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco`}
               >
                 <Icone nome="email" />
               </a>
