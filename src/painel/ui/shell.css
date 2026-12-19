@@ -656,6 +656,7 @@
     background: none;
     border-radius: 999px;
     color: var(--t1);
+    cursor: pointer;
   }
   .painel-raizes .pn-mais:hover,
   .painel-raizes .pn-mais[aria-expanded='true'] { background: var(--tide); }
