@@ -707,3 +707,68 @@
 @media (prefers-reduced-motion: reduce) {
   .painel-raizes .pn-top-extra.aberto { animation: none; }
 }
+
+/* ------------------------------------------------------------------ modos --
+   A faixa que diz em que modo o painel está (teste ou real), o aviso de tela
+   sem dado real e a porta de entrada do modo real. Ver PainelApp.jsx. */
+.painel-raizes .pn-faixa-modo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px var(--rf-espaco-4);
+  font-size: var(--rf-tamanho-legenda);
+  color: var(--t2);
+  background: var(--tide);
+  border-bottom: 1px solid var(--line);
+}
+.painel-raizes .pn-faixa-modo b {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: var(--rf-peso-forte);
+  color: var(--accent-ink);
+}
+.painel-raizes .pn-faixa-modo a {
+  margin-left: auto;
+  color: var(--accent-ink);
+  font-weight: var(--rf-peso-medio);
+}
+/* Teste em âmbar: é o modo que não pode ser confundido com o real. */
+.painel-raizes .pn-faixa-modo.teste { background: color-mix(in srgb, var(--warn) 14%, var(--abyss)); }
+.painel-raizes .pn-faixa-modo.teste b,
+.painel-raizes .pn-faixa-modo.alerta b { color: var(--warn-strong); }
+.painel-raizes .pn-faixa-modo.alerta { background: color-mix(in srgb, var(--warn) 10%, var(--abyss)); }
+
+.painel-raizes .pn-sem-dados {
+  margin: 0 0 var(--rf-espaco-4);
+  padding: 12px 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: 10px;
+  font-size: var(--rf-tamanho-corpo-pequeno);
+  color: var(--t2);
+}
+.painel-raizes .pn-sem-dados b { color: var(--t1); }
+
+.painel-raizes .pn-sugestoes { margin: 0; padding-left: 18px; color: var(--t2); font-size: var(--rf-tamanho-corpo-pequeno); }
+.painel-raizes .pn-sugestoes li { margin-bottom: 6px; }
+
+.porta-real {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--rf-espaco-4);
+  background: var(--ink);
+  color: var(--t1);
+}
+.porta-real-cartao {
+  max-width: 460px;
+  padding: var(--rf-espaco-6);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--abyss);
+}
+.porta-real-logo { width: 40px; height: 40px; }
+.porta-real-cartao h1 { margin: 14px 0 8px; font-size: 1.5rem; }
+.porta-real-cartao p { margin: 0 0 20px; color: var(--t2); line-height: 1.55; }
+.porta-real-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.porta-real-acoes a { text-decoration: none; }

@@ -50,6 +50,8 @@ export const ENDERECOS = {
   app: '/app',
   login: '/login',
   painel: '/painel',
+  /** O painel com os dados de exemplo, que nunca toca na base. */
+  painelTeste: '/painel/teste',
   familia: '/familia',
   rastreio: (codigo: string) => `/rastreio/${encodeURIComponent(codigo)}`,
 } as const;
@@ -61,6 +63,15 @@ function primeiroSegmento(caminho: string): string {
 /** Qual página um endereço abre. Endereço desconhecido abre o site. */
 export function paginaDe(endereco: string): Pagina {
   return PAGINAS[primeiroSegmento(endereco)] ?? 'site';
+}
+
+/**
+ * Em que modo o painel abre: `/painel/teste` é o exemplo; `/painel` é o real.
+ * Só faz sentido para endereços do painel.
+ */
+export function modoDoPainel(endereco: string): 'teste' | 'real' {
+  const caminho = endereco.split(/[?#]/)[0] ?? '';
+  return caminho.split('/')[2] === 'teste' ? 'teste' : 'real';
 }
 
 /** O código da peça em `/rastreio/CÓDIGO` (vazio se não houver). */

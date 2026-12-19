@@ -1,4 +1,4 @@
-import { codigoDoRastreio, ENDERECOS, paginaDe } from '../navegacao/rotas';
+import { codigoDoRastreio, ENDERECOS, modoDoPainel, paginaDe } from '../navegacao/rotas';
 import { traduzir } from '../lib/idioma.js';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { StoreProvider, useStore, fmt, trunc, signatarioPor } from '../estado/store.jsx';
@@ -57,6 +57,10 @@ const Carteira = lazy(() => import('../views/Carteira.jsx'));
 const Cadastro = lazy(() => import('../views/Cadastro.jsx'));
 const PaginaFamilia = lazy(() => import('../views/PaginaFamilia.jsx'));
 const PaginaRastreio = lazy(() => import('../views/Rastreio.jsx'));
+/* Só do modo real: contam o que está na base, sem nada de exemplo. */
+const VisaoGeralReal = lazy(() => import('../views/VisaoGeralReal.jsx'));
+const TrilhaReal = lazy(() => import('../views/TrilhaReal.jsx'));
+const PedidosFamilias = lazy(() => import('../views/PedidosFamilias.jsx'));
 
 /** O que aparece no lugar de uma tela enquanto o pedaço dela chega. */
 function Carregando() {
@@ -85,6 +89,13 @@ const TELAS = [
   { id: 'familias', icone: 'casa', rotulo: 'Famílias e carteiras', grupo: 'Famílias' },
 ];
 
+/* O modo real ganha a tela do que chega do app Raízes Família. */
+const TELAS_REAL = [
+  ...TELAS,
+  { id: 'pedidos', icone: 'lista', rotulo: 'Pedidos e pesquisa', grupo: 'Famílias' },
+];
+const telasDo = modo => (modo === 'real' ? TELAS_REAL : TELAS);
+
 /** As subabas de "Famílias e carteiras". */
 const SUBABAS = [
   ['cadastro', 'Cadastro'],
@@ -92,6 +103,9 @@ const SUBABAS = [
   ['familia', 'App da Família'],
 ];
 const ehSubaba = tab => SUBABAS.some(([id]) => id === tab);
+/* "App da Família" é a simulação do celular da família: no modo real, o app
+   de verdade é o Raízes Família, e a subaba sai. */
+const subabasDo = modo => (modo === 'real' ? SUBABAS.filter(([id]) => id !== 'familia') : SUBABAS);
 /** A tela do menu que corresponde a uma aba (as subabas caem em Famílias). */
 const telaDe = tab => (ehSubaba(tab) ? 'familias' : tab);
 
@@ -335,16 +349,106 @@ function Perfil() {
 
 /* Navegação sequencial da jornada, no rodapé de cada tela. A ordem de TELAS é
    a ordem do ciclo, então "anterior" e "próxima" são a etapa de fato. */
-function NavJornada({ tab, setTab }) {
+function NavJornada({ tab, setTab, telas }) {
   const { t } = useIdioma();
-  const i = TELAS.findIndex(x => x.id === telaDe(tab));
+  const i = telas.findIndex(x => x.id === telaDe(tab));
   const comoEtapa = e => (e ? { id: e.id, titulo: t(e.rotulo) } : null);
   return (
     <NavEtapa
-      anterior={comoEtapa(TELAS[i - 1])}
-      proxima={comoEtapa(TELAS[i + 1])}
+      anterior={comoEtapa(telas[i - 1])}
+      proxima={comoEtapa(telas[i + 1])}
       aoIr={id => setTab(id === 'familias' ? 'cadastro' : id)}
     />
+  );
+}
+
+/* ------------------------------------------------------------- modos ---- */
+/**
+ * A faixa no topo que diz, sempre, em que modo o painel está. Sem ela, quem
+ * apresenta o exemplo pode achar que está no real, e vice-versa.
+ */
+function FaixaDoModo({ real, base }) {
+  if (!real) {
+    return (
+      <div className="pn-faixa-modo teste" role="status">
+        <b>Modo teste</b>
+        <span>Dados de exemplo, só neste navegador. Nada daqui vai para a base.</span>
+        <a href={ENDERECOS.painel}>Abrir o painel real</a>
+      </div>
+    );
+  }
+  const hora = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const texto = {
+    carregando: 'Buscando os dados na base…',
+    ok: base.quando ? `Dados da base, atualizados às ${hora(base.quando)}.` : 'Dados da base.',
+    erro: `Não deu para ler a base agora. Mostrando o que este navegador já tinha. (${base.mensagem || ''})`,
+    'sem-projeto': 'Este site não tem a base configurada (supabase.json). Nada real para mostrar.',
+    'sem-sessao': 'Sua sessão terminou. Entre de novo para ver os dados reais.',
+  }[base?.situacao] || '';
+  return (
+    <div className={'pn-faixa-modo real' + (base?.situacao === 'erro' || base?.situacao === 'sem-projeto' ? ' alerta' : '')} role="status">
+      <b>Modo real</b>
+      <span>{texto}</span>
+      <a href={ENDERECOS.painelTeste}>Abrir o modo teste</a>
+    </div>
+  );
+}
+
+/** No modo real, a tela sem dado diz que está vazia por não ter dado, não por erro. */
+const VAZIO_POR_TELA = {
+  coleta: s => s.coletas.length === 0 && 'Nenhuma coleta na base ainda. As coletas chegam do app Raízes Família, registradas pela família ou pela equipe.',
+  validacao: s => s.coletas.length === 0 && s.familias.length === 0 && 'Nada para validar ainda: nenhuma coleta e nenhuma família na base.',
+  mercado: s => s.vendas.length === 0 && 'Ainda sem vendas reais. Quando a primeira for registrada, a divisão 60/25/15 aparece aqui.',
+  fundo: s => s.propostas.length === 0 && 'Ainda sem propostas no cofre. Elas nascem quando uma comprovação de criança é validada.',
+  cadastro: s => s.familias.length === 0 && 'Nenhuma família na base ainda. Cadastre aqui, com o termo, ou pelo modo agente do app Raízes Família.',
+  carteira: s => s.familias.length === 0 && 'Nenhuma família na base ainda.',
+};
+
+function AvisoSemDados({ tab }) {
+  const { state, base } = useStore();
+  if (base?.situacao === 'carregando') return null;
+  const texto = VAZIO_POR_TELA[tab]?.(state);
+  if (!texto) return null;
+  return (
+    <div className="pn-sem-dados" role="note">
+      <b>Ainda sem dados reais.</b> {texto}
+    </div>
+  );
+}
+
+/**
+ * A porta do modo real: só entra quem tem sessão com papel. Sem sessão, o
+ * painel real não teria nada para mostrar (a base só responde a quem entrou), e
+ * mostrar um painel vazio pareceria "não há nada", que é mentira.
+ */
+function PortaDoReal({ children }) {
+  const [sessao, setSessao] = useState(() => auth.atual());
+  useEffect(() => auth.aoMudar(setSessao), []);
+  if (sessao?.refresh_token && sessao?.papel) return children;
+
+  const semPapel = Boolean(sessao?.refresh_token);
+  return (
+    <div className="painel-raizes porta-real">
+      <div className="porta-real-cartao">
+        <img className="porta-real-logo" src="/brand/logos/SVG/raizes-simbolo-positivo.svg" alt="" />
+        <h1>Painel da operação</h1>
+        {semPapel ? (
+          <p>
+            Você entrou, mas o seu usuário ainda não tem papel na operação (coletor, validador ou gestor).
+            Peça à coordenação para liberar o seu acesso.
+          </p>
+        ) : (
+          <p>
+            O painel real mostra o que as famílias e a equipe enviaram pelo app Raízes Família.
+            Para ver, entre com o seu e-mail da equipe.
+          </p>
+        )}
+        <div className="porta-real-acoes">
+          {!semPapel && <a className="pn-btn" href={ENDERECOS.login}>Entrar</a>}
+          <a className="pn-btn ghost" href={ENDERECOS.painelTeste}>Ver o modo teste, com dados de exemplo</a>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -352,10 +456,14 @@ function NavJornada({ tab, setTab }) {
 const CHAVE_MENU_RECOLHIDO = 'rf-menu-recolhido';
 
 function Painel({ tab, setTab }) {
-  const { state, dispatch, recusadas: recusadasApp, listaRecusadas: listaRecusadasApp } = useStore();
+  const { state, dispatch, modo, base, recusadas: recusadasApp, listaRecusadas: listaRecusadasApp } = useStore();
+  const real = modo === 'real';
+  const telas = telasDo(modo);
+  const subabas = subabasDo(modo);
   const { t } = useIdioma();
   const toast = useToast();
-  const [tourAberto, setTourAberto] = useState(() => !tourVisto());
+  /* O tour e o modo guiado mexem nos dados para mostrar o ciclo: só no teste. */
+  const [tourAberto, setTourAberto] = useState(() => !real && !tourVisto());
   const [tourIdx, setTourIdx] = useState(0);
   const [gravando, setGravando] = useState(false);
   const [menuAberto, setMenuAberto] = useState(false);
@@ -429,11 +537,11 @@ function Painel({ tab, setTab }) {
   const irPara = id => setTab(id === 'familias' ? 'cadastro' : id);
 
   const grupos = [];
-  for (const tela of TELAS) {
+  for (const tela of telas) {
     const g = grupos.find(x => x.nome === tela.grupo);
     (g || (grupos.push({ nome: tela.grupo, itens: [] }), grupos[grupos.length - 1])).itens.push(tela);
   }
-  const telaAtual = TELAS.find(x => x.id === telaDe(tab)) || TELAS[0];
+  const telaAtual = telas.find(x => x.id === telaDe(tab)) || telas[0];
 
   return (
     <div className={'painel-raizes pn-app' + (menuAberto ? ' menu-aberto' : '') + (recolhido ? ' menu-recolhido' : '')}>
@@ -508,6 +616,7 @@ function Painel({ tab, setTab }) {
       </aside>
 
       <div className="pn-main">
+        <FaixaDoModo real={real} base={base} />
         <header className="pn-topbar">
           <button
             type="button"
@@ -551,14 +660,16 @@ function Painel({ tab, setTab }) {
                   <span className="pn-extra-rot">{t('Tema')}</span>
                   <SeletorTema />
                 </div>
-                <button
-                  type="button"
-                  className="pn-tbtn pn-extra-ajuda"
-                  onClick={() => { setMaisAberto(false); setTourIdx(0); setTourAberto(true); }}
-                >
-                  <Icon name="help" />
-                  <span className="rotulo-longo">{t('Como funciona')}</span>
-                </button>
+                {!real && (
+                  <button
+                    type="button"
+                    className="pn-tbtn pn-extra-ajuda"
+                    onClick={() => { setMaisAberto(false); setTourIdx(0); setTourAberto(true); }}
+                  >
+                    <Icon name="help" />
+                    <span className="rotulo-longo">{t('Como funciona')}</span>
+                  </button>
+                )}
               </div>
             </div>
             <Notificacoes setTab={setTab} />
@@ -569,7 +680,7 @@ function Painel({ tab, setTab }) {
         <div className="pn-stage">
           {ehSubaba(tab) && (
             <div className="pn-subabas" role="tablist" aria-label={t('Famílias e carteiras')}>
-              {SUBABAS.map(([id, rot]) => (
+              {subabas.map(([id, rot]) => (
                 <button
                   key={id}
                   type="button"
@@ -584,20 +695,22 @@ function Painel({ tab, setTab }) {
           )}
           <Suspense fallback={<Carregando />}>
           <div key={tab} className="vista">
-            {tab === 'dashboard' && <VisaoGeral irPara={irPara} />}
-            {tab === 'trilha' && <Trilha />}
+            {real && <AvisoSemDados tab={tab} />}
+            {tab === 'dashboard' && (real ? <VisaoGeralReal irPara={irPara} /> : <VisaoGeral irPara={irPara} />)}
+            {tab === 'trilha' && (real ? <TrilhaReal /> : <Trilha />)}
             {tab === 'coleta' && <Coleta />}
             {tab === 'validacao' && <Validacao />}
-            {tab === 'conferencia' && <Conferencia embutido />}
+            {tab === 'conferencia' && <Conferencia embutido modo={modo} />}
             {tab === 'mercado' && <Mercado />}
             {tab === 'fundo' && <Fundo />}
             {tab === 'cadastro' && <Cadastro />}
             {tab === 'carteira' && <Carteira />}
-            {tab === 'familia' && <PaginaFamilia />}
+            {tab === 'familia' && !real && <PaginaFamilia />}
+            {tab === 'pedidos' && real && <PedidosFamilias />}
           </div>
           </Suspense>
 
-          <NavJornada tab={tab} setTab={setTab} />
+          <NavJornada tab={tab} setTab={setTab} telas={telas} />
 
           <footer className="pn-footer">
             <div className="pn-fbtns">
@@ -611,7 +724,7 @@ function Painel({ tab, setTab }) {
                   {t('Configurações')}
                 </summary>
                 <div className="painel-config-corpo">
-                  <p className="mini">Controles de apresentação e de simulação.</p>
+                  <p className="mini">{real ? 'Dados reais, lidos da base.' : 'Controles de apresentação e de simulação.'}</p>
                   {recusadasApp > 0 && (
                     <div className="recusadas-lista">
                       <b>{recusadasApp} operação(ões) recusadas</b>
@@ -626,8 +739,14 @@ function Painel({ tab, setTab }) {
                       ))}
                     </div>
                   )}
-                  <button className="acao sec bloco" onClick={ligarGravacao}>Modo gravação</button>
-                  <button className="acao sec bloco" onClick={resetar}>Resetar demo</button>
+                  {real ? (
+                    <a className="acao sec bloco" href={ENDERECOS.painelTeste}>Abrir o modo teste</a>
+                  ) : (
+                    <>
+                      <button className="acao sec bloco" onClick={ligarGravacao}>Modo gravação</button>
+                      <button className="acao sec bloco" onClick={resetar}>Resetar demo</button>
+                    </>
+                  )}
                 </div>
               </details>
             </div>
@@ -652,8 +771,8 @@ function Painel({ tab, setTab }) {
       )}
 
       <CamadaDeDicas />
-      <DemoNarrador />
-      {tourAberto && (
+      {!real && <DemoNarrador />}
+      {tourAberto && !real && (
         <TourPainel indice={tourIdx} setIndice={setTourIdx} setTab={setTab} aoFechar={fecharTour} />
       )}
     </div>
@@ -703,7 +822,7 @@ export default function PainelApp({ rota }) {
                   de apresentação. Agora aponta para onde o painel realmente está.
                   Link comum: o roteador navega sem recarregar e o voltar do
                   navegador continua servindo. */}
-              <a className="voltar-painel" href={ENDERECOS.painel}>Voltar ao painel do projeto</a>
+              <a className="voltar-painel" href={ENDERECOS.painelTeste}>Voltar ao painel do projeto</a>
             </div>
           </DemoProvider>
         </ToastProvider>
@@ -711,9 +830,12 @@ export default function PainelApp({ rota }) {
     );
   }
 
-  // painel operacional — vive em /painel
-  return (
-    <StoreProvider>
+  /* painel operacional: /painel é o REAL (pede login), /painel/teste é o
+     exemplo. O `key` remonta tudo ao trocar de modo: um nunca herda o estado
+     do outro. */
+  const modo = modoDoPainel(rota);
+  const painel = (
+    <StoreProvider key={modo} modo={modo}>
       <IdiomaProvider>
         <ToastProvider>
           <DemoProvider setTab={setTab}>
@@ -724,4 +846,5 @@ export default function PainelApp({ rota }) {
       </IdiomaProvider>
     </StoreProvider>
   );
+  return modo === 'real' ? <PortaDoReal>{painel}</PortaDoReal> : painel;
 }

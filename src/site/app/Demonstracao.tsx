@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Botao, juntar, useMovimentoReduzido } from '../../components/ui';
-import { URL_APP, URL_PAINEL } from '../../config.js';
+import { URL_APP, URL_PAINEL_TESTE } from '../../config.js';
 import { traduzir } from '../../lib/idioma.js';
 import { CelularDaFamilia } from '../secoes/SecaoApp';
 import { Icone } from '../secoes/comum';
@@ -437,7 +437,7 @@ export function Demonstracao() {
           <div className="flex flex-col gap-3.5">
             <Estado ok>Pronto: você acompanhou um real do resíduo até a família.</Estado>
             <div className="flex flex-wrap gap-2.5">
-              <Botao href={URL_PAINEL}>Abrir o painel completo</Botao>
+              <Botao href={URL_PAINEL_TESTE}>Abrir o painel completo</Botao>
               <Botao variante="contorno" href={URL_APP} target="_blank" rel="noopener noreferrer">
                 Abrir o app
               </Botao>
