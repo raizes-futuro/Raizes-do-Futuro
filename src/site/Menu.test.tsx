@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { URL_APP } from '../config.js';
 import { definirIdioma } from '../lib/idioma.js';
 import { Menu } from './Menu';
 
@@ -30,7 +31,9 @@ describe('Menu', () => {
     expect(screen.getByRole('link', { name: 'App' }).getAttribute('href')).toBe('/app');
     expect(screen.getByRole('link', { name: 'Marcos' }).getAttribute('href')).toBe('/marcos');
     expect(screen.getByRole('link', { name: 'Contato' }).getAttribute('href')).toBe('/contato');
-    expect(screen.getByRole('link', { name: /Ver demo/ }).getAttribute('href')).toBe('/app#demo');
+    const app = screen.getByRole('link', { name: /Acessar app/ });
+    expect(app.getAttribute('href')).toBe(URL_APP);
+    expect(app.getAttribute('target')).toBe('_blank');
   });
 
   it('troca o tema, salva a escolha e muda o nome do botão', () => {

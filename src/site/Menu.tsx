@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Botao, Logo, juntar } from '../components/ui';
 import { IDIOMAS, definirIdioma, idiomaAtual, ouvirIdioma } from '../lib/idioma.js';
 import { useTema } from '../lib/tema.js';
+import { URL_APP } from '../config.js';
 import { ENDERECOS } from '../navegacao/rotas';
 
 /* ---------------------------------------------------------------------------
@@ -168,8 +169,16 @@ export function Menu({ inicio = ENDERECOS.site, idCapa }: Props) {
       <SeletorIdioma />
       <BotaoTema />
 
-      <Botao variante="claro" href={`${ENDERECOS.app}#demo`} className="flex-none max-sm:gap-0 max-sm:p-1.5">
-        <span className="max-sm:sr-only">Ver demo</span>
+      {/* Leva direto ao app de verdade, em nova aba (o mesmo link da página do app). */}
+      <Botao
+        variante="claro"
+        href={URL_APP}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex-none max-sm:gap-0 max-sm:p-1.5"
+      >
+        <span className="max-sm:sr-only">Acessar app</span>
+        <span className="sr-only"> (abre em nova aba)</span>
       </Botao>
     </nav>
   );
