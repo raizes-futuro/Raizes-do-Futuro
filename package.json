@@ -21,13 +21,13 @@
     "empacotar": "node scripts/empacotar-avaliacao.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
-    "js-sha3": "^0.9.3",
+    "js-sha3": "^0.16.0",
     "leaflet": "^1.9.4",
-    "onnxruntime-web": "^1.29.0",
+    "onnxruntime-web": "^1.31.1",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
